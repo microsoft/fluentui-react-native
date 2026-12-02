@@ -51,6 +51,53 @@ describe('NativeDesktopHost bounded observation', () => {
     mockSpawn.mockReset();
   });
 
+  describe('NativeDesktopHost announcement transport', () => {
+    const lease = { id: 'app-lease', ownership: 'attached' } as const;
+    const profile = { provider: 'voiceover', locale: 'en-US', profile: 'fixture' } as const;
+    const signal = new AbortController().signal;
+    const budget = { maxEntries: 4, maxBytes: 512, waitMs: 0 };
+
+    test.each([false, true])('negotiates only an advertised backend (%s)', async (advertised) => {
+      mockSpawn.mockReset();
+      const sample = { available: true, phrases: ['Fixture.'], complete: false, truncation: 'sampled' };
+      const { host, received } = createHost((message, send) => {
+        const results: Record<string, unknown> = {
+          probe: { features: advertised ? { announcementProviders: ['voiceover'] } : {} },
+          announcementProbe: { available: true, modes: ['latest'] },
+          announcementMark: { available: true, cursor: 'native-marker' },
+          announcementRead: sample,
+          announcementClose: null,
+        };
+        send({ id: message.id, result: results[message.command], type: 'response' });
+      });
+      try {
+        await host.probe();
+        const ready = await host.openAnnouncements(lease, profile, signal);
+        if (!advertised) {
+          expect(ready).toEqual({ available: false, reason: 'announcements-unsupported' });
+          expect(received.map(({ command }) => command)).toEqual(['probe']);
+          return;
+        }
+        if (ready.available === false) throw new Error('Expected the scripted backend to be available.');
+        await ready.capture.mark('w1', 'latest', signal);
+        await expect(ready.capture.read('w1', 'native-marker', 'latest', budget, signal)).resolves.toEqual(sample);
+        await ready.capture.close(signal);
+        await ready.capture.close(signal);
+        const context = { leaseId: lease.id, screenReader: profile };
+        const markContext = { ...context, captureId: expect.any(String), windowId: 'w1', mode: 'latest' };
+        expect(received).toMatchObject([
+          { command: 'probe' },
+          { command: 'announcementProbe', params: context },
+          { command: 'announcementMark', params: markContext },
+          { command: 'announcementRead', params: { ...markContext, cursor: 'native-marker', ...budget } },
+          { command: 'announcementClose', params: { ...context, captureId: expect.any(String) } },
+        ]);
+      } finally {
+        await host.dispose();
+      }
+    });
+  });
+
   test('sends the request as written and returns the helper sample', async () => {
     const { host, received } = createHost((message, send) => send({ id: message.id, result: sample, type: 'response' }));
 

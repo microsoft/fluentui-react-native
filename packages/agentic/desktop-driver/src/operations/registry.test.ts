@@ -14,6 +14,7 @@ const readOnly = {
 };
 
 const everything = {
+  announcements: { available: true } as const,
   accessibilityActions: true,
   accessibilityClick: true,
   boundedObservation: true,
@@ -68,6 +69,7 @@ describe('describeOperations', () => {
       ['stories', 'read', true],
       ['story', 'mutate', true],
       ['journal', 'read', true],
+      ['announcements', 'read', true],
     ]);
     for (const entry of catalog.operations) {
       expect(entry.summary.length).toBeGreaterThan(20);
@@ -90,6 +92,7 @@ describe('describeOperations', () => {
       ['stories', false, 'stories-unsupported'],
       ['story', false, 'stories-unsupported'],
       ['journal', true, undefined],
+      ['announcements', false, 'announcements-unsupported'],
     ]);
   });
 
@@ -123,7 +126,8 @@ describe('describeOperations', () => {
 
     test('keep inputs strict and leave results open to new optional fields', () => {
       for (const entry of operations) {
-        expect(entry.input).toMatchObject({ additionalProperties: false, type: 'object' });
+        const variants = Array.isArray(entry.input.oneOf) ? entry.input.oneOf : [entry.input];
+        for (const variant of variants) expect(variant).toMatchObject({ additionalProperties: false, type: 'object' });
         walk(entry.output, (key, child) => {
           expect(key === 'additionalProperties' && child === false).toBe(false);
         });
@@ -149,7 +153,11 @@ describe('describeOperations', () => {
         expect(JSON.stringify(entry.input).length).toBeLessThan(2_500);
         expect(JSON.stringify(entry.output).length).toBeLessThan(5_000);
       }
-      expect(JSON.stringify(describeOperations(everything)).length).toBeLessThan(42_000);
+      const catalog = describeOperations(everything);
+      expect(JSON.stringify({ ...catalog, operations: operations.filter(({ name }) => name !== 'announcements') }).length).toBeLessThan(
+        42_000,
+      );
+      expect(JSON.stringify(catalog).length).toBeLessThan(44_500);
     });
 
     test('are frozen, so a consumer cannot corrupt the cache the next caller reads', () => {

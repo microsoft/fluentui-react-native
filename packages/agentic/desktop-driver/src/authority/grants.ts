@@ -18,6 +18,8 @@ export type GrantRequest = {
   label: string;
   targets: GrantTargets;
   scopes?: readonly GrantScope[];
+  /** Opt-in content permission, independent of controller/preemption roles. A child can only narrow it. */
+  readAnnouncements?: boolean;
 };
 
 /** What the service knows about an authenticated caller. It never contains the secret. */
@@ -26,6 +28,7 @@ export type DesktopGrant = {
   readonly label: string;
   readonly targets: GrantTargets;
   readonly scopes: readonly GrantScope[];
+  readonly readAnnouncements?: true;
   readonly parentId?: string;
   /** Runner descendants share one reserved controller and can only attach, never launch an application. */
   readonly runner?: Readonly<{ controllerId: string; attachOnly: true }>;
@@ -81,13 +84,15 @@ export class DesktopAuthority {
     if (!parent || parent.depth >= maxDepth) throw new TypeError('Grant delegation is unavailable.');
     const targets = normalizeTargets(request.targets);
     const scopes = normalizeScopes(request.scopes ?? parent.grant.scopes);
+    const readAnnouncements = request.readAnnouncements === undefined ? parent.grant.readAnnouncements : request.readAnnouncements;
     if (
       (targets === '*' ? parent.grant.targets !== '*' : targets.some((id) => !grantAllowsTarget(parent.grant, id))) ||
-      scopes.some((scope) => !parent.grant.scopes.includes(scope))
+      scopes.some((scope) => !parent.grant.scopes.includes(scope)) ||
+      (readAnnouncements === true && parent.grant.readAnnouncements !== true)
     ) {
       throw new TypeError('A child grant cannot exceed its parent authority.');
     }
-    return this.create({ ...request, scopes, targets }, parent);
+    return this.create({ ...request, scopes, targets, readAnnouncements }, parent);
   }
 
   /** A trusted workload caller obtains only one target's attach-only driver authority, not workload or recovery rights. */
@@ -102,7 +107,11 @@ export class DesktopAuthority {
     ) {
       throw new TypeError('Runner delegation is unavailable.');
     }
-    return this.create({ label: 'wdio', scopes: ['driver-control'], targets: [targetId] }, parent, true);
+    return this.create(
+      { label: 'wdio', scopes: ['driver-control'], targets: [targetId], readAnnouncements: parent.grant.readAnnouncements },
+      parent,
+      true,
+    );
   }
 
   /** Includes the grant itself; preemption must not revoke the acquiring controller's own authority tree. */
@@ -124,6 +133,9 @@ export class DesktopAuthority {
     if (typeof label !== 'string' || !labelPattern.test(label)) {
       throw new TypeError('A grant label must be 1-32 characters of letters, digits, ".", "_", ":" or "-".');
     }
+    if (request.readAnnouncements !== undefined && typeof request.readAnnouncements !== 'boolean') {
+      throw new TypeError('Grant readAnnouncements must be boolean.');
+    }
     const targets = normalizeTargets(request.targets);
     const scopes = normalizeScopes(request.scopes);
     const id = randomBytes(16).toString('hex');
@@ -134,6 +146,7 @@ export class DesktopAuthority {
       label,
       targets,
       scopes,
+      ...(request.readAnnouncements === true ? { readAnnouncements: true as const } : {}),
       ...(parent ? { parentId: parent.grant.id } : {}),
       ...(restriction ? { runner: restriction } : {}),
     });

@@ -447,6 +447,29 @@ show whatever the application displays, so both fail with `content-denied`
 under a `deny` policy. The journal keeps the scope, artifact id, size, and
 dimensions, never pixels or the hash.
 
+## announcements
+
+Reader-reported text is distinct from accessibility-tree text, focus, application
+notification requests, and audio playback. This operation is available only on an
+opted-in target with a verified reader, a protected session whose grant allows
+`readAnnouncements`, and `operations.content` not denied. The shared route and
+FDR1 bridge are implemented; desktop helpers without a provider still report
+`announcements-unsupported`. A different provider is never substituted.
+
+`{ action: "mark", mode: "ordered" | "latest" }` returns a session-local `mark`
+and the selected `endpoint`, `provider`, `locale`, `profile`, `maturity` and `mode`. After
+the normal app interaction, `{ action: "read", mark }` returns those identity
+fields and `phrases`, `complete` and `truncation`. `maxEntries` (default 32),
+`maxBytes` (8192 UTF-8 bytes), and `waitMs` (1500, up to 4000) can be lowered or
+set within their ranges. A mark expires after 15 seconds at most, is consumed by
+a read, and is invalid after another mark, a window or preview replacement,
+handoff, or session close. A read does not open a reader or replay an interaction.
+
+Only a complete `ordered` result supports exact snapshots or silence assertions.
+`latest` is a one-phrase sample, never a complete transcript. No unknown or
+foreign text is returned, and the journal never contains phrases or cursors.
+Readers must be provisioned by the operator on an isolated interactive desktop.
+
 ## stories and story
 
 On a Storybook target, one with a story orchestrator, `stories` pages through
