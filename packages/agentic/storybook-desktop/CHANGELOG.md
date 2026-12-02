@@ -1,5 +1,11 @@
 # @fluentui-react-native/storybook-desktop
 
+## 0.4.8
+
+### Patch Changes
+
+- 72dc064: Update the WebSocket server dependency to 8.23.0 to bound automatic pong buffering.
+
 ## 0.4.7
 
 ### Patch Changes
