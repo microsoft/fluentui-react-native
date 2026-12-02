@@ -18,8 +18,10 @@ Start with the full recursive audit rather than a partial summary:
 yarn npm audit --all --recursive --json --no-deprecations
 ```
 
-Normalize the output by severity, package, installed version, advisory, and
-dependent. For every finding:
+Cross-check open Dependabot alerts and, when registry audit coverage differs
+or the endpoint is unavailable, query the full resolved npm graph against
+another advisory source such as OSV. Normalize the output by severity, package,
+installed version, advisory, and dependent. For every finding:
 
 1. Read the advisory and identify the first patched version, affected
    functions, exploit preconditions, and whether a patch exists.
@@ -74,6 +76,31 @@ Use this order:
    still report the patched version.
 
 Do not add a broad catch, audit exclusion, or warning suppression in place of a runtime fix (R-SEC-002).
+
+## Evaluate and retire carried security patches
+
+On every security refresh, inventory `.yarn/patches/` and all `patch:` references.
+Use patch history to distinguish security backports from unrelated compatibility
+patches, which are outside the refresh. For each security patch:
+
+1. Map every hunk to its advisory, upstream fix, and regression. Check for
+   revised or withdrawn advisories and additional findings in the same package.
+2. Verify that a published release contains **all** the fixes the patch supplies
+   and satisfies the package age gate. Check the installed entry points, including
+   bundled dependencies that overrides do not replace. Prefer the existing major;
+   verify actual consumer APIs, module formats, and supported Node versions
+   before selecting a new one.
+3. Switch every affected dependency path to the fixed release. Remove the patch
+   file and its manifest references, including any package extensions needed only
+   by the patch. Keep the existing behavior regressions and point them at the
+   published entry points.
+4. Regenerate the lockfile with Yarn. Use `yarn why`, the lockfile, a fresh audit,
+   and the regressions to verify that no patched locator or unpatched vulnerable
+   copy remains and that each consumer still works.
+
+If a patch must stay, record which fix is still missing, unavailable under the
+age gate, or incompatible, and what would allow retirement. Document residual
+version-based reports rather than excluding them.
 
 ## Safely use the ignore plugin
 
@@ -186,38 +213,40 @@ The root resolutions carry the following focused Yarn patches. Run
 `yarn workspace @fluentui-react-native/scripts test` to exercise the installed
 CommonJS and ESM entry points, not just the patch text.
 
-- `deepmerge` 4.3.1: reject prototype-sensitive keys in both the target-copy
-  and source-merge loops, following the remediation in
-  [upstream issue 273](https://github.com/TehShrike/deepmerge/issues/273)
-  (GHSA-gcqx-w48m-w2h4). There is no published fixed release. Regressions cover
-  null-prototype targets, own malicious keys, and nested null placeholders.
-- `glob` 13.0.6: backport cancellation returns and resume handling from
-  [upstream commit 4682e8c](https://github.com/isaacs/node-glob/commit/4682e8c9babee1b385202ede36389634e12076d7)
-  (GHSA-3g3m-2fjr-6pw4). Route package entry points to the patched unbundled
-  modules, so the bundled copy cannot bypass either this fix or the minimatch
-  patch. The 13.0.7 release (2026-11-06) includes the cancellation fix, but its
-  bundled entry points still contain unbounded minimatch optimization and its
-  version remains in the glob advisory range. After it passes the age gate,
-  preserve the entry-point routing and validate both advisories before changing
-  the backport. Fixed 14.x releases exist, but validate major-version
-  compatibility before forcing them on the 13.x consumers.
-- `minimatch` 9.0.9 and 10.2.6: backport pattern expansion and pairwise
-  comparison bounds from
-  [upstream commit 77a0f5c](https://github.com/isaacs/minimatch/commit/77a0f5c4b80bdc641c3c930a1d9edf5ad2db57f8)
-  (GHSA-g3hv-75wg-m249). Keep each consumer on its existing major; no fixed
-  9.x or 10.x release exists. Fixed 11.x releases were first published on
-  2026-10-27; do not force the new object API into callers that require the
-  callable 3.x API.
+- `cross-spawn` 6.0.6 and 7.0.6: carry the upstream Windows command quoting and
+  follow-up fixes from [6.0.10](https://github.com/moxystudio/node-cross-spawn/releases/tag/v6.0.10)
+  and [7.1.2](https://github.com/moxystudio/node-cross-spawn/releases/tag/v7.1.2)
+  for GHSA-ghv9-86vm-4v8m. These releases were too new on December 2, 2026.
+  Once eligible, update the version pins in consuming manifests as well as
+  repository resolutions, so published consumers also receive the fix. Validate
+  Windows command shims before retiring both backports.
+- `deepmerge` 4.3.1: retain the existing target-copy and source-merge hardening
+  from [upstream issue 273](https://github.com/TehShrike/deepmerge/issues/273).
+  GHSA-gcqx-w48m-w2h4 was withdrawn and is not an active finding. No published
+  release supersedes the hardening.
+- `glob` 14.0.6: the published release fixes GHSA-3g3m-2fjr-6pw4 and
+  GHSA-qxr8-q827-836c, so the 13.0.6 traversal backport is retired. A small
+  patch still routes CommonJS and ESM to `glob/raw`: the release's default
+  bundles embed minimatch 11.0.5, which the Yarn resolution cannot replace.
+  Remove the routing patch once an eligible compatible glob release ships a
+  safe bundle or uses the unbundled entry points by default.
 
-The `joi` 17.13.9 release carries the GHSA-4528-x5fx-h6hg fix, so the earlier
-17.13.8 backport is retired; the regression suite still checks the installed
-release.
+Published `minimatch` 11.0.9 supersedes both 9.0.9 and 10.2.6 backports.
+The 3.x consumers retain the unaffected callable API. The `joi` 17.13.9
+release carries the GHSA-4528-x5fx-h6hg fix, so the earlier 17.13.8 backport
+is also retired. Keep checking both published releases with the regressions.
 
-Version-based audits still report these patched versions. Do not exclude the
-advisories or describe the audit as clean. The remaining minimatch 3.1.5 report
-is a version-range overmatch: it has neither affected preprocessing method;
-the regression suite checks that fact and its callable API. Remove each patch
-only after an age-eligible compatible release and its runtime regression pass.
+Version-based audits still report the locally patched `cross-spawn` versions.
+Do not exclude the advisory or describe the audit as clean.
+
+## Removed native build dependency
+
+The only `tar` path was Yarn's implicit `node-gyp@latest` dependency on
+`fsevents` 2.3.3. The published macOS package contains its prebuilt watcher,
+no `binding.gyp`, and no install script. The scoped `ignore:` resolution drops
+the unused rebuild toolchain and its vulnerable `tar` without changing the
+watcher. The scripts security tests verify that it loads and has no `node-gyp`
+command. Revisit this decision if a future `fsevents` release needs a rebuild.
 
 Legacy depcheck and its manifest exclusions are retired. Repository dependency
 checking uses the existing Knip step in `yarn lint-repo`; bundle budgets use
