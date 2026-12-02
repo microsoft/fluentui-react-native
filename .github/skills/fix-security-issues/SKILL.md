@@ -37,8 +37,10 @@ section when you reach that step.
 4. [Choose the least risky complete remediation](../../../references/agents/repository/dependency-security.md#choose-the-least-risky-complete-remediation):
    direct dependency, transitive parent, narrow root resolution,
    [`ignore:`](../../../references/agents/repository/dependency-security.md#safely-use-the-ignore-plugin), then a local Yarn patch.
-5. [Resolve, audit, and deduplicate iteratively](../../../references/agents/repository/dependency-security.md#resolve-audit-and-deduplicate-iteratively).
-6. [Validate the affected behavior](../../../references/agents/repository/dependency-security.md#validate-the-affected-behavior), add a
+5. [Evaluate and retire carried security patches](../../../references/agents/repository/dependency-security.md#evaluate-and-retire-carried-security-patches)
+   on every refresh, even if a scanner does not report them.
+6. [Resolve, audit, and deduplicate iteratively](../../../references/agents/repository/dependency-security.md#resolve-audit-and-deduplicate-iteratively).
+7. [Validate the affected behavior](../../../references/agents/repository/dependency-security.md#validate-the-affected-behavior), add a
    normal or empty changeset as required by repository policy, and finish with
    `yarn clean-lage-cache` and then `yarn lage buildci` (R-VALID-003).
 
@@ -46,6 +48,8 @@ Finish by confirming:
 
 - the recursive audit has no unexplained findings;
 - every critical/high advisory is fixed, removed, or blocked fail-closed;
+- every carried security patch was evaluated, superseded patches and their
+  references were removed, and any retained patch has a documented reason;
 - newly selected npm versions satisfy the exact package age cutoff;
 - `yarn dedupe --check` reports no candidates;
 - immutable install succeeds;

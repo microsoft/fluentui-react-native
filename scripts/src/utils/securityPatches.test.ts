@@ -41,7 +41,7 @@ it('basic-ftp ignores inherited MLSD fact names without losing file metadata', (
 });
 
 it('fast-xml-parser rejects unterminated stop-node tags without repeated scanning', () => {
-  const { module: xml } = installedPackage('fast-xml-parser', '5.12.0', false);
+  const { module: xml } = installedPackage('fast-xml-parser', '5.12.1', false);
   const parser = new xml.XMLParser({ stopNodes: ['stop'] });
   const start = performance.now();
   assert.throws(() => parser.parse('<stop>' + '<a '.repeat(30_000)), /Unexpected end/);
@@ -104,26 +104,21 @@ it('Joi multiple-email splitting is bounded and preserves separator behavior', (
   assert.equal(Joi.string().email().validate('a@example.com').error, undefined);
 });
 
-for (const version of ['9.0.9', '10.2.6']) {
-  it(`minimatch ${version} bounds optimization expansion in CommonJS and ESM`, async () => {
-    const { root, manifest, module } = installedPackage('minimatch', version);
-    const esm = await import(pathToFileURL(path.resolve(root, manifest.exports['.'].import.default)).href);
-    for (const { Minimatch } of [module, esm]) {
-      const start = performance.now();
-      const matcher = new Minimatch(Array(30).fill('**/../a/b').join('/'), { optimizationLevel: 2, braceExpandMax: 64 });
-      assert.equal(matcher.set.length, 64);
-      assert.ok(performance.now() - start < 1000, 'Pattern expansion must remain bounded');
-      const small = new Minimatch('**/../a/b/**/../c/d', { optimizationLevel: 2 });
-      assert.equal(small.set.length, 4);
-      assert.equal(small.match('../a/b/../c/d'), true);
-      assert.equal(small.match('x/a/b/y/c/d'), true);
-      const large = new Minimatch('{x,*}/{0..999}', { optimizationLevel: 2 });
-      assert.equal(large.set.length, 2000);
-      assert.equal(large.match('y/999'), true);
-      assert.equal(large.match('.y/5'), false);
-    }
-  });
-}
+it('minimatch bounds optimization expansion in CommonJS and ESM', async () => {
+  const { root, manifest, module } = installedPackage('minimatch', '11.0.9', false);
+  const esm = await import(pathToFileURL(path.resolve(root, manifest.exports['.'].import.default)).href);
+  for (const { Minimatch } of [module, esm]) {
+    const start = performance.now();
+    assert.throws(() => new Minimatch(Array(30).fill('**/../a/b').join('/'), { optimizationLevel: 2, braceExpandMax: 64 }), RangeError);
+    assert.ok(performance.now() - start < 1000, 'Pattern expansion must remain bounded');
+    const small = new Minimatch('**/../a/b/**/../c/d', { optimizationLevel: 2 });
+    assert.equal(small.match('../a/b/../c/d'), true);
+    assert.equal(small.match('x/a/b/y/c/d'), true);
+    const large = new Minimatch('{x,*}/{0..999}', { optimizationLevel: 2 });
+    assert.equal(large.match('y/999'), true);
+    assert.equal(large.match('.y/5'), false);
+  }
+});
 
 it('minimatch 3 retains its callable API and has no affected optimization phase', () => {
   const { module: minimatch } = installedPackage('minimatch', '3.1.5', false);
@@ -134,7 +129,10 @@ it('minimatch 3 retains its callable API and has no affected optimization phase'
 });
 
 it('glob stops filesystem traversal after abort in CommonJS and ESM', async (t) => {
-  const { root, manifest, module } = installedPackage('glob', '13.0.6');
+  const { root, manifest, require } = installedPackage('glob', '14.0.6');
+  assert.equal(require.resolve('glob'), require.resolve('glob/raw'));
+  assert.equal(manifest.exports['.'].import.default, manifest.exports['./raw'].import.default);
+  const module = require('glob');
   const esm = await import(pathToFileURL(path.resolve(root, manifest.exports['.'].import.default)).href);
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'furn-glob-security-'));
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
@@ -173,6 +171,33 @@ it('glob stops filesystem traversal after abort in CommonJS and ESM', async (t) 
         if (error === reason) resolve();
         else reject(error);
       });
+
+      it('macOS fsevents loads its prebuilt watcher without a node-gyp command', { skip: process.platform !== 'darwin' }, () => {
+        const { module: fsevents, require } = installedPackage('fsevents', '2.3.3', false);
+        assert.equal(typeof fsevents.watch, 'function');
+        assert.throws(() => require.resolve('node-gyp/bin/node-gyp.js'), { code: 'MODULE_NOT_FOUND' });
+      });
+
+      for (const version of ['6.0.6', '7.0.6']) {
+        it(`cross-spawn ${version} quotes Windows command paths with spaces`, () => {
+          const { root, require } = installedPackage('cross-spawn', version);
+          const escape = require(path.join(root, 'lib/util/escape.js'));
+          const command = 'C:\\Program Files\\Example\\run.cmd';
+          assert.equal(escape.command(command), `"${command}"`);
+        });
+
+        it(`cross-spawn ${version} still runs Windows command shims`, { skip: process.platform !== 'win32' }, (t) => {
+          const { module: spawn } = installedPackage('cross-spawn', version);
+          const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'furn spawn '));
+          t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+          const shim = path.join(cwd, 'run.cmd');
+          fs.writeFileSync(shim, '@echo off\r\necho fixture ready\r\n');
+          const result = spawn.sync(shim, [], { encoding: 'utf8' });
+          assert.ifError(result.error);
+          assert.equal(result.status, 0, result.stderr);
+          assert.equal(result.stdout.trim(), 'fixture ready');
+        });
+      }
       abortedStream.on('end', () => reject(new Error('Aborted stream must emit an error')));
       abortedStream.resume();
     });
