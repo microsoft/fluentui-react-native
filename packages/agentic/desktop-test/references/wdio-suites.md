@@ -118,6 +118,31 @@ Component story callback extraction is owned by
 `@fluentui-react-native/storybook-desktop`; use this suite guide for ordinary
 WDIO suites and app-level E2E adapters.
 
+## Snapshot screen reader announcements
+
+Use the [target's screen reader profile](configuration.md#screen-reader-profiles)
+and a protected attached runner. A Jasmine `desktopIt` comparing an exact
+transcript declares `requires: ['ordered-announcements']`; declare the
+interaction's input requirements separately. Mark and read on the same
+WDIO-owned session:
+
+```ts
+import { assertDesktopAnnouncementSnapshot } from '@fluentui-react-native/desktop-test/wdio';
+
+const start = await browser.desktopMarkAnnouncements();
+await $('~fixture-toggle').click();
+const snapshot = await browser.desktopReadAnnouncements(start.mark);
+assertDesktopAnnouncementSnapshot(snapshot, { name: 'toggle', specUrl: import.meta.url });
+```
+
+The helper keys reviewed JSON baselines beside the spec under
+`__snapshots__/speech/<endpoint>/<provider>/locale-<locale>/profile-<profile>/`.
+Supply `renderer` only when it intentionally needs a separate baseline. A
+missing baseline fails; `update: true` is an explicit update for synthetic
+fixtures and is refused in CI. Compare only complete ordered captures. The
+failure reports where the mismatch begins, never the expected or actual text.
+Do not use the snapshot helper on personal or production data.
+
 ## Declare input and scope in Jasmine specs
 
 Declare each test with `desktopIt` and group tests with `desktopDescribe` from

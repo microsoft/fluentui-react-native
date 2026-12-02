@@ -2,6 +2,8 @@ import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 
+import type { DesktopScreenReaderProfile } from '../../authoring/screenReader.js';
+import type { OpenDesktopAnnouncements } from '../../host/announcements.js';
 import type {
   ApplicationLease,
   DesktopClearMechanism,
@@ -31,6 +33,7 @@ import type {
 } from '../../native/types.js';
 import { NativeDriverError } from '../../native/NativeDriverError.js';
 import { isSingleWebDriverKeyValue } from '../../protocol/actions.js';
+import { announcementProbeSchema } from '../../protocol/announcements.js';
 import { HostStaleError, HostUnsupportedError, HostWebDriverError } from '../../protocol/errors.js';
 import { describeObserveRequestViolation, describeReleaseViolation, parseNativeObservation } from '../../protocol/observation.js';
 import type { WebDriverErrorCode } from '../../protocol/errors.js';
@@ -394,6 +397,43 @@ export class NativeDesktopHost implements DesktopHost {
       });
     }
     return released;
+  }
+
+  async openAnnouncements(
+    lease: ApplicationLease,
+    screenReader: DesktopScreenReaderProfile,
+    signal: AbortSignal,
+  ): Promise<OpenDesktopAnnouncements> {
+    const providers = this.probedFeatures?.announcementProviders;
+    if (!Array.isArray(providers) || !providers.includes(screenReader.provider)) {
+      return { available: false, reason: 'announcements-unsupported' };
+    }
+    const context = { leaseId: lease.id, screenReader };
+    const parsed = announcementProbeSchema.safeParse(await this.request<unknown>('announcementProbe', context, signal));
+    if (!parsed.success) throw new HostWebDriverError('unknown error', 'The native helper returned an invalid announcement probe.');
+    const probe = parsed.data;
+    if (probe.available === false) return probe;
+    const params = { ...context, captureId: randomUUID() };
+    let dispatched = false;
+    return {
+      available: true,
+      capture: {
+        modes: probe.modes,
+        mark: (windowId, mode, signal) => {
+          dispatched = true;
+          return this.request('announcementMark', { ...params, windowId, mode }, signal);
+        },
+        read: (windowId, cursor, mode, budget, signal) =>
+          this.request('announcementRead', { ...params, windowId, cursor, mode, ...budget }, signal),
+        close: async (signal) => {
+          if (!dispatched) return;
+          if ((await this.request('announcementClose', params, signal)) !== null) {
+            throw new HostWebDriverError('unknown error', 'The native helper did not confirm announcement cleanup.');
+          }
+          dispatched = false;
+        },
+      },
+    };
   }
 
   subscribe(listener: (event: DesktopHostEvent) => void): () => void {

@@ -187,4 +187,24 @@ describe('attenuated grants', () => {
     await expect(authority.revokeAndDrain(last.id)).resolves.toBeUndefined();
     expect(authority.delegate(parent.id, { label: 'fresh', targets: '*' }).id).toBeDefined();
   });
+
+  test('can narrow announcement access without changing preemption or widening runner roles', () => {
+    const authority = new DesktopAuthority();
+    const ordinary = authority.issue({ label: 'ordinary', targets: ['a'] });
+    expect(() => authority.delegate(ordinary.id, { label: 'expand', targets: ['a'], readAnnouncements: true })).toThrow(/exceed/);
+    const parent = authority.issue({
+      label: 'operator',
+      targets: ['a'],
+      readAnnouncements: true,
+      scopes: ['driver-control', 'declared-workload'],
+    });
+    const reader = authority.delegate(parent.id, { label: 'reader', targets: ['a'], scopes: ['driver-control'] });
+    expect(reader.readAnnouncements).toBe(true);
+    expect(authority.canPreempt(reader.id)).toBe(true);
+    const narrowed = authority.delegate(reader.id, { label: 'narrowed', targets: ['a'], readAnnouncements: false });
+    expect(narrowed.readAnnouncements).toBeUndefined();
+    expect(() => authority.delegate(narrowed.id, { label: 'expand', targets: ['a'], readAnnouncements: true })).toThrow(/exceed/);
+    const runner = authority.delegateRunner(parent.id, 'a');
+    expect(runner).toMatchObject({ readAnnouncements: true, scopes: ['driver-control'], runner: { attachOnly: true } });
+  });
 });

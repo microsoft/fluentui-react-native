@@ -7,6 +7,13 @@ import { desktopInputModeAllows } from '../authoring/input.js';
 import type { DesktopInputMode, DesktopSessionInput } from '../authoring/input.js';
 import type { DesktopStoryRunResult, DesktopStoryTestResult } from '../authoring/results.js';
 import type { DesktopStoryExpectation } from '../authoring/storyTests.js';
+import type {
+  AnnouncementMode,
+  AnnouncementReadBudget,
+  DesktopAnnouncementIdentity,
+  DesktopAnnouncementMark,
+  DesktopAnnouncementSnapshot,
+} from '../host/announcements.js';
 import type { DesktopHostFeatures } from '../host/types.js';
 import { ArtifactManager } from '../artifacts/ArtifactManager.js';
 import { createDesktopDriverClient, DesktopElementClient, DesktopSessionClient } from '../client/DesktopDriverClient.js';
@@ -21,6 +28,7 @@ declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace WebdriverIO {
     interface Capabilities {
+      'furn:announcements'?: Readonly<DesktopAnnouncementIdentity & { modes: readonly AnnouncementMode[] }>;
       'furn:clickMode'?: 'accessibility' | 'auto' | 'physical';
       'furn:endpoint'?: 'macos' | 'win32' | 'windows';
       'furn:features'?: Readonly<DesktopHostFeatures>;
@@ -31,6 +39,8 @@ declare global {
     }
 
     interface Browser {
+      desktopMarkAnnouncements(mode?: AnnouncementMode): Promise<DesktopAnnouncementMark>;
+      desktopReadAnnouncements(mark: string, options?: Partial<AnnouncementReadBudget>): Promise<DesktopAnnouncementSnapshot>;
       /** The session's input policy and the input it has delivered so far, by mechanism. */
       desktopInput(): Promise<DesktopSessionInput>;
       desktopListStories(): Promise<DesktopStoryManifest>;
@@ -135,6 +145,16 @@ export class DesktopWebdriverSession {
 
   expect(expectation: DesktopStoryExpectation): Promise<void> {
     return assertDesktopExpectation(this.session, expectation);
+  }
+
+  async markAnnouncements(mode: AnnouncementMode = 'ordered'): Promise<DesktopAnnouncementMark> {
+    const { result } = await this.session.operation<DesktopAnnouncementMark>('announcements', { action: 'mark', mode });
+    return result;
+  }
+
+  async readAnnouncements(mark: string, options?: Partial<AnnouncementReadBudget>): Promise<DesktopAnnouncementSnapshot> {
+    const { result } = await this.session.operation<DesktopAnnouncementSnapshot>('announcements', { ...options, action: 'read', mark });
+    return result;
   }
 
   /** The session's input policy and what it has delivered so far. */
@@ -349,6 +369,10 @@ export function installDesktopWebdriverCommands(
     );
     browser.addCommand('desktopExpect', (expectation: DesktopStoryExpectation) => boundSessions.get(browser)!.expect(expectation));
     browser.addCommand('desktopInput', () => boundSessions.get(browser)!.input());
+    browser.addCommand('desktopMarkAnnouncements', (mode?: AnnouncementMode) => boundSessions.get(browser)!.markAnnouncements(mode));
+    browser.addCommand('desktopReadAnnouncements', (mark: string, options?: Partial<AnnouncementReadBudget>) =>
+      boundSessions.get(browser)!.readAnnouncements(mark, options),
+    );
     installedBrowsers.add(browser);
   }
   if (browser.capabilities['furn:storybook'] && !installedStoryBrowsers.has(browser)) {

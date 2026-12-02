@@ -1,5 +1,6 @@
 import { pathToFileURL } from 'node:url';
 import { randomUUID } from 'node:crypto';
+import type { DesktopScreenReaderProfile } from '@fluentui-react-native/desktop-driver/authoring/screen-reader';
 import { desktopWebdriverGrantOptions, installDesktopWebdriverCommands } from '@fluentui-react-native/desktop-driver/wdio';
 import type { DesktopEndpoint, DesktopRenderer } from '@fluentui-react-native/desktop-driver';
 import { resolveDesktopClickMode } from '@fluentui-react-native/desktop-driver/authoring';
@@ -33,6 +34,7 @@ export type DesktopWdioSettings = {
   launchTimeoutMs: number;
   readiness?: DesktopReadiness;
   scopedRunner?: boolean;
+  screenReader?: DesktopScreenReaderProfile;
 };
 
 type Hook = (...args: unknown[]) => unknown;
@@ -144,6 +146,18 @@ export async function createDesktopWdioConfiguration(settings: DesktopWdioSettin
     },
     before: async (capabilities: unknown, specs: unknown, browser: WebdriverIO.Browser) => {
       installDesktopWebdriverCommands(browser, settings.url, { grant });
+      const expected = settings.screenReader;
+      const actual = browser.capabilities['furn:announcements'];
+      if (
+        expected &&
+        actual &&
+        (actual.endpoint !== settings.endpoint ||
+          actual.provider !== expected.provider ||
+          actual.locale !== expected.locale ||
+          actual.profile !== expected.profile)
+      ) {
+        throw new Error('The active Desktop Driver screen reader does not match the configured profile.');
+      }
       // Before the application is touched: a lane that cannot vouch for its tests must stop here.
       if (settings.framework === 'jasmine') {
         selectDesktopSpecs(

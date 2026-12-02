@@ -7,6 +7,7 @@ export const desktopRequirements = [
   'element-screenshot',
   'focus',
   'keyboard',
+  'ordered-announcements',
   'perform-accessibility-action',
   'physical-click',
   'screenshot',

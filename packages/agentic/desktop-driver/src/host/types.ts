@@ -1,6 +1,8 @@
 import type { DesktopClickMode, DesktopEndpoint, DesktopPlatformName, DesktopRenderer } from '../protocol/types.js';
 import type { WebDriverAction, WebDriverActionSequence } from '../protocol/types.js';
 import type { StoryOrchestrator } from '../storybook.js';
+import type { DesktopScreenReaderOptions, DesktopScreenReaderProfile, DesktopScreenReaderProvider } from '../authoring/screenReader.js';
+import type { OpenDesktopAnnouncements } from './announcements.js';
 
 export type Rect = {
   height: number;
@@ -18,6 +20,10 @@ export type DesktopHostFeatures = {
   /** The host lists an element's accessibility actions, including authored custom actions such as `Select` and `Toggle`. */
   accessibilityActions?: boolean;
   accessibilityClick: boolean;
+  /** Compiled reader backends only. This does not establish a running reader or a qualified capture context. */
+  announcementProviders?: readonly DesktopScreenReaderProvider[];
+  /** Added to authenticated session capabilities after a successful provider probe; not a native input lane. */
+  orderedAnnouncements?: boolean;
   /** The host samples a window's tree within explicit budgets (`observe`) and drops element records (`releaseElements`). */
   boundedObservation?: boolean;
   elementScreenshot: boolean;
@@ -260,6 +266,7 @@ export type DesktopTarget = {
   renderer?: DesktopRenderer;
   launchModes?: readonly ('attach' | 'launch')[];
   launchTimeoutMs?: number;
+  screenReader?: DesktopScreenReaderOptions;
   storyRootTestId?: string;
   storyOrchestrator?: StoryOrchestrator;
 };
@@ -345,6 +352,9 @@ export interface DesktopHost {
    * ignored, and a released id is rejected as stale afterwards. Present only with `features.boundedObservation`.
    */
   releaseElements?(elementIds: readonly string[], signal?: AbortSignal): Promise<number>;
+
+  /** Passive capability probe; must not start a reader or acquire a capture that needs cleanup if the probe fails. */
+  openAnnouncements?(lease: ApplicationLease, profile: DesktopScreenReaderProfile, signal: AbortSignal): Promise<OpenDesktopAnnouncements>;
 
   subscribe?(listener: (event: DesktopHostEvent) => void): () => void;
   dispose(signal?: AbortSignal): Promise<void>;

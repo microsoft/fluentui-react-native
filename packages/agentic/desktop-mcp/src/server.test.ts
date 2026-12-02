@@ -112,6 +112,47 @@ async function open(client: Client, harness: DesktopDriverTestHarness): Promise<
 }
 
 describe('desktop-mcp driver-only mode', () => {
+  test('marks and reads reader-reported text through the existing protected observe tool', async () => {
+    const authority = new DesktopAuthority();
+    const harness = await createTestHarness({ features }, undefined, { authority });
+    const close = jest.fn(async () => undefined);
+    Object.assign(harness.host, {
+      openAnnouncements: async () => ({
+        available: true,
+        capture: {
+          modes: ['ordered'],
+          mark: async () => ({ available: true, cursor: 'private-cursor' }),
+          read: async () => ({ available: true, phrases: ['Fixture spoken text.'], complete: true, truncation: null }),
+          close,
+        },
+      }),
+    });
+    harness.server.targets.register({
+      ...harness.target,
+      id: 'speech',
+      screenReader: { locale: 'en-US', profile: 'fixture' },
+    });
+    const root = authority.issue({ label: 'agent', targets: ['speech'], readAnnouncements: true });
+    connections.set(harness, { authority, token: root.token });
+    const client = await connectClient(async () => testConnection(harness));
+    try {
+      const opened = await call(client, 'desktop_session', { action: 'open', target: 'speech', launch: true });
+      expect(json(opened).operations).toContainEqual({ available: true, name: 'announcements' });
+      expect(json(opened).announcements).toMatchObject({ provider: 'nvda', modes: ['ordered'] });
+      const marked = await call(client, 'desktop_observe', { announcements: { action: 'mark', mode: 'ordered' } });
+      const { mark } = json(marked).result as { mark: string };
+      expect(mark).not.toBe('private-cursor');
+      const read = await call(client, 'desktop_observe', { announcements: { action: 'read', mark, waitMs: 0 } });
+      expect(json(read).result).toMatchObject({ provider: 'nvda', phrases: ['Fixture spoken text.'], complete: true });
+      const relinquished = await call(client, 'desktop_session', { action: 'relinquish' });
+      expect(json(relinquished)).toEqual({ relinquished: true });
+      expect(close).toHaveBeenCalledTimes(1);
+    } finally {
+      await client.close();
+      await harness.close();
+    }
+  });
+
   test('relinquish fences admission immediately and waits for terminal deletion before issuing a fresh child', async () => {
     const harness = await createDesktopDriverTestHarness({ features });
     const controller = new DesktopController(async () => testConnection(harness));

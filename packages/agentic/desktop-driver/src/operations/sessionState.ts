@@ -1,4 +1,5 @@
 import { ArtifactStore } from './artifacts.js';
+import type { IssuedAnnouncementMark } from './announcements.js';
 import { OperationJournal } from './journal.js';
 import { ReleaseLedger } from './ledger.js';
 import { OutcomeLedger } from './outcomes.js';
@@ -29,6 +30,7 @@ export type OperationSessionStateOptions = {
  * without a provider.
  */
 export class OperationSessionState {
+  announcementMark?: IssuedAnnouncementMark;
   /** Images the session captured, bounded by count and bytes. */
   readonly artifacts = new ArtifactStore();
   readonly journal: OperationJournal;
@@ -71,6 +73,7 @@ export class OperationSessionState {
    * as belonging to an earlier incarnation; the provider's records went with the old application, so none are released.
    */
   startIncarnation(): void {
+    this.announcementMark = undefined;
     this.refs.reset(drawTag());
     this.observations.clear();
     this.ledger.clear();

@@ -68,6 +68,11 @@
       "import": "./lib/authoring/input.js",
       "default": "./src/authoring/input.ts"
     },
+    "./authoring/screen-reader": {
+      "types": "./lib/authoring/screenReader.d.ts",
+      "import": "./lib/authoring/screenReader.js",
+      "default": "./src/authoring/screenReader.ts"
+    },
     "./agent": {
       "types": "./lib/agent/index.d.ts",
       "import": "./lib/agent/index.js",

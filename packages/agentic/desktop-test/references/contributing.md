@@ -21,7 +21,8 @@ copies here.
 `src/config.ts` is also loaded from source through the CommonJS prebuild fallback
 that Storybook uses for `desktop.config.mts`, which cannot resolve desktop-driver's
 `.js` specifiers. Its runtime imports are therefore Node built-ins, sibling `.ts`
-modules and the leaf `@fluentui-react-native/desktop-driver/authoring/input`; import
+modules and the `@fluentui-react-native/desktop-driver/authoring/input` and
+`@fluentui-react-native/desktop-driver/authoring/screen-reader` leaves. Import
 everything else from desktop-driver as types only. The storybook-desktop
 `sourceConfig` test guards this.
 

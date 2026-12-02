@@ -90,6 +90,7 @@ const requirementFeature: Record<Exclude<DesktopRequirement, 'click'>, string> =
   'element-screenshot': 'elementScreenshot',
   focus: 'focus',
   keyboard: 'keyboard',
+  'ordered-announcements': 'orderedAnnouncements',
   'perform-accessibility-action': 'performAccessibilityAction',
   'physical-click': 'physicalClick',
   screenshot: 'screenshot',

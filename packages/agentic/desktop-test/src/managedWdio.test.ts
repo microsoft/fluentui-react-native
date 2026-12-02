@@ -46,6 +46,17 @@ describe('managed desktop workload configuration', () => {
     expect(() => validateDesktopConfig(config)).not.toThrow();
   });
 
+  test('accepts trusted reader selection and rejects an incorrect platform or unsafe profile', () => {
+    const withReader = (screenReader: unknown) => ({
+      schemaVersion: 1,
+      targets: { macos: { host: target.host, screenReader } },
+    });
+    expect(() => validateDesktopConfig(withReader({ locale: 'en-US', profile: 'fixture' }))).not.toThrow();
+    expect(() => validateDesktopConfig(withReader({ provider: 'narrator', locale: 'en-US', profile: 'fixture' }))).toThrow(/provider/);
+    expect(() => validateDesktopConfig(withReader({ locale: 'en-US', profile: '../fixture' }))).toThrow(/profile/);
+    expect(() => validateDesktopConfig(withReader({ locale: 'en-US', profile: 'fixture', command: 'other' }))).toThrow(/unknown option/);
+  });
+
   test.each([
     ['invalid ID', 'bad/id', { lanes: ['physical'] }, 'jasmine'],
     ['empty lanes', 'suite', { lanes: [] }, 'jasmine'],

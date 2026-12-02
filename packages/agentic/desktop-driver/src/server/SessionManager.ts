@@ -26,6 +26,8 @@ import type { DesktopClickMode, DesktopTimeouts, WebDriverTimeouts } from '../pr
 import type { StoryReadyResult } from '../storybook.js';
 import { applicationOf, defaultStorageDeadlineMs } from './settlementJournal.js';
 import type { ProbeApplication, QuarantineRecord, SettlementJournal } from './settlementJournal.js';
+import { prepareSessionAnnouncements } from './sessionAnnouncements.js';
+import type { SessionAnnouncements } from './sessionAnnouncements.js';
 
 export type ElementRecord = {
   id: string;
@@ -44,6 +46,7 @@ export type SessionOwner = {
   grantId: string;
   label: string;
   controllerId?: string;
+  readAnnouncements?: true;
 };
 
 /** Who has a target reserved, as far as a contending caller may be told. `label` is set only for a grant's session. */
@@ -94,6 +97,7 @@ export type RecoverTargetResult = {
 };
 
 export type DesktopSession = {
+  announcements?: SessionAnnouncements;
   commandAbortController: AbortController;
   /**
    * Aborts when a DELETE for the session arrives, before it reaches the front of the session's queue. It ends waits the
@@ -464,6 +468,9 @@ export class SessionManager {
       if (windows.length === 0) {
         throw new WebDriverError('session not created', `Target "${target.id}" did not expose any windows.`);
       }
+      const announcements = target.screenReader
+        ? await prepareSessionAnnouncements(target, lease, owner?.readAnnouncements === true, signal)
+        : undefined;
       if (this.closing) {
         throw new WebDriverError('session not created', 'Desktop Driver shut down while the target was starting.');
       }
@@ -471,6 +478,7 @@ export class SessionManager {
         throw new WebDriverError('session not created', 'The grant for this request was revoked.');
       }
       const session: DesktopSession = {
+        announcements,
         clickMode,
         closeRequested: new AbortController(),
         commandAbortController: new AbortController(),
@@ -834,6 +842,23 @@ export class SessionManager {
     });
     const failures: unknown[] = [];
     try {
+      if (session.announcements?.available) {
+        const { capture } = session.announcements;
+        try {
+          await withCommandTimeout(
+            (signal) => capture.close(signal),
+            session.desktopTimeouts.nativeCommand,
+            'Closing screen reader capture',
+          );
+          session.announcements = undefined;
+        } catch {
+          failures.push(
+            new WebDriverError('unknown error', 'Screen reader capture cleanup did not settle.', {
+              reason: 'announcement-cleanup-failed',
+            }),
+          );
+        }
+      }
       // Whether the release reached the host. A release that never ran leaves input held, so the application stays open
       // and the delete can be retried.
       let releaseRan = false;
@@ -858,7 +883,7 @@ export class SessionManager {
       } catch (error) {
         failures.push(error);
       }
-      if (releaseRan) {
+      if (releaseRan && !session.announcements?.available) {
         try {
           await withCommandTimeout(
             (signal) => session.target.host.closeApplication(session.lease, signal),

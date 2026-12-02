@@ -1,4 +1,6 @@
 export type { ActInput, ActResult } from './act.js';
+export { announcementCapabilitySchema } from '../protocol/announcements.js';
+export type { AnnouncementCapability } from '../protocol/announcements.js';
 export type { ArtifactInput, ArtifactResult, CaptureInput, CaptureResult } from './capture.js';
 export type { CheckInput, CheckResult } from './check.js';
 export type { OperationRequest, OperationResponse } from './envelope.js';

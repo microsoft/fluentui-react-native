@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { actOperation } from './act.js';
+import { announcementsOperation } from './announcements.js';
 import { artifactOperation, captureOperation } from './capture.js';
 import { checkOperation } from './check.js';
 import { findElementsOperation } from './find.js';
@@ -42,6 +43,7 @@ const operations: readonly RegisteredOperation[] = [
   storiesOperation,
   storyOperation,
   readJournalOperation,
+  announcementsOperation,
 ];
 const operationsByName = new Map(operations.map((definition) => [definition.name, definition]));
 const schemaCache = new Map<string, { input: JsonSchema; output: JsonSchema }>();

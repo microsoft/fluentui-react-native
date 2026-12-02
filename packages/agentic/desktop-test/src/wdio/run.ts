@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolve } from 'import-meta-resolve';
 import type { DesktopInputLane } from '@fluentui-react-native/desktop-driver/authoring';
+import { resolveDesktopScreenReader } from '@fluentui-react-native/desktop-driver/authoring/screen-reader';
 import type { ResolvedDesktopConfig, DesktopWdioSuite } from '../config.js';
 import { resolveDesktopSpecs, resolveDesktopTestScope } from '../config.js';
 import { desktopTestSelectionEnvironment, serializeDesktopTestSelection } from '../jasmine/selection.js';
@@ -67,6 +68,7 @@ export async function runDesktopWdioSuite(
   };
   modulePath('@wdio/local-runner');
   modulePath(`@wdio/${suite.framework}-framework`);
+  const reader = supervisor.target.screenReader && resolveDesktopScreenReader(supervisor.target.screenReader, supervisor.target.endpoint);
   const settings: DesktopWdioSettings = {
     url: attached?.connection.url ?? supervisor.server.url,
     targetId: supervisor.target.id,
@@ -84,6 +86,7 @@ export async function runDesktopWdioSuite(
     launchTimeoutMs: supervisor.target.launchTimeoutMs ?? 180_000,
     readiness: suite.readiness ?? supervisor.target.readiness,
     scopedRunner: attached !== undefined,
+    ...(reader ? { screenReader: { provider: reader.provider, locale: reader.locale, profile: reader.profile } } : {}),
   };
   const settingsPath = supervisor.reporter.artifactPath('wdio.settings.json');
   fs.writeFileSync(settingsPath, JSON.stringify({ configurationModule: new URL('./configuration.js', import.meta.url).href, settings }), {

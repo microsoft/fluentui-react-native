@@ -558,6 +558,7 @@ async function route(context: RouteContext, sessions: SessionManager, targets: T
             grantId: context.grant.id,
             label: context.grant.label,
             ...(context.grant.runner ? { controllerId: context.grant.runner.controllerId } : {}),
+            ...(context.contentPolicy === 'allow' && context.grant.readAnnouncements ? { readAnnouncements: true as const } : {}),
           }
         : undefined;
       const session = await sessions.create(
@@ -568,9 +569,17 @@ async function route(context: RouteContext, sessions: SessionManager, targets: T
         owner,
         matched.inputMode,
       );
+      const capabilities = createReturnedCapabilities(matched, matched.hostInfo, session.timeouts);
+      const { orderedAnnouncements: _orderedAnnouncements, ...features } = matched.hostInfo.features;
+      capabilities['furn:features'] = features;
+      if (session.announcements?.available) {
+        const { capture, identity } = session.announcements;
+        if (capture.modes.includes('ordered')) capabilities['furn:features'] = { ...features, orderedAnnouncements: true };
+        capabilities['furn:announcements'] = { ...identity, modes: capture.modes };
+      }
       return {
         sessionId: session.id,
-        capabilities: createReturnedCapabilities(matched, matched.hostInfo, session.timeouts),
+        capabilities,
       };
     } catch (error) {
       const webdriverError = toWebDriverError(error);
@@ -895,6 +904,7 @@ async function handleWindowCommand(
     if (typeof handle !== 'string' || !session.windows.some(({ id }) => id === handle)) {
       throw new WebDriverError('no such window', `Window "${String(handle)}" does not exist in this session.`);
     }
+    if (session.currentWindowId !== handle) session.operations.announcementMark = undefined;
     await sessions.runInputCommand(() =>
       mutationCommand(sessions, session, `Activating window "${handle}"`, (signal) => host.activate(handle, signal)),
     );
@@ -903,6 +913,7 @@ async function handleWindowCommand(
   }
   if (command.length === 0 && method === 'DELETE') {
     ensureCurrentWindow(session);
+    session.operations.announcementMark = undefined;
     await sessions.runInputCommand(() =>
       mutationCommand(sessions, session, `Closing window "${session.currentWindowId}"`, (signal) =>
         host.closeWindow(session.currentWindowId, signal),

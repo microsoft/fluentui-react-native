@@ -92,8 +92,13 @@ export function createOperationRuntime(
   };
   const sessionSignal = session.commandAbortController.signal;
   const stories = createOperationStories(session, sessions, options.signal);
+  const announcements =
+    session.target.screenReader && options.contentPolicy === 'deny'
+      ? { available: false as const, reason: 'content-denied' }
+      : session.announcements;
   return {
     capabilities: {
+      announcements: announcements?.available ? { available: true } : announcements,
       accessibilityActions:
         features.accessibilityActions === true &&
         features.performAccessibilityAction === true &&
@@ -108,6 +113,7 @@ export function createOperationRuntime(
       stories: !!session.target.storyOrchestrator,
       windowCapture: features.screenshot,
     },
+    ...(announcements?.available ? { announcementCapture: announcements } : {}),
     cleanup: (description, run) => withCommandTimeout(run, session.desktopTimeouts.nativeCommand, description),
     command: (description, run) =>
       withCommandTimeout(run, session.desktopTimeouts.nativeCommand, description, {
