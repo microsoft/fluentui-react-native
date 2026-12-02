@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 
+import type { DesktopAnnouncementCapture, DesktopAnnouncementIdentity } from '../host/announcements.js';
 import type {
   DesktopHostEvent,
   NativeAccessibilityAction,
@@ -40,6 +41,7 @@ export type ContentPolicy = 'allow' | 'deny';
 
 /** What the session's provider supports, which decides which operations are available. */
 export type OperationCapabilities = {
+  readonly announcements?: OperationAvailability;
   /** Semantic activation through the accessibility tree, such as AXPress or a UIA pattern. */
   readonly accessibilityClick: boolean;
   /** Performing one named accessibility action an element publishes, such as a custom `Toggle` or `AXShowMenu`. */
@@ -101,6 +103,7 @@ export type OperationStoryEntry = {
  * they run unchanged under HTTP today and under an MCP adapter later, and a test can supply a plain object.
  */
 export type OperationRuntime = {
+  readonly announcementCapture?: { identity: DesktopAnnouncementIdentity; capture: DesktopAnnouncementCapture };
   readonly capabilities: OperationCapabilities;
   readonly contentPolicy: ContentPolicy;
   readonly host: OperationHost;

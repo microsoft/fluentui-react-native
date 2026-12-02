@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto';
 
 import { DesktopSessionClient } from '@fluentui-react-native/desktop-driver/client';
 import type { DesktopDriverClient, OperationCallOptions } from '@fluentui-react-native/desktop-driver/client';
-import type { ArtifactResult, OperationResponse } from '@fluentui-react-native/desktop-driver/operations';
+import { announcementCapabilitySchema } from '@fluentui-react-native/desktop-driver/operations';
+import type { AnnouncementCapability, ArtifactResult, OperationResponse } from '@fluentui-react-native/desktop-driver/operations';
 
 import type { ConnectDesktopDriver, DesktopDriverConnection } from './connection.js';
 
@@ -28,7 +29,13 @@ export type TargetSummary = {
 
 export type OperationSummary = { available: boolean; name: string; unavailableReason?: string };
 
-export type SessionSummary = { clickMode?: string; id: string; operations: OperationSummary[]; target: string };
+export type SessionSummary = {
+  announcements?: AnnouncementCapability;
+  clickMode?: string;
+  id: string;
+  operations: OperationSummary[];
+  target: string;
+};
 
 export type SessionResponse<Result> = { response: OperationResponse<Result>; session: string };
 
@@ -361,7 +368,9 @@ export class DesktopController {
       ...(unavailableReason === undefined ? {} : { unavailableReason }),
     }));
     const clickMode = open.session.capabilities['furn:clickMode'];
+    const announcements = announcementCapabilitySchema.safeParse(open.session.capabilities['furn:announcements']);
     return {
+      ...(announcements.success ? { announcements: announcements.data } : {}),
       ...(typeof clickMode === 'string' ? { clickMode } : {}),
       id: open.session.id,
       operations,

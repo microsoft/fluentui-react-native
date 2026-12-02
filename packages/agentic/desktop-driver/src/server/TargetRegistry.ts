@@ -1,3 +1,4 @@
+import { resolveDesktopScreenReader } from '../authoring/screenReader.js';
 import type { DesktopTarget } from '../host/types.js';
 
 export class TargetRegistry {
@@ -31,9 +32,13 @@ export class TargetRegistry {
     if (target.launchModes && (!target.launchModes.length || target.launchModes.some((mode) => mode !== 'attach' && mode !== 'launch'))) {
       throw new TypeError('Target launchModes must contain attach and/or launch.');
     }
-    this.targets.set(target.id, target);
+    const registered =
+      target.screenReader === undefined
+        ? target
+        : { ...target, screenReader: Object.freeze(resolveDesktopScreenReader(target.screenReader, target.endpoint)) };
+    this.targets.set(target.id, registered);
     for (const listener of this.listeners) {
-      listener(target);
+      listener(registered);
     }
   }
 

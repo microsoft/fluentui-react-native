@@ -54,6 +54,29 @@ is performed. Arguments and environment entries must not contain NUL, which no
 process can receive. Required services are declared in config and a service exit is a
 failure even after readiness.
 
+### Screen reader profiles
+
+Speech capture is disabled unless a target declares `screenReader`.
+Choose another trusted target/profile before a run to switch providers:
+
+```ts
+screenReader: { locale: 'en-US', profile: 'fixture' } // Windows/Win32: NVDA (primary), macOS: VoiceOver
+screenReader: { provider: 'narrator', locale: 'en-US', profile: 'fixture' } // Windows/Win32: beta
+```
+
+`profile` names operator-provisioned settings and must be a lowercase ASCII name
+of 1 to 48 characters. `locale` must be a BCP 47 tag. `provider`, when set, must
+match the endpoint. No renderer, provider or profile may silently fall back.
+This changes which reader is observed, not which reader is started. The trusted
+operator provisions the selected reader on a dedicated test desktop.
+
+Run speech specs through the [protected attached runner](wdio-suites.md#reuse-an-attached-agent-service)
+with an attach-only application target. Unprotected WDIO cannot collect speech.
+Set `screenReader.allowAgent: true` separately to permit raw text on the agent
+descriptor. The default is off; protected runner workers may still compare
+their approved snapshot fixtures. No current native provider has been
+qualified solely by installing the shared foundation.
+
 ## Add a suite workspace
 
 A separate suite references the app's canonical target using `use: { config,
