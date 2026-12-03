@@ -5,6 +5,10 @@ CLI** trials, **promptfoo 0.125.1**, and **@rnx-kit/agent-evals 0.1.1**.
 Requires Node **>=24.11** and an installed Copilot CLI supporting the flags
 checked by the controller. Build dependencies first with `yarn build`.
 
+The workspace uses only Promptfoo's in-process provider for recorded trials.
+Its Vercel AI providers are unavailable here: the root Yarn resolution omits
+their lazily loaded `ai` SDK, which the Office npm feed does not carry.
+
 Ordinary build, lint and test commands **never invoke a model**. `yarn test`
 uses a visibly test-only CLI subprocess, real MCP registration/HTTP transport,
 the actual published session auditor, and deterministic promptfoo assertions.
