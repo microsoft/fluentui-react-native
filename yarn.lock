@@ -12,42 +12,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ai-sdk/gateway@npm:3.0.235":
-  version: 3.0.235
-  resolution: "@ai-sdk/gateway@npm:3.0.235"
-  dependencies:
-    "@ai-sdk/provider": "npm:3.0.19"
-    "@ai-sdk/provider-utils": "npm:4.0.66"
-    "@vercel/oidc": "npm:3.2.0"
-  peerDependencies:
-    zod: ^3.25.76 || ^4.1.8
-  checksum: 10c0/9aa551ca71e1750f128b39ed02303efefe7734946b52c77e04681549455e8e2c0cd52dda21346762c21a029f7638a7142ba1398f03036957cd638a6a70eb93c1
-  languageName: node
-  linkType: hard
-
-"@ai-sdk/provider-utils@npm:4.0.66":
-  version: 4.0.66
-  resolution: "@ai-sdk/provider-utils@npm:4.0.66"
-  dependencies:
-    "@ai-sdk/provider": "npm:3.0.19"
-    "@standard-schema/spec": "npm:^1.1.0"
-    eventsource-parser: "npm:^3.0.8"
-    undici: "npm:^6.28.0"
-  peerDependencies:
-    zod: ^3.25.76 || ^4.1.8
-  checksum: 10c0/52685b4278cdb4375a62af3bb6bcc3fc6a11c6b3e3190748d2b4150438c97ef4cb65eb36ede81c95d4738913a95108dd7f2994e8d7b4e0f5c0c3262a1bf6d628
-  languageName: node
-  linkType: hard
-
-"@ai-sdk/provider@npm:3.0.19":
-  version: 3.0.19
-  resolution: "@ai-sdk/provider@npm:3.0.19"
-  dependencies:
-    json-schema: "npm:^0.4.0"
-  checksum: 10c0/f77fcae35b7e388704a2594d59eb2d89bb2311c1b8c794937bcb2dfcd566fc83a870bbe0e03d96349539e465e69cce29ce9b3cdf32b708304a09830c0a459ea5
-  languageName: node
-  linkType: hard
-
 "@anthropic-ai/sdk@npm:0.133.0":
   version: 0.133.0
   resolution: "@anthropic-ai/sdk@npm:0.133.0"
@@ -12880,13 +12844,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vercel/oidc@npm:3.2.0":
-  version: 3.2.0
-  resolution: "@vercel/oidc@npm:3.2.0"
-  checksum: 10c0/98318d3236f58c296616c8c2e1655b268c7bf58525bcd985adac7af6d900e05fc610f6f03ce2ff4bdcd3df7885a40c0ca44fdc761f122dcfe15a78c2756b0243
-  languageName: node
-  linkType: hard
-
 "@vitest/expect@npm:3.2.4":
   version: 3.2.4
   resolution: "@vitest/expect@npm:3.2.4"
@@ -13355,19 +13312,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ai@npm:^6.0.286":
-  version: 6.0.329
-  resolution: "ai@npm:6.0.329"
-  dependencies:
-    "@ai-sdk/gateway": "npm:3.0.235"
-    "@ai-sdk/provider": "npm:3.0.19"
-    "@ai-sdk/provider-utils": "npm:4.0.66"
-    "@opentelemetry/api": "npm:^1.9.0"
-  peerDependencies:
-    zod: ^3.25.76 || ^4.1.8
-  checksum: 10c0/36c700215f5760f752be01d9c434ae5b54f606d4545f535d891f6b8cea9eb6bcb7ae9d99c9f3727dae24c7042fb28ff37f7958e98568d8b86c5a4bb82d185665
+"ai@ignore:":
+  version: 0.0.0-use.local
+  resolution: "ai@ignore:"
   languageName: node
-  linkType: hard
+  linkType: soft
 
 "ajv-formats@npm:^3.0.1":
   version: 3.0.1
@@ -16566,7 +16515,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eventsource-parser@npm:^3.0.0, eventsource-parser@npm:^3.0.1, eventsource-parser@npm:^3.0.8":
+"eventsource-parser@npm:^3.0.0, eventsource-parser@npm:^3.0.1":
   version: 3.1.1
   resolution: "eventsource-parser@npm:3.1.1"
   checksum: 10c0/dd3236c61140587253dcaaf947de528ac0e7371caffdc53c77afaeee36a17661f00e251a6ea16af56c99be5ac138303e67b5d750630e7c41b02e3564e8ad8c44
@@ -19427,13 +19376,6 @@ __metadata:
   version: 8.0.2
   resolution: "json-schema-typed@npm:8.0.2"
   checksum: 10c0/89f5e2fb1495483b705c027203c07277ee6bf2665165ad25a9cb55de5af7f72570326d13d32565180781e4083ad5c9688102f222baed7b353c2f39c1e02b0428
-  languageName: node
-  linkType: hard
-
-"json-schema@npm:^0.4.0":
-  version: 0.4.0
-  resolution: "json-schema@npm:0.4.0"
-  checksum: 10c0/d4a637ec1d83544857c1c163232f3da46912e971d5bf054ba44fdb88f07d8d359a462b4aec46f2745efbc57053365608d88bc1d7b1729f7b4fc3369765639ed3
   languageName: node
   linkType: hard
 
@@ -25736,13 +25678,6 @@ __metadata:
   version: 7.30.2
   resolution: "undici@npm:7.30.2"
   checksum: 10c0/806e17f14fb49d2b63be314cf2be68efbe105469118b366d19a3cb6fd6686089220c74c1e8e947e6b337a16ff434c10c3860f3e637db314381c4ce8c071c3daf
-  languageName: node
-  linkType: hard
-
-"undici@npm:^6.28.0":
-  version: 6.29.1
-  resolution: "undici@npm:6.29.1"
-  checksum: 10c0/2d6970289fcbaca69a484e968fbb5e6fdadf7d9bff30bb5476f71b619d143ec76df1c75a309ac3cb3b3d78238793c613dcaad47dc9d92b63f9e8e73b86ffec23
   languageName: node
   linkType: hard
 
