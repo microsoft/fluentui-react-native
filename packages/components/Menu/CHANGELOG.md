@@ -1,5 +1,21 @@
 # Change Log - @fluentui-react-native/menu
 
+## 1.16.20
+
+### Patch Changes
+
+- 8f75690: Publish the package changes from the two release batches that were blocked by an unavailable dependency in the Office npm feed.
+- Updated dependencies [8f75690]
+  - @fluentui-react-native/callout@0.29.14
+  - @fluentui-react-native/design@0.7.1
+  - @fluentui-react-native/focus-zone@0.23.14
+  - @fluentui-react-native/framework@0.17.15
+  - @fluentui-react-native/framework-base@0.10.1
+  - @fluentui-react-native/icon@0.22.22
+  - @fluentui-react-native/interactive-hooks@0.28.16
+  - @fluentui-react-native/text@0.25.22
+  - @fluentui-react-native/use-styling@0.16.10
+
 ## 1.16.19
 
 ### Patch Changes

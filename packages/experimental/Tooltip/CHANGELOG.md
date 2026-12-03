@@ -1,5 +1,14 @@
 # Change Log - @fluentui-react-native/tooltip
 
+## 0.5.22
+
+### Patch Changes
+
+- 8f75690: Publish the package changes from the two release batches that were blocked by an unavailable dependency in the Office npm feed.
+- Updated dependencies [8f75690]
+  - @fluentui-react-native/callout@0.29.14
+  - @fluentui-react-native/framework-base@0.10.1
+
 ## 0.5.21
 
 ### Patch Changes

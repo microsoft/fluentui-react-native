@@ -1,5 +1,13 @@
 # Change Log - @fluentui-react-native/tester
 
+## 0.170.65
+
+### Patch Changes
+
+- 8f75690: Publish the package changes from the two release batches that were blocked by an unavailable dependency in the Office npm feed.
+- Updated dependencies [8f75690]
+  - @fluentui-react-native/native-core@0.2.6
+
 ## 0.170.64
 
 ### Patch Changes

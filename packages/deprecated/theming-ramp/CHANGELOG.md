@@ -1,5 +1,15 @@
 # Change Log - @uifabricshared/theming-ramp
 
+## 0.21.21
+
+### Patch Changes
+
+- 8f75690: Publish the package changes from the two release batches that were blocked by an unavailable dependency in the Office npm feed.
+- Updated dependencies [8f75690]
+  - @fluentui-react-native/design@0.7.1
+  - @fluentui-react-native/framework-base@0.10.1
+  - @uifabricshared/foundation-settings@0.16.16
+
 ## 0.21.20
 
 ### Patch Changes

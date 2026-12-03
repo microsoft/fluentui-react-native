@@ -1,5 +1,15 @@
 # Change Log - @fluentui-react-native/focus-trap-zone
 
+## 0.14.10
+
+### Patch Changes
+
+- 8f75690: Publish the package changes from the two release batches that were blocked by an unavailable dependency in the Office npm feed.
+- Updated dependencies [8f75690]
+  - @fluentui-react-native/interactive-hooks@0.28.16
+  - @uifabricshared/foundation-composable@0.15.10
+  - @uifabricshared/foundation-settings@0.16.16
+
 ## 0.14.9
 
 ### Patch Changes

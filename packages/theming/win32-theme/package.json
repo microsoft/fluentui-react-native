@@ -1,6 +1,6 @@
 {
   "name": "@fluentui-react-native/win32-theme",
-  "version": "0.39.20",
+  "version": "0.39.21",
   "description": "Win32 office theme that works with the theming native module",
   "keywords": [],
   "license": "MIT",

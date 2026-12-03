@@ -1,5 +1,20 @@
 # Change Log - @uifabricshared/foundation-compose
 
+## 1.16.21
+
+### Patch Changes
+
+- 8f75690: Publish the package changes from the two release batches that were blocked by an unavailable dependency in the Office npm feed.
+- Updated dependencies [8f75690]
+  - @fluentui-react-native/default-theme@0.28.4
+  - @fluentui-react-native/design@0.7.1
+  - @fluentui-react-native/framework-base@0.10.1
+  - @uifabricshared/foundation-composable@0.15.10
+  - @uifabricshared/foundation-settings@0.16.16
+  - @uifabricshared/foundation-tokens@0.16.21
+  - @uifabricshared/themed-settings@0.13.16
+  - @uifabricshared/theming-ramp@0.21.21
+
 ## 1.16.20
 
 ### Patch Changes
