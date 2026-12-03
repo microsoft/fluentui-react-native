@@ -1,5 +1,14 @@
 # @fluentui-react-native/desktop-mcp
 
+## 0.1.2
+
+### Patch Changes
+
+- 8f75690: Publish the package changes from the two release batches that were blocked by an unavailable dependency in the Office npm feed.
+- Updated dependencies [8f75690]
+  - @fluentui-react-native/desktop-driver@0.5.5
+  - @fluentui-react-native/desktop-test@0.4.1
+
 ## 0.1.1
 
 ### Patch Changes

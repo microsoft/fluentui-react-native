@@ -1,5 +1,11 @@
 # @fluentui-react-native/skills
 
+## 0.1.3
+
+### Patch Changes
+
+- 8f75690: Publish the package changes from the two release batches that were blocked by an unavailable dependency in the Office npm feed.
+
 ## 0.1.2
 
 ### Patch Changes

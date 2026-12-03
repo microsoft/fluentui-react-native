@@ -1,5 +1,20 @@
 # Change Log - @fluentui-react-native/menu-button
 
+## 0.15.20
+
+### Patch Changes
+
+- 8f75690: Publish the package changes from the two release batches that were blocked by an unavailable dependency in the Office npm feed.
+- Updated dependencies [8f75690]
+  - @fluentui-react-native/button@0.40.22
+  - @fluentui-react-native/contextual-menu@0.25.26
+  - @fluentui-react-native/design@0.7.1
+  - @fluentui-react-native/framework-base@0.10.1
+  - @fluentui-react-native/icon@0.22.22
+  - @uifabricshared/foundation-composable@0.15.10
+  - @uifabricshared/foundation-compose@1.16.21
+  - @uifabricshared/foundation-settings@0.16.16
+
 ## 0.15.19
 
 ### Patch Changes

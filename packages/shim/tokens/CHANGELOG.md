@@ -1,5 +1,13 @@
 # Change Log - @fluentui-react-native/tokens
 
+## 0.24.21
+
+### Patch Changes
+
+- 8f75690: Publish the package changes from the two release batches that were blocked by an unavailable dependency in the Office npm feed.
+- Updated dependencies [8f75690]
+  - @fluentui-react-native/design@0.7.1
+
 ## 0.24.20
 
 ### Patch Changes

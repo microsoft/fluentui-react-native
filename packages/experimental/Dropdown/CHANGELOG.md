@@ -1,5 +1,19 @@
 # Change Log - @fluentui-react-native/dropdown
 
+## 0.11.26
+
+### Patch Changes
+
+- 8f75690: Publish the package changes from the two release batches that were blocked by an unavailable dependency in the Office npm feed.
+- Updated dependencies [8f75690]
+  - @fluentui-react-native/button@0.40.22
+  - @fluentui-react-native/callout@0.29.14
+  - @fluentui-react-native/design@0.7.1
+  - @fluentui-react-native/framework@0.17.15
+  - @fluentui-react-native/framework-base@0.10.1
+  - @fluentui-react-native/interactive-hooks@0.28.16
+  - @fluentui-react-native/text@0.25.22
+
 ## 0.11.25
 
 ### Patch Changes

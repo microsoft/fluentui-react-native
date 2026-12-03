@@ -1,5 +1,11 @@
 # @fluentui-react-native/desktop-driver
 
+## 0.5.5
+
+### Patch Changes
+
+- 8f75690: Publish the package changes from the two release batches that were blocked by an unavailable dependency in the Office npm feed.
+
 ## 0.5.4
 
 ### Patch Changes

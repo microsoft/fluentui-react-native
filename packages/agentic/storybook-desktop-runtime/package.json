@@ -1,6 +1,6 @@
 {
   "name": "@fluentui-react-native/storybook-desktop-runtime",
-  "version": "0.3.10",
+  "version": "0.3.11",
   "description": "React Native runtime and Metro services for desktop Storybook applications",
   "license": "MIT",
   "author": "",

@@ -1,5 +1,16 @@
 # Change Log - @uifabricshared/theming-react-native
 
+## 0.21.21
+
+### Patch Changes
+
+- 8f75690: Publish the package changes from the two release batches that were blocked by an unavailable dependency in the Office npm feed.
+- Updated dependencies [8f75690]
+  - @fluentui-react-native/default-theme@0.28.4
+  - @fluentui-react-native/win32-theme@0.39.21
+  - @uifabricshared/theming-ramp@0.21.21
+  - @uifabricshared/theme-registry@0.13.9
+
 ## 0.21.20
 
 ### Patch Changes
