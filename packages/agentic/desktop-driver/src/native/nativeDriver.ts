@@ -47,6 +47,7 @@ export const FURN_DESKTOP_DRIVER_CACHE_ROOT = 'FURN_DESKTOP_DRIVER_CACHE_ROOT';
 export const FURN_DESKTOP_DRIVER_HELPER_PATH = 'FURN_DESKTOP_DRIVER_HELPER_PATH';
 export const FURN_DESKTOP_DRIVER_INSTALL_ROOT = 'FURN_DESKTOP_DRIVER_INSTALL_ROOT';
 export const FURN_DESKTOP_DRIVER_MACOS_SIGNING_IDENTITY = 'FURN_DESKTOP_DRIVER_MACOS_SIGNING_IDENTITY';
+const FURN_DESKTOP_DRIVER_MACOS_FIXTURE_VOICE = 'FURN_DESKTOP_DRIVER_MACOS_FIXTURE_VOICE';
 
 const buildCoordinatorVersion = 2;
 
@@ -69,6 +70,7 @@ type NativeBuildContext = {
   packageRoot: string;
   provider: NativeDriverProvider;
   signingIdentity?: MacOSSigningIdentity;
+  fixtureVoice?: true;
   sourceDigest: string;
 };
 
@@ -98,6 +100,7 @@ export async function buildNativeDesktopDriver(options: NativeDriverBuildOptions
       buildMacOSDriver({
         buildId,
         configuration: context.configuration,
+        fixtureVoice: context.fixtureVoice,
         packageRoot: context.packageRoot,
         signal: options.signal,
         sourceDigest: context.sourceDigest,
@@ -412,10 +415,12 @@ async function resolveBuildContext(options: NativeDriverBuildOptions): Promise<N
       ? normalizeSigningIdentity(options.macosSigningIdentity ?? process.env[FURN_DESKTOP_DRIVER_MACOS_SIGNING_IDENTITY])
       : undefined;
   const signingIdentity = await resolveMacOSSigningIdentity(configuredSigningIdentity, options.signal);
+  const fixtureVoice = provider === 'macos' && process.env[FURN_DESKTOP_DRIVER_MACOS_FIXTURE_VOICE] === '1' ? true : undefined;
   const compatibilityKey = sha256(
     canonicalJson({
       architecture,
       configuration,
+      fixtureVoice,
       coordinatorVersion: buildCoordinatorVersion,
       protocol: nativeDriverWireProtocol,
       provider,
@@ -429,6 +434,7 @@ async function resolveBuildContext(options: NativeDriverBuildOptions): Promise<N
     cacheRoot,
     compatibilityKey,
     configuration,
+    fixtureVoice,
     endpoints: provider === 'windows' ? ['windows', 'win32'] : ['macos'],
     packageRoot,
     provider,
