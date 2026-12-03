@@ -36,7 +36,7 @@ func createHello() -> JSONObject {
       "tree",
       "wheel",
       "windowEvents",
-    ],
+    ] + (VoiceOverAnnouncements.compiled ? ["voiceoverFixtureVoice"] : []),
   ]
 }
 
@@ -156,6 +156,7 @@ final class Host {
     condition.unlock()
     workerDone.wait()
     // The client is gone, so nothing will ever release the keys or buttons a cancelled or abandoned command held.
+    driver.releaseAnnouncementCapture()
     driver.releaseInput()
     self.writer = nil
     return exitCode
@@ -401,6 +402,7 @@ final class Host {
     let onWorker = Thread.current === workerThread
     condition.unlock()
     if onWorker {
+      driver.releaseAnnouncementCapture()
       driver.releaseInput()
       if let exitForTesting {
         exitForTesting(EXIT_FAILURE)

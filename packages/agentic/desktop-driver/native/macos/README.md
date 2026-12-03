@@ -34,6 +34,8 @@ Accessibility.
 | `Input.swift`                          | Quartz pointer, keyboard, text, wheel, ledger, and recovery behavior        |
 | `InputLock.swift`                      | Per-user cross-process physical-input lock and abandoned-owner recovery     |
 | `Capture.swift`                        | ScreenCaptureKit window capture, element crop, scale, and PNG encoding      |
+| `VoiceOverAnnouncements.swift`         | Scoped capture and settlement for the optional VoiceOver fixture voice      |
+| `VoiceCaptureChannel.swift`            | Signed companion peer binding and private announcement message format       |
 | `Permissions.swift`                    | TCC preflight/prompt diagnostics and Security.framework signing evidence    |
 | `Session.swift`                        | Login-session lock and console diagnostics                                  |
 | `ServiceIdentity.swift`                | One-shot `--service-identity`: process identity and exclusive listeners     |
@@ -88,6 +90,63 @@ The coordinator:
 
 SwiftPM `.build`, DerivedData, editor files, and other generated output never
 participate in source identity or staging.
+
+### VoiceOver fixture voice
+
+The optional `FURN Silent Fixture Voice` is a first-party
+`AVSpeechSynthesisProviderAudioUnit`. It records the text VoiceOver submits
+to this voice, not stock-voice output or audio playback. It is intentionally
+silent. **Only use it on a dedicated, unlocked test Mac or VM, never on a
+desktop where someone relies on VoiceOver.**
+
+Use an Apple signing identity authorized for the
+`group.com.microsoft.furn.desktop.speech` App Group. Set
+`FURN_DESKTOP_DRIVER_MACOS_FIXTURE_VOICE=1` for the explicit build and later for
+service start or `doctor` to select this distinct cached helper. The build embeds,
+signs, and verifies the nested extension; it does not register it. An ad hoc
+build can test compilation and packaging, not App Group authorization.
+
+On the isolated desktop, the operator registers the exact built app's
+`Contents/PlugIns/FurnFixtureVoice.appex` using `pluginkit -a`, then selects
+**FURN Silent Fixture Voice** in VoiceOver Utility and starts VoiceOver.
+Grant the helper and its responsible process Accessibility as usual. Do not edit
+TCC, disable SIP, or change the system default voice. After the run, restore
+the test account's previous VoiceOver voice and remove only the registered
+test extension with `pluginkit -r` and the same exact path.
+
+Configure the target with `screenReader: { provider: 'voiceover', locale: 'en-US',
+profile: 'furn-fixture-voice-v1' }`. The fixture launcher supplies a fresh,
+random 32-character lowercase hexadecimal value in
+`FURN_DESKTOP_VOICEOVER_FIXTURE_TOKEN` to the helper's supervisor and the exact
+test app, not to the WDIO worker, MCP client, app command line, or logs.
+The fixture emits tagged Accessibility announcements inside a mark/read
+window. The envelope is `furnfixture <token> begin`, then
+`furnfixture <token> phrase <one-based-ordinal> <text>` for each request,
+and `furnfixture <token> end <phrase-count>` as the final announcement.
+No other app should receive the token. Do not use personal text. If a
+capture is abandoned or loses a boundary, restart the fixture and helper
+with a new token before making another exact assertion.
+
+Both ends verify the same-user peer against their exact signed sibling bundle.
+No socket is opened until a mark; it is released after reading, on close or
+helper exit, or at expiry. The helper checks the exact application/window and
+VoiceOver incarnation. The stream exports a complete result only when the
+authenticated begin/end boundaries and all ordinals arrive without a sequence
+gap, cancellation or overflow. Untagged or foreign content is withheld.
+This profile does not infer general app attribution, capture a user's stock
+VoiceOver output, or claim support for macOS Fabric or Paper story snapshots.
+
+To check the bundle without changing the desktop:
+
+```sh
+FURN_NATIVE_DRIVER_TEST=1 FURN_DESKTOP_DRIVER_MACOS_FIXTURE_VOICE=1 \
+  yarn workspace @fluentui-react-native/desktop-driver test voiceOver.contract --runInBand
+```
+
+Add `FURN_NATIVE_VOICEOVER_TEST=1` only after registering the current
+cache-selected, signed artifact and selecting its voice on the isolated
+desktop. The live contract launches only the synthetic AppKit fixture and
+compares two identical delivered requests; it does not change VoiceOver.
 
 ### Application ownership fixture
 

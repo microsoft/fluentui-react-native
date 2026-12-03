@@ -16,6 +16,7 @@ let package = Package(
       linkerSettings: [
         .linkedFramework("ApplicationServices"),
         .linkedFramework("AppKit"),
+        .linkedFramework("AVFoundation"),
         .linkedFramework("ImageIO"),
         .linkedFramework("ScreenCaptureKit"),
         .linkedFramework("UniformTypeIdentifiers"),

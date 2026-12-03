@@ -6,6 +6,7 @@ final class ApplicationFixture: NSObject, NSApplicationDelegate {
   private var count = 0
   private let value = NSTextField(labelWithString: "Count: 0")
   private var descendant: Process?
+  private let speechToken = ProcessInfo.processInfo.environment["FURN_DESKTOP_VOICEOVER_FIXTURE_TOKEN"]
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     // A crashed test owner must not leave this uncontained fixture running indefinitely.
@@ -31,6 +32,15 @@ final class ApplicationFixture: NSObject, NSApplicationDelegate {
     value.setAccessibilityIdentifier("ownership-fixture-count")
     window.contentView?.addSubview(button)
     window.contentView?.addSubview(value)
+    if let speechToken, speechToken.utf8.count == 32,
+      speechToken.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) })
+    {
+      let speech = NSButton(title: "Announce fixture", target: self, action: #selector(announceFixture))
+      speech.frame = NSRect(x: 30, y: 170, width: 140, height: 32)
+      speech.setAccessibilityIdentifier("voiceover-fixture-announce")
+      window.contentView?.addSubview(speech)
+      window.initialFirstResponder = speech
+    }
     self.window = window
     window.makeKeyAndOrderFront(nil)
     NSApplication.shared.activate(ignoringOtherApps: true)
@@ -66,6 +76,21 @@ final class ApplicationFixture: NSObject, NSApplicationDelegate {
   @objc private func increment() {
     count += 1
     value.stringValue = "Count: \(count)"
+  }
+
+  @objc private func announceFixture() {
+    guard let speechToken, let window else { return }
+    let prefix = "furnfixture \(speechToken)"
+    let messages = ["begin", "phrase 1 FURN checkbox checked.", "phrase 2 FURN checkbox checked.", "end 2"]
+    for (index, message) in messages.enumerated() {
+      DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(200 + 400 * index)) {
+        NSAccessibility.post(
+          element: window,
+          notification: .announcementRequested,
+          userInfo: [.announcement: "\(prefix) \(message)", .priority: NSAccessibilityPriorityLevel.high.rawValue]
+        )
+      }
+    }
   }
 
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }

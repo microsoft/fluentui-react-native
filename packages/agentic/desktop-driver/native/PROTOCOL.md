@@ -4,9 +4,11 @@ FDR1 is the private protocol between the Node `NativeDesktopHost` adapter and
 one long-lived operating-system helper. It is not a public remote API and is
 not exposed to WebDriver clients.
 
-The protocol uses inherited stdin/stdout. The helper opens no listener, receives
-no WebDriver capabilities, and cannot choose arbitrary applications or
-artifact paths. Stderr is reserved for bounded human-readable diagnostics.
+The protocol uses inherited stdin/stdout. The helper opens no WebDriver or
+network listener, receives no WebDriver capabilities, and cannot choose
+arbitrary applications or artifact paths. The optional [macOS fixture voice](macos/README.md#voiceover-fixture-voice)
+uses a separate, owner-only Unix socket for tagged synthesis requests, not for FDR1.
+Stderr is reserved for bounded human-readable diagnostics.
 
 ## Versions and startup
 
@@ -126,7 +128,8 @@ These fields are trusted supervisor configuration, not WebDriver capabilities.
 ### Screen reader announcements
 
 These are optional FDR1 1.0 commands. Advertise the provider IDs compiled into the helper as
-`features.announcementProviders` in the `probe` response (Windows and Win32: `nvda` or `narrator`; macOS: `voiceover`).
+`features.announcementProviders` in the `probe` response (Windows and Win32: `nvda` or `narrator`; macOS: `voiceover`
+with the optional fixture voice). A reader may support only one capture mode.
 Do not advertise a provider that cannot implement this contract. The list alone is not availability. Node does not
 send announcement commands for an absent provider, and only negotiates it for an opted-in target with an authorized
 session. The helper must never start, stop, configure, focus or send commands to a reader as a side effect of capture.

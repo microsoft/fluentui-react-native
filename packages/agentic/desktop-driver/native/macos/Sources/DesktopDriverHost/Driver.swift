@@ -30,6 +30,7 @@ final class Driver {
   private let accessibility: AccessibilityEngine
   private let input: InputController
   private let capture = CaptureEngine()
+  private let announcements = VoiceOverAnnouncements()
   private let inputLock: PhysicalInputLock
   private let actionOriginFrames: ActionOriginFrames?
   private let actionTargetOwnership: ActionTargetOwnership?
@@ -59,7 +60,7 @@ final class Driver {
   }
 
   func execute(command: String, params: JSONObject, token: CancellationToken) throws -> CommandResult {
-    let entry = applications.commands.begin(command, detail: journalDetail(params))
+    let entry = applications.commands.begin(command, detail: VoiceOverAnnouncements.handles(command) ? [:] : journalDetail(params))
     journalEntry = entry
     defer { journalEntry = nil }
     let tracked = Self.trackedMutations.contains(command)
@@ -111,6 +112,9 @@ final class Driver {
 
   private func executeCommand(command: String, params: JSONObject, token: CancellationToken) throws -> CommandResult {
     try token.throwIfCancelled()
+    if VoiceOverAnnouncements.handles(command) {
+      return CommandResult(result: try announcements.execute(command, params: params, applications: applications, token: token))
+    }
     switch command {
     case "probe":
       return CommandResult(result: probe(params))
@@ -123,6 +127,7 @@ final class Driver {
     case "closeApplication":
       let lease = try requireObject(params["lease"], "The closeApplication request is missing its lease.")
       let leaseID = try requireString(lease, "id")
+      announcements.close(lease: leaseID)
       // Element records go only once the application is proven gone: a failed close keeps the lease, and the caller
       // still needs the records to retry.
       for windowID in try applications.closeApplication(leaseID, token: token) {
@@ -139,6 +144,7 @@ final class Driver {
     case "closeWindow":
       let windowID = try requireString(params, "windowId")
       let window = try applications.requireWindow(windowID)
+      announcements.close(window: windowID)
       try withFocusLock(token: token) {
         applications.windowEvents.beginHelperClose(windowID: windowID)
         do {
@@ -153,6 +159,7 @@ final class Driver {
       return CommandResult()
     case "activate":
       let window = try applications.requireWindow(try requireString(params, "windowId"))
+      announcements.willActivate(window: window.id)
       try withFocusLock(token: token) {
         try activate(window, token: token)
       }
@@ -286,6 +293,7 @@ final class Driver {
         result: try accessibility.tree(window: window, lease: lease, token: token).map { $0.json() }
       )
     case "dispose":
+      announcements.close()
       releaseInput()
       try applications.dispose(token: token) { windowIDs in
         for windowID in windowIDs {
@@ -298,6 +306,8 @@ final class Driver {
       try fail(ErrorCode.unsupported, "The macOS helper does not implement the \"\(command)\" command.")
     }
   }
+
+  func releaseAnnouncementCapture() { announcements.close() }
 
   func releaseInput() {
     if persistentInputLock {
@@ -327,6 +337,7 @@ final class Driver {
       "features": [
         "accessibilityActions": trusted,
         "accessibilityClick": trusted,
+        "announcementProviders": VoiceOverAnnouncements.compiled ? ["voiceover"] : [],
         "boundedObservation": trusted,
         "elementScreenshot": screenshot,
         "focus": trusted,

@@ -21,6 +21,7 @@
     "native/macos/README.md",
     "native/macos/Package.swift",
     "native/macos/Sources/**",
+    "native/macos/SpeechVoice/**",
     "native/windows/README.md",
     "native/windows/DesktopDriverHost.vcxproj",
     "native/windows/src/**",
