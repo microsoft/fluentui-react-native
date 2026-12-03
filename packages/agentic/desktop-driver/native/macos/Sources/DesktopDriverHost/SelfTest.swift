@@ -47,6 +47,7 @@ final class SelfTestRunner {
     testObservation()
     testServiceIdentity()
     testApplicationIncarnation()
+    testVoiceCapture()
     testHello()
   }
 
