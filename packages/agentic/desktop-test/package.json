@@ -124,7 +124,7 @@
     "@fluentui-react-native/desktop-driver": "workspace:*",
     "@wdio/reporter": "catalog:",
     "commander": "^14.0.2",
-    "cross-spawn": "7.0.6",
+    "cross-spawn": "7.1.0",
     "import-meta-resolve": "4.2.0",
     "zod": "^4.6.7"
   },
