@@ -69,22 +69,23 @@ For package-owned knowledge, follow the
 
 ## Scoped instructions
 
-| Path                                                                                               | Scope                                                |
-| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| [packages/agentic/components](packages/agentic/components/AGENTS.md)                               | Agentic components, primitives, and contracts        |
-| [packages/agentic/design](packages/agentic/design/AGENTS.md)                                       | Tokens, theming, styling, and color utilities        |
-| [packages/agentic/desktop-driver](packages/agentic/desktop-driver/AGENTS.md)                       | Desktop WebDriver driver                             |
-| [packages/shims/desktop-driver-mcp](packages/shims/desktop-driver-mcp/AGENTS.md)                   | Deprecated driver-only MCP compatibility shim        |
-| [packages/agentic/desktop-mcp](packages/agentic/desktop-mcp/AGENTS.md)                             | Desktop MCP adapter and workload tool                |
-| [packages/agentic/desktop-test](packages/agentic/desktop-test/AGENTS.md)                           | Application-neutral desktop test harness             |
-| [packages/agentic/native-core](packages/agentic/native-core/AGENTS.md)                             | Native components and modules                        |
-| [packages/agentic/skills](packages/agentic/skills/AGENTS.md)                                       | Portable workflows and shared knowledge distribution |
-| [packages/agentic/storybook-desktop](packages/agentic/storybook-desktop/AGENTS.md)                 | Storybook desktop integration                        |
-| [packages/agentic/storybook-desktop-runtime](packages/agentic/storybook-desktop-runtime/AGENTS.md) | On-device Storybook runtime                          |
-| [packages/framework-base](packages/framework-base/AGENTS.md)                                       | Component patterns, hooks, and accessibility helpers |
-| [packages/framework/framework](packages/framework/framework/AGENTS.md)                             | v1 framework package                                 |
-| [packages/deprecated/foundation-compose](packages/deprecated/foundation-compose/AGENTS.md)         | v0 framework package                                 |
-| [apps/storybook](apps/storybook/AGENTS.md)                                                         | Storybook app, native workflows, and diagnostics     |
+| Path                                                                                               | Scope                                                          |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| [packages/agentic/components](packages/agentic/components/AGENTS.md)                               | Agentic components, primitives, and contracts                  |
+| [packages/agentic/design](packages/agentic/design/AGENTS.md)                                       | Tokens, theming, styling, and color utilities                  |
+| [packages/agentic/desktop-driver](packages/agentic/desktop-driver/AGENTS.md)                       | Desktop WebDriver driver                                       |
+| [packages/shims/desktop-driver-mcp](packages/shims/desktop-driver-mcp/AGENTS.md)                   | Deprecated driver-only MCP compatibility shim                  |
+| [packages/agentic/desktop-mcp](packages/agentic/desktop-mcp/AGENTS.md)                             | Desktop MCP adapter and workload tool                          |
+| [packages/agentic/desktop-test](packages/agentic/desktop-test/AGENTS.md)                           | Application-neutral desktop test harness                       |
+| [packages/agentic/native-core](packages/agentic/native-core/AGENTS.md)                             | Native components and modules                                  |
+| [packages/agentic/skills](packages/agentic/skills/AGENTS.md)                                       | Portable workflows and shared knowledge distribution           |
+| [packages/agentic/storybook-desktop](packages/agentic/storybook-desktop/AGENTS.md)                 | Storybook desktop integration                                  |
+| [packages/agentic/storybook-desktop-runtime](packages/agentic/storybook-desktop-runtime/AGENTS.md) | On-device Storybook runtime                                    |
+| [packages/framework-base](packages/framework-base/AGENTS.md)                                       | Component patterns, hooks, and accessibility helpers           |
+| [packages/libraries/desktop-patterns](packages/libraries/desktop-patterns/AGENTS.md)               | Proposed cross-platform desktop contracts and focus API design |
+| [packages/framework/framework](packages/framework/framework/AGENTS.md)                             | v1 framework package                                           |
+| [packages/deprecated/foundation-compose](packages/deprecated/foundation-compose/AGENTS.md)         | v0 framework package                                           |
+| [apps/storybook](apps/storybook/AGENTS.md)                                                         | Storybook app, native workflows, and diagnostics               |
 
 ## Quick facts
 
