@@ -110,8 +110,8 @@ extends:
                 displayName: 'yarn install'
 
               - script: |
-                  yarn lage buildci
-                displayName: 'yarn buildci [build + test + lint]'
+                  yarn build-and-test-in-ci
+                displayName: 'yarn build-and-test-in-ci [build + test + lint]'
 
               - script: |
                   yarn lage pack --verbose --grouped

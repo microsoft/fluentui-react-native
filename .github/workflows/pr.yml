@@ -37,10 +37,8 @@ jobs:
 
       - name: Build CI
         env:
-          FURN_JEST_MAX_WORKERS: '1'
-          FURN_TEST_TIMEOUT_SCALE: '2'
           FURN_JEST_TIMINGS_DIR: ${{ runner.temp }}/js-pr-jest
-        run: yarn lage buildci --concurrency 2
+        run: yarn build-and-test-in-ci
 
       - name: Upload JS test timings
         if: ${{ always() }}

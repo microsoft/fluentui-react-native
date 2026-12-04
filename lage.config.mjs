@@ -26,6 +26,7 @@ const config = {
     },
     '@fluentui-react-native/skills#lint': {
       dependsOn: ['@fluentui-react-native/root#root-prebuild'],
+      cache: false,
     },
     test: {
       // The unified build is a single root target, not a per-package `build`.

@@ -17,6 +17,7 @@
   "scripts": {
     "agent-evals": "yarn workspace @fluentui-react-native/agent-evals eval",
     "build": "lage root-build",
+    "build-and-test-in-ci": "cross-env FURN_JEST_MAX_WORKERS=1 FURN_TEST_TIMEOUT_SCALE=2 lage buildci --concurrency 2 --no-cache",
     "build:clean": "yarn root-build --clean && yarn build",
     "bundle-size": "yarn workspace @fluentui-react-native/bundle-size measure",
     "bundle-size:update": "yarn workspace @fluentui-react-native/bundle-size update-baseline",
