@@ -58,6 +58,7 @@ Set up a clone with `yarn` to install dependencies, then `yarn build`.
 | `yarn lage test-links`          | Markdown link validation, one worker per workspace                                                    |
 | `yarn bundle:repo`              | Package bundles (`lage bundle`)                                                                       |
 | `yarn lage buildci`             | CI aggregate: repository lint, publishing check, agent-instruction check, build, test, and lint       |
+| `yarn build-and-test-in-ci`     | Uncached CI aggregate with two Lage tasks, one Jest worker per package, and doubled test budgets      |
 | `yarn change` / `change:check`  | Create or validate changesets; see [release](release.md)                                              |
 
 Lage caches task outputs in `node_modules/.cache/lage`. Iterate with cached runs, and add `--verbose` for detail.
@@ -138,13 +139,14 @@ settles (R-VALID-004):
   deliberately short fault-injection deadlines. Jest's `--testTimeout` only
   overrides the default, not an explicit test or hook budget.
 
-The GitHub JS PR job starts with two concurrent Lage tasks and one Jest
-worker per package (`FURN_JEST_MAX_WORKERS=1`), with a timeout scale of 2.
+The GitHub JS PR and Azure publish build jobs use `yarn build-and-test-in-ci`
+to disable Lage caching and run two concurrent Lage tasks with one Jest
+worker per package (`FURN_JEST_MAX_WORKERS=1`) and a timeout scale of 2.
 This lets Lage provide cross-package parallelism without multiplying worker
 pools. The Jest worker setting accepts integers 1–8; CI defaults to 1
 and local runs keep Jest's own default unless explicitly configured.
 Compare worker settings on the same runner and revision before raising either cap.
-CI uploads `JS_PR_Jest_<run>_<attempt>` with per-invocation settings and
+The GitHub JS PR job uploads `JS_PR_Jest_<run>_<attempt>` with per-invocation settings and
 per-file timings/outcomes, plus navigation, worker, and cleanup durations
 from the inline WDIO contracts. Completed records survive a failed test
 when the upload step can run. The artifact does not contain test output or
