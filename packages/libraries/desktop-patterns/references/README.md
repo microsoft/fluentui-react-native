@@ -7,20 +7,24 @@ owner_paths:
 
 # Desktop patterns references
 
-All contracts are **proposed**. Requirement identifiers describe the intended
-observable behavior, not currently shipped platform support.
+The package exports the event types, narrowing helper and request types.
+Delivery by a renderer is **proposed**, not a claim of platform support.
+For usage and examples, start with the [focus user guide](../src/focus/README.md).
 
-| ID                                         | Document                                                 | Read when                                                                 |
-| ------------------------------------------ | -------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `desktop-patterns.package-design`          | [Package design](package-design.md)                      | Establishing scope, ownership, layering, or future exports                |
-| `desktop-patterns.focus-observation`       | [Focus observation and visibility](focus-observation.md) | Implementing target state, event payloads, or focus-visible behavior      |
-| `desktop-patterns.focus-requests`          | [Confirmed focus requests](focus-requests.md)            | Implementing asynchronous focus, readiness, cancellation, or outcomes     |
-| `desktop-patterns.cross-window-focus`      | [Cross-window focus](cross-window-focus.md)              | Implementing owned-window transfer or guarded restoration                 |
-| `desktop-patterns.platform-implementation` | [Platform implementation](platform-implementation.md)    | Mapping the contracts to a renderer and native host                       |
-| `desktop-patterns.conformance`             | [Conformance and qualification](conformance.md)          | Authoring type/model/native tests or advertising a capability             |
-| `desktop-patterns.research-and-decisions`  | [Research and decisions](research-and-decisions.md)      | Checking source provenance, rationale, alternatives, or reciprocal review |
-| `desktop-patterns.remaining-work`          | [Implementation sequence](remaining-work.md)             | Choosing the next independently deliverable slice                         |
+## Package
 
-Read [package design](package-design.md) first. Observation is the foundation;
-confirmed requests and cross-window focus are separately negotiated extensions.
-Tests implement the contracts, not the other way around.
+| ID                                | Document                                     | Read when                                                |
+| --------------------------------- | -------------------------------------------- | -------------------------------------------------------- |
+| `desktop-patterns.package-design` | [Package design](package-design.md)          | Establishing scope, ownership, layout, or public exports |
+| `desktop-patterns.remaining-work` | [Implementation sequence](remaining-work.md) | Choosing the next independently deliverable slice        |
+
+## Focus
+
+| ID                                         | Document                                                    | Read when                                                                 |
+| ------------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `desktop-patterns.focus`                   | [Focus references](focus/README.md)                         | Finding the behavioral contracts or implementation guidance               |
+| `desktop-patterns.desktop-focus-event`     | [DesktopFocusEvent](focus/event.md)                         | Defining focus payloads, cue semantics, or native delivery                |
+| `desktop-patterns.focus-requests`          | [Confirmed focus on a view ref](focus/request.md)           | Implementing imperative focus, cancellation, or outcomes                  |
+| `desktop-patterns.platform-implementation` | [Platform implementation](focus/platform-implementation.md) | Mapping the contracts to a renderer and native host                       |
+| `desktop-patterns.conformance`             | [Conformance and qualification](focus/conformance.md)       | Authoring type/model/native tests or advertising a capability             |
+| `desktop-patterns.research-and-decisions`  | [Research and decisions](focus/research-and-decisions.md)   | Checking source provenance, rationale, alternatives, or reciprocal review |

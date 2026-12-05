@@ -2,17 +2,16 @@
 id: desktop-patterns.platform-implementation
 kind: instruction-reference
 owner_paths:
-  - packages/libraries/desktop-patterns
+  - packages/libraries/desktop-patterns/src/focus
 ---
 
 # Platform implementation
 
-Read [package design](package-design.md), then
-[focus observation](focus-observation.md). Add
-[focus requests](focus-requests.md) and
-[cross-window focus](cross-window-focus.md) only for the capabilities being
-implemented. These logical contracts do not mandate a TurboModule, renderer,
-language, global provider, or identical native plumbing.
+Read [package design](../package-design.md), the [view event](event.md)
+and [confirmed focus on a view ref](request.md). The renderer owns the
+view event, host-instance method, and private delivery paths. Keep the two
+public contracts independent: a button can render a cue without making a
+request, and a request receipt never depends on observing a view's focus event.
 
 ## Common implementation recipe
 
@@ -25,29 +24,31 @@ language, global provider, or identical native plumbing.
    wrapper itself owns keyboard focus.
 3. Observe native focus and visibility at the layer that has authoritative
    information. Normalize the resulting state for JavaScript; do not infer it
-   from the last captured event in a component. Subscribe once per appropriate
-   native owner, not to an OS-global input hook per control.
-4. Bind events, snapshots, pending work, and optional capability records to
-   current owner and mount lifetimes. Detach, recycle, surface/window closure,
-   host reload, or provider loss invalidate the relevant work. Remove observers
-   and native pending operations exactly once.
+   from the last captured event in a component. Share native listeners per
+   owner rather than attaching an OS-global input hook per control.
+4. Bind events and pending work to current owner and mount lifetimes. Detach,
+   recycle, surface/window closure, or host reload invalidate uncommitted
+   work without rewriting a known result. Clean up idempotently.
 5. Preserve existing focus/blur event delivery. Rich events must identify their
-   actual target and remain safe when bubbled; focus-within is separately
-   derived. State changes on a stationary focused target must have their own
+   actual target and remain safe when bubbled. State changes on a stationary focused target must have their own
    notification, not synthetic blur/focus.
 6. For requests, serialize correlation and settlement with native focus
    arbitration. Establish readiness from attachment/commit/window state;
-   verify actual ownership rather than interpreting a void dispatch as success.
+   verify actual local ownership rather than interpreting a void dispatch as
+   success. Do not require active input routing to confirm local focus or
+   bring a window to the foreground to get a receipt.
 7. Run the exact [conformance scenarios](conformance.md). Record unsupported
    capabilities and unrun endpoints honestly. Never enable a capability based
    only on a matching TypeScript method name.
 
-The package's TypeScript service/opaque-handle types are logical interfaces,
-not directly serializable React Native codegen specs. Platform adapters own the
-wire schema, host-instance mapping, event registration, transport errors,
-request IDs, and lifecycle cleanup. Use generated view commands for view-bound
-operations where appropriate; a non-view service must not become an arbitrary
-global `focus(tag)` escape hatch.
+Expose `requestFocus()` on the renderer's public host instance only when that
+host supplies the native operation and result path. The method constructs the
+JS handle and dispatches against the current host identity. A view command can
+return void and correlate its native result over an internal renderer channel
+that outlives the view; do not make delivery depend on the target remaining
+mounted. The existing FocusZone view command and operation-result event are
+prior art for correlation, not an implementation of this lifetime guarantee.
+Transport and mount identifiers are internal; never expose global `focus(tag)`.
 
 ## Proposed visibility mapping
 
@@ -72,9 +73,10 @@ If a host cannot implement a required case, do not claim that part qualified.
 **Native authority:** AppKit first responder, the appropriate window, and the
 platform's focus-indication policy.
 
-- A window can retain a first responder while not key. Report focused identity,
-  indication policy apart from activity, and effective window activity
-  separately. Application `AppState` is not a substitute for window state.
+- A non-key window can retain or change its first responder. Confirm the
+  local responder independently of key-window state. Report focus, indication
+  policy and effective window activity separately. Application `AppState`
+  is not a substitute for window state.
 - The source-inspected RNmacOS 0.81.9 Paper root synthesizes legacy blur/focus
   on key-window changes; Fabric differs. Preserve those legacy callbacks where
   required, but normalize retained-responder activity in the new stream.
@@ -93,9 +95,6 @@ platform's focus-indication policy.
   into a supposedly platform-neutral truth source.
 - Keep keyboard focus distinct from VoiceOver navigation focus and AX actions.
   An accessibility action is not evidence that the first responder changed.
-- A popup becoming key does not select a child responder. Entry needs both
-  content readiness and an actual-target result. Restoration must not
-  unconditionally make the app or owner key after an outside click.
 - Separate ordinary-view focus bookkeeping from TextInput keyboard management.
   The existing FURN cleanup of a stale `TextInputState` record is migration
   evidence; do not perpetuate private TextInput reach-ins as the contract.
@@ -126,18 +125,15 @@ island focus lifecycle, and native focus-indication policy.
   changes. Implement a state-change path independent of focus movement. Never
   blur/refocus merely to obtain a new focus reason or repaint a ring.
 - Source inspection of RNW 0.81.38 shows programmatic state resolution is
-  root-local and a popup portal island begins without the owner's focus state.
-  Keyboard-opened popup entry therefore needs explicit visible intent/native
-  policy transfer, not an assumption that React ancestry copies that state.
-  This is a prototype/qualification case, not a reproduced ring defect.
+  root-local. Derive a request's cue in the target's actual input island,
+  not from React ancestry or the last input recorded in another root.
 - Resolve targets in the correct mounted surface/island and validate identity
   at native execution time. Do not reuse Paper UIManager identifiers in Fabric
-  or pass arbitrary React refs through a generic serialized module argument.
+  or equate a reused tag with the original host instance.
 - Keep root focus, host window activity, and application activation separate.
   Multiple islands may share one native window; two React roots are not
   necessarily two independent keyboard-focus domains.
-- Reuse native focus search where applicable but do not advertise traversal,
-  owner-relative Tab continuation, or modal isolation as part of base focus.
+- Do not advertise traversal or modal isolation as part of the view method.
 - Validate native/custom ring ownership and high-contrast behavior. Scale and
   clipping requirements belong to the renderer, not to target identity or
   request settlement.
@@ -155,22 +151,19 @@ its input/activation policy.
   both can run in a Win32 executable. Do not infer native registrations,
   provider support, or command behavior from `Platform.OS` alone.
 - Add the contracts to the real host integration surface. Publishing JavaScript
-  types or shipping a TurboModule in another package cannot install a provider
-  into an existing prebuilt host.
-- Hosts can restrict window transfer or lack an observation extension while
-  retaining legacy focus. Report the specific missing capability; do not
-  silently forward a new confirmed operation to a void command.
+  types cannot add an event or method to a prebuilt host.
+- A host can implement the event without the method. If it cannot supply
+  a correlated native verdict, do not forward the new operation to a void command.
 - Historical host focus/zone/popup commands motivate additive extensions but
   do not prove current implementation or production Office support. Preserve
   legacy registrations and their established behavior.
 - Keep host window ownership, reload/shutdown, UI-thread scheduling, native/JS
   version alignment, and shared-runtime boundaries explicit.
 - A REX test host result qualifies that host only. An Office application must
-  qualify its own provider, real native tab stops, popup windows, deactivation,
-  focus restoration, and assistive-technology behavior.
+  qualify its own renderer integration, real native tab stops, deactivation,
+  and assistive-technology behavior.
 - An OS window-focus query alone can miss windowless or host-managed controls.
-  Guarded return requires the host's authoritative outside-focus/input observer;
-  if it cannot observe those invalidators, no return token may be issued.
+  Native confirmation must use the host's actual input authority.
 - Do not require Office-specific feature IDs, delivery services, bundle
   management, or internal native classes in the public contract.
 

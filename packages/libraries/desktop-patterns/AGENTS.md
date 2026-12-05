@@ -1,29 +1,37 @@
 # Desktop patterns agent instructions
 
-This directory owns a proposed platform-neutral desktop contract package, starting
-with focus. It does not own native implementations or component policy.
-Read the [user guide](README.md) and [reference index](references/README.md).
+This workspace publishes desktop contract types and small portable helpers,
+starting with focus. It does not own native implementations or component policy.
+Start at the [package README](README.md). Use the [focus user guide](src/focus/README.md)
+for public API usage and the [reference index](references/README.md) for
+behavioral contracts and implementation work.
 
 ## Invariants
 
 - Treat every API as proposed until its implementation and qualification gates
   have been met. Do not infer native support from TypeScript, exports, mocks, or
   another renderer's results.
-- Keep target focus, focus-within, focus visibility, input modality, window
+- Keep target focus, focus visibility, input modality, window
   activity, and assistive-technology focus distinct.
 - Native adapters report authoritative state and correlated outcomes. Never
   fabricate focus success, substitute a delay for readiness, or silently turn
   unknown visibility into pointer focus.
 - Keep native identity opaque and scoped to the endpoint, surface, window, and
   mount lifetime. Never expose OS handles or a process-global numeric-tag API.
-- Default focus operations must not activate another application or an unrelated
-  window. Cancellation is not rollback; stale work cannot move a replacement
-  target.
+- Requests are bound to a live host ref and do not explicitly activate a window
+  or application. Do not require window activity to confirm local focus.
+  Cancellation is not rollback; stale work cannot move a replacement target.
 - Preserve existing `ref.focus(): void` behavior during additive adoption. Do not
   remove FURN workarounds until their exact replacement has native evidence.
-- Keep this package independent of React, React Native forks, Fluent themes,
-  components, native-core, and production automation tools. Native behavior
-  remains in platform implementations; component choices remain in consumers.
+- Mirror `src/<family>/<api>.ts` in `references/<family>/<api>.md`. Keep each
+  API's tests beside its source and share family types in `types.ts`.
+  Only explicit package exports are public.
+- Keep consumer examples and compatibility advice in `src/<family>/README.md`.
+  Link to them from the references; keep normative behavior, platform
+  requirements, and qualification in `references/<family>/`.
+- Use core React Native peer types only. Do not import fork-specific types,
+  add React hooks, or depend on Fluent themes, components, native-core, or
+  automation packages. A helper may read an event; it may not invent native state.
 - Package references are the behavioral authority. Record rationale and rejected
   alternatives with the decision, and unresolved implementation work in
   [remaining work](references/remaining-work.md).
@@ -33,24 +41,22 @@ Read the [user guide](README.md) and [reference index](references/README.md).
 
 ## Working here
 
-| Task                                                   | Read                                                                                            |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| Change ownership, public entry points, or dependencies | [Package design](references/package-design.md)                                                  |
-| Change event or focus-visible semantics                | [Focus observation](references/focus-observation.md)                                            |
-| Change request settlement or cancellation              | [Focus requests](references/focus-requests.md)                                                  |
-| Change window transfer or restoration                  | [Cross-window focus](references/cross-window-focus.md)                                          |
-| Implement a native endpoint                            | [Platform implementation](references/platform-implementation.md), then the applicable contracts |
-| Implement tests or claim support                       | [Conformance](references/conformance.md)                                                        |
-| Revisit evidence or design decisions                   | [Research and decisions](references/research-and-decisions.md)                                  |
+| Task                                                   | Read                                                                                                  |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Consume the focus APIs or change their usage examples  | [Focus user guide](src/focus/README.md)                                                               |
+| Change ownership, public entry points, or dependencies | [Package design](references/package-design.md)                                                        |
+| Change the public RN event or its narrowing helper     | [DesktopFocusEvent proposal](references/focus/event.md)                                               |
+| Change view requests, cancellation, or results         | [Confirmed focus requests](references/focus/request.md)                                               |
+| Implement a native endpoint                            | [Platform implementation](references/focus/platform-implementation.md), then the applicable contracts |
+| Implement tests or claim support                       | [Conformance](references/focus/conformance.md)                                                        |
+| Revisit evidence or design decisions                   | [Research and decisions](references/focus/research-and-decisions.md)                                  |
 
 ## Validation
 
-For this documentation-only proposal, check formatting, links, reference metadata,
-and consistency of types, requirements, and scenarios. No package-local scripts
-exist yet; do not claim to have run them.
-
-Before introducing a workspace, follow the package creation gate in
-[remaining work](references/remaining-work.md), declare its scripts, and run those
-scripts through the owning workspace. Native implementations need their own
-builds, real focus/input evidence, and separate endpoint/renderer results.
-Repository instruction changes also follow the root final-validation rules.
+For source changes, run `yarn format`, `yarn build`, `yarn lint`, and `yarn test`
+from this workspace. Check documentation links and use `yarn pack --dry-run`
+to verify that guides, references, source, JavaScript and declarations ship
+together. Keep dev and peer dependencies aligned (`yarn rnx-align-deps` from
+the repository root); add a changeset for published changes. Follow the root
+final validation rules. Type and helper tests do not qualify native behavior:
+use separate evidence per endpoint as described in [conformance](references/focus/conformance.md).

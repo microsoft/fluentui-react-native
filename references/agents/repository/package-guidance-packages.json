@@ -11,7 +11,8 @@
     "packages/agentic/skills",
     "packages/agentic/storybook-desktop",
     "packages/agentic/storybook-desktop-runtime",
-    "packages/framework-base"
+    "packages/framework-base",
+    "packages/libraries/desktop-patterns"
   ],
   "preserved_reference_ids": {
     "portable.context": "packages/agentic/skills/references/shared/portable/context.md",
