@@ -15,12 +15,16 @@ final class FixtureVoiceFactory: NSObject, AUAudioUnitFactory {
 private final class FixtureVoice: AVSpeechSynthesisProviderAudioUnit {
   private let bus: AUAudioUnitBus
   private lazy var buses = AUAudioUnitBusArray(audioUnit: self, busType: .output, busses: [bus])
-  private let publisher = FixtureSpeechPublisher()
+  private let publisher: FixtureSpeechPublisher
 
   init(description: AudioComponentDescription) throws {
     guard let format = AVAudioFormat(standardFormatWithSampleRate: 22_050, channels: 1) else {
       throw NSError(domain: NSOSStatusErrorDomain, code: Int(kAudioUnitErr_FormatNotSupported))
     }
+    guard let publisher = FixtureSpeechPublisher() else {
+      throw NSError(domain: NSOSStatusErrorDomain, code: Int(kAudioUnitErr_FailedInitialization))
+    }
+    self.publisher = publisher
     bus = try AUAudioUnitBus(format: format)
     try super.init(componentDescription: description, options: [])
   }
@@ -37,7 +41,7 @@ private final class FixtureVoice: AVSpeechSynthesisProviderAudioUnit {
   }
 
   override func synthesizeSpeechRequest(_ request: AVSpeechSynthesisProviderRequest) {
-    guard request.voice.identifier == VoiceCaptureChannel.voiceID else { return }
+    guard VoiceCaptureChannel.isFixtureVoice(request.voice.identifier) else { return }
     // Let AVFoundation interpret the SSML. Never forward the markup or untagged reader text.
     let text = request.ssmlRepresentation.utf8.prefix(32_769).count <= 32_768
       ? AVSpeechUtterance(ssmlRepresentation: request.ssmlRepresentation)?.speechString
@@ -50,11 +54,14 @@ private final class FixtureVoice: AVSpeechSynthesisProviderAudioUnit {
   }
 
   override var internalRenderBlock: AUInternalRenderBlock {
-    { flags, _, _, _, output, _, _ in
+    let publisher = publisher
+    return { flags, _, _, _, output, _, _ in
+      let request = FurnFixtureRenderSnapshot(publisher.render)
       for buffer in UnsafeMutableAudioBufferListPointer(output) {
         if let data = buffer.mData { memset(data, 0, Int(buffer.mDataByteSize)) }
       }
       flags.pointee.insert([.unitRenderAction_OutputIsSilence, .offlineUnitRenderAction_Complete])
+      FurnFixtureRenderComplete(publisher.render, request)
       return noErr
     }
   }
@@ -62,15 +69,25 @@ private final class FixtureVoice: AVSpeechSynthesisProviderAudioUnit {
 
 /// One stream per voice instance. The audio render callback never performs IPC or retains text.
 private final class FixtureSpeechPublisher {
+  let render: UnsafeMutablePointer<FurnFixtureRenderState>
   private let lock = NSLock()
   private var socket: Int32 = -1
   private var sequence: UInt64 = 0
 
-  deinit { disconnect() }
+  init?() {
+    guard let render = FurnFixtureRenderCreate() else { return nil }
+    self.render = render
+  }
+
+  deinit {
+    disconnect()
+    FurnFixtureRenderDestroy(render)
+  }
 
   func publish(_ tagged: VoiceCaptureChannel.Tag?) {
     lock.lock()
     defer { lock.unlock() }
+    FurnFixtureRenderBegin(render)
     if let tagged, tagged.kind == .begin {
       disconnect()
       guard connect() else { return }
@@ -82,11 +99,14 @@ private final class FixtureSpeechPublisher {
   func cancel() {
     lock.lock()
     defer { lock.unlock() }
-    send(kind: .cancelled, token: nil, ordinal: nil, phrase: nil)
+    if FurnFixtureRenderCancel(render) {
+      send(kind: .cancelled, token: nil, ordinal: nil, phrase: nil)
+    }
   }
 
   private func send(kind: VoiceCaptureChannel.Kind, token: String?, ordinal: Int?, phrase: String?) {
     guard socket >= 0 else { return }
+    VoiceCaptureChannel.diagnostic("send-\(kind.rawValue)")
     sequence += 1
     let event = VoiceCaptureChannel.Event(version: 1, sequence: sequence, kind: kind, token: token, ordinal: ordinal, phrase: phrase)
     guard var data = try? JSONEncoder().encode(event), data.count < VoiceCaptureChannel.maxFrameBytes else {
@@ -99,16 +119,15 @@ private final class FixtureSpeechPublisher {
   }
 
   private func connect() -> Bool {
-    guard let directory = VoiceCaptureChannel.directory(),
+    let bundle = Bundle(for: FixtureVoiceFactory.self)
+    guard let directory = VoiceCaptureChannel.directory(bundle: bundle),
       var address = VoiceCaptureChannel.socketAddress(directory.appendingPathComponent(VoiceCaptureChannel.socketName).path)
     else { return false }
     let fd = Darwin.socket(AF_UNIX, SOCK_STREAM, 0)
     guard fd >= 0 else { return false }
-    let helper = Bundle(for: FixtureVoiceFactory.self).bundleURL
-      .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     guard VoiceCaptureChannel.setSocketFlags(fd),
       VoiceCaptureChannel.withAddress(&address, { Darwin.connect(fd, $0, $1) }) == 0,
-      VoiceCaptureChannel.isPeer(fd, expected: helper, identifier: VoiceCaptureChannel.helperID)
+      VoiceCaptureChannel.isHelperPeer(fd, voice: bundle)
     else {
       Darwin.close(fd)
       return false
