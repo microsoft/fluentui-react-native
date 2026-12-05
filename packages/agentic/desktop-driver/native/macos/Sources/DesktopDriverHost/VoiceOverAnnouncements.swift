@@ -305,7 +305,10 @@ final class VoiceOverAnnouncements {
       return unavailable("screen-reader-context-lost")
     }
     if command == "announcementProbe" {
-      guard VoiceCaptureChannel.directory() != nil, AVSpeechSynthesisVoice(identifier: VoiceCaptureChannel.voiceID) != nil else {
+      guard VoiceCaptureChannel.directory() != nil,
+        AVSpeechSynthesisVoice(identifier: VoiceCaptureChannel.systemVoiceID) != nil
+          || AVSpeechSynthesisVoice(identifier: VoiceCaptureChannel.voiceID) != nil
+      else {
         return unavailable("screen-reader-profile-mismatch")
       }
       return ["available": true, "modes": ["ordered"]]

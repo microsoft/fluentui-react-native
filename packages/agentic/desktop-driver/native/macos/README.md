@@ -99,16 +99,56 @@ to this voice, not stock-voice output or audio playback. It is intentionally
 silent. **Only use it on a dedicated, unlocked test Mac or VM, never on a
 desktop where someone relies on VoiceOver.**
 
-Use an Apple signing identity authorized for the
-`group.com.microsoft.furn.desktop.speech` App Group. Set
-`FURN_DESKTOP_DRIVER_MACOS_FIXTURE_VOICE=1` for the explicit build and later for
-service start or `doctor` to select this distinct cached helper. The build embeds,
-signs, and verifies the nested extension; it does not register it. An ad hoc
-build can test compilation and packaging, not App Group authorization.
+For live testing, use an Apple signing identity with either a local macOS
+App Group scoped to the signing team or the registered App Group. For the
+local option, set `FURN_DESKTOP_DRIVER_MACOS_FIXTURE_LOCAL_GROUP=1` and leave
+both profile variables unset. The build gives the helper and voice extension
+the same `<signing-team-ID>.furn.desktop.speech` group. This macOS-only group
+requires no provisioning profiles and is not a fallback for a failed
+registered-group build.
+
+```sh
+export FURN_DESKTOP_DRIVER_MACOS_FIXTURE_VOICE=1
+export FURN_DESKTOP_DRIVER_MACOS_FIXTURE_LOCAL_GROUP=1
+export FURN_DESKTOP_DRIVER_MACOS_SIGNING_IDENTITY="Apple Development: Developer Name (TEAMID)"
+yarn workspace @fluentui-react-native/desktop-driver exec \
+  desktop-driver build-driver --platform macos
+```
+
+For the registered `group.com.microsoft.furn.desktop.speech` group, leave
+`FURN_DESKTOP_DRIVER_MACOS_FIXTURE_LOCAL_GROUP` unset. Supply two macOS
+provisioning profiles from the same Apple team, one for each of these
+explicit App IDs:
+
+| Bundle          | App ID (without the team prefix)                                   |
+| --------------- | ------------------------------------------------------------------ |
+| Host            | `com.microsoft.fluentui-react-native.desktop-driver`               |
+| Voice extension | `com.microsoft.fluentui-react-native.desktop-driver.fixture-voice` |
+
+```sh
+export FURN_DESKTOP_DRIVER_MACOS_FIXTURE_VOICE=1
+export FURN_DESKTOP_DRIVER_MACOS_SIGNING_IDENTITY="Apple Development: Developer Name (TEAMID)"
+export FURN_DESKTOP_DRIVER_MACOS_FIXTURE_HOST_PROFILE=/absolute/path/host.provisionprofile
+export FURN_DESKTOP_DRIVER_MACOS_FIXTURE_VOICE_PROFILE=/absolute/path/voice.provisionprofile
+yarn workspace @fluentui-react-native/desktop-driver exec \
+  desktop-driver build-driver --platform macos
+```
+
+Keep the same environment for service start, `doctor`, and tests so they
+select the same cache entry. The build embeds each profile in its own bundle
+if provided and signs the extension before the host; it does not register it.
+Only the live test proves App Group access and delivered requests. For an
+ad hoc compilation and packaging check, keep the fixture opt-in but leave
+the signing identity, local-group flag and both profile variables unset.
 
 On the isolated desktop, the operator registers the exact built app's
-`Contents/PlugIns/FurnFixtureVoice.appex` using `pluginkit -a`, then selects
-**FURN Silent Fixture Voice** in VoiceOver Utility and starts VoiceOver.
+`Contents/PlugIns/FurnFixtureVoice.appex` using `pluginkit -a`. If PluginKit
+doesn't recognize the containing app, run
+`open -n "/absolute/path/FurnDesktopDriverHost.app" --args --handshake --json`
+and retry registration. Refresh the voice catalog with
+`xcrun swift -e 'import AVFoundation; AVSpeechSynthesisProviderVoice.updateSpeechVoices()'`
+and allow up to 30 seconds for the voice to appear. Select **FURN Silent
+Fixture Voice** in VoiceOver Utility and start VoiceOver.
 Grant the helper and its responsible process Accessibility as usual. Do not edit
 TCC, disable SIP, or change the system default voice. After the run, restore
 the test account's previous VoiceOver voice and remove only the registered
@@ -127,12 +167,16 @@ No other app should receive the token. Do not use personal text. If a
 capture is abandoned or loses a boundary, restart the fixture and helper
 with a new token before making another exact assertion.
 
-Both ends verify the same-user peer against their exact signed sibling bundle.
+Both ends verify the same-user peer and its exact sibling executable or bundle
+path. The sandboxed voice checks the helper's live signature against its own
+Apple signing certificate without reading the containing app directory.
 No socket is opened until a mark; it is released after reading, on close or
 helper exit, or at expiry. The helper checks the exact application/window and
 VoiceOver incarnation. The stream exports a complete result only when the
 authenticated begin/end boundaries and all ordinals arrive without a sequence
-gap, cancellation or overflow. Untagged or foreign content is withheld.
+gap, interrupted render or overflow. VoiceOver may call cancel after a render
+has already completed; that cleanup does not interrupt the capture. Untagged
+or foreign content is withheld.
 This profile does not infer general app attribution, capture a user's stock
 VoiceOver output, or claim support for macOS Fabric or Paper story snapshots.
 
@@ -144,9 +188,10 @@ FURN_NATIVE_DRIVER_TEST=1 FURN_DESKTOP_DRIVER_MACOS_FIXTURE_VOICE=1 \
 ```
 
 Add `FURN_NATIVE_VOICEOVER_TEST=1` only after registering the current
-cache-selected, signed artifact and selecting its voice on the isolated
-desktop. The live contract launches only the synthetic AppKit fixture and
-compares two identical delivered requests; it does not change VoiceOver.
+cache-selected, signed artifact and selecting its voice on
+the isolated desktop. The live contract launches only the synthetic AppKit
+fixture and compares two identical delivered requests; it does not change
+VoiceOver.
 
 ### Application ownership fixture
 
