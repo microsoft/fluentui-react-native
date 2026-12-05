@@ -1,0 +1,80 @@
+{
+  "name": "@fluentui-react-native/desktop-patterns",
+  "version": "0.0.0",
+  "description": "Portable React Native desktop interaction contracts and helpers",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/microsoft/fluentui-react-native.git",
+    "directory": "packages/libraries/desktop-patterns"
+  },
+  "files": [
+    "AGENTS.md",
+    "LICENSE",
+    "README.md",
+    "references/",
+    "src/",
+    "lib/",
+    "!src/**/*.test.ts",
+    "!lib/**/*.test.*",
+    "!src/**/*.typecheck.ts",
+    "!lib/**/*.typecheck.*"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "react-native": "./src/index.ts",
+      "default": "./lib/index.js"
+    },
+    "./focus": {
+      "types": "./lib/focus/index.d.ts",
+      "react-native": "./src/focus/index.ts",
+      "default": "./lib/focus/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "tsc -b --clean && fluentui-scripts clean",
+    "format": "fluentui-scripts format",
+    "lint": "fluentui-scripts lint",
+    "prepack": "yarn build",
+    "test": "fluentui-scripts jest"
+  },
+  "devDependencies": {
+    "@fluentui-react-native/scripts": "workspace:*",
+    "@types/react": "~19.1.4",
+    "react": "19.1.4",
+    "react-native": "^0.81.6"
+  },
+  "peerDependencies": {
+    "react-native": ">=0.81.0 || ^0.81.6"
+  },
+  "furn": {
+    "jestPlatform": "react"
+  },
+  "rnx-kit": {
+    "extends": "@fluentui-react-native/scripts/kit-config",
+    "kitType": "library",
+    "alignDeps": {
+      "presets": [
+        "@fluentui-react-native/scripts/desktop-patterns-preset"
+      ],
+      "requirements": {
+        "development": [
+          "react-native@0.81",
+          "react@*"
+        ],
+        "production": [
+          "react-native@>=0.81"
+        ]
+      },
+      "capabilities": [
+        "core"
+      ]
+    }
+  }
+}
