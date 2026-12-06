@@ -1,6 +1,6 @@
 /** @jsxImportSource @fluentui-react-native/framework-base */
 import * as React from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import type { View } from 'react-native';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { testBudget } from '@fluentui-react-native/scripts/test-budget';
@@ -211,6 +211,38 @@ describe('Dropdown', () => {
     expect(screen.getByText('Select an option', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByTestId('listbox')).toBeNull();
     expect(ref.current).not.toBeNull();
+  });
+
+  it('advertises each Windows popup action once and preserves caller actions', async () => {
+    const platform = jest.replaceProperty(Platform, 'OS', 'windows');
+    const onOpenChange = jest.fn();
+    const onAccessibilityAction = jest.fn();
+    try {
+      await render(
+        <Scene
+          onOpenChange={onOpenChange}
+          trigger={{
+            testID: 'trigger',
+            accessibilityActions: [{ name: 'expand', label: 'Open fruit choices' }, { name: 'custom' }, { name: 'expand' }],
+            onAccessibilityAction,
+          }}
+        />,
+      );
+      const trigger = () => screen.getByTestId('trigger');
+      expect(trigger().props.accessibilityActions).toEqual([
+        { name: 'expand', label: 'Open fruit choices' },
+        { name: 'collapse' },
+        { name: 'custom' },
+      ]);
+      await fireEvent(trigger(), 'accessibilityAction', action('expand'));
+      expect(trigger().props.accessibilityState.expanded).toBe(true);
+      await fireEvent(trigger(), 'accessibilityAction', action('collapse'));
+      expect(trigger().props.accessibilityState.expanded).toBe(false);
+      expect(onOpenChange.mock.calls.map(([open]) => open)).toEqual([true, false]);
+      expect(onAccessibilityAction.mock.calls).toEqual([[action('expand')], [action('collapse')]]);
+    } finally {
+      platform.restore();
+    }
   });
 
   it('lifts root props to the trigger, letting trigger values win and merging accessibility state', async () => {

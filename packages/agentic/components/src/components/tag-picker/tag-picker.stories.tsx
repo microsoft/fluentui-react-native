@@ -45,16 +45,22 @@ export const Default: Story = {
       await expect(await browser.$('=Remove Green')).toBeDisplayed();
     }),
     desktopIt(
-      'TGP-004 uses native macOS AddToSelection without replacing existing tags',
-      { platforms: ['macos'], requires: ['accessibility-click', 'perform-accessibility-action'] },
+      'TGP-004 uses native AddToSelection without replacing existing tags',
+      { requires: ['accessibility-click', 'perform-accessibility-action'] },
       async (context) => {
-        const { browser, expect } = context;
+        const { browser, expect, platform } = context;
         const { inWindowWith } = await import('../menu/menu.wdio.ts');
-        await (await browser.$('~tag-picker-trigger')).click();
+        const trigger = await browser.$('~tag-picker-trigger');
+        if (platform === 'macos') {
+          await trigger.click();
+        } else {
+          await trigger.desktopPerformAccessibilityAction('Expand');
+        }
         await inWindowWith(context, 'tag-picker-green', async () => {
           const option = await browser.$('~tag-picker-green');
+          await option.waitForExist();
           const names = (await option.getProperty('accessibilityActions')) as string[];
-          const add = names.find((name) => name === 'AddToSelection' || name === 'Add Green');
+          const add = names.find((name) => name === 'AddToSelection' || (platform === 'macos' && name === 'Add Green'));
           expect(add).toBeDefined();
           await option.desktopPerformAccessibilityAction(add!);
           await expect(await browser.$('~tag-picker-blue')).toBeDisplayed();

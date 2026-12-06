@@ -74,6 +74,9 @@ Verify [RatingItem](../src/components/rating-item/SPEC.md) half-star clipping in
 display scales. Confirm that individual stars do not expose native accessibility targets, and that
 [RatingDisplay](../src/components/rating-display/SPEC.md) exposes one static summary (none when decorative)
 with no native adjustment or press action, on Windows Fabric and Office Win32.
+Full-catalog desktop traversal has stopped while selecting RatingItem Default. The same story renders after the
+Scrollbar stories in focused Windows Fabric and Win32 catalogs; investigate full-catalog sequencing before
+attributing the failure to the star.
 
 ## Command qualification
 
@@ -99,8 +102,9 @@ stack layout until transparent cutouts over nonuniform native surfaces are quali
 - Verify [Textarea](../src/components/textarea/SPEC.md) multiline copy, IME, and native read-only and disabled state.
   RNmacOS Fabric can drop multiline naming and automation IDs on remount; qualify that path independently of
   the value-bearing backed editor. Verify that native Tab enters the backed editor rather than its scroll host.
-  Office Win32's Comments preview did not settle during traversal in either input lane; distinguish that from an
-  authored editor assertion. The default Textarea story rendered before the failure.
+  Office Win32 did not settle when even a plain multiline `TextInput` was initialized with a bare LF.
+  The Comments story uses CRLF on that host to exercise the editor without changing production text or selection offsets.
+  Bare-LF initialization remains a host issue; verify it separately from authored editor assertions.
 - Verify [MessageBar](../src/components/message-bar/SPEC.md) and [TeachingPopover](../src/components/teaching-popover/SPEC.md)
   screen-reader speech separately from their named content and actions. TeachingPopover still needs popup boundary
   and step-change focus qualification.
@@ -128,10 +132,10 @@ stack layout until transparent cutouts over nonuniform native surfaces are quali
 - [Dialog](../src/components/dialog/SPEC.md) and Nav/SimpleNav overlays use AppKit sheets or panels. Prove native
   background traversal, nested ownership, and focus return before closing [#4379](https://github.com/microsoft/fluentui-react-native/issues/4379).
   Windows and Office overlays remain gated on their own providers.
-- [Rating](../src/components/rating/SPEC.md) and [Slider](../src/components/slider/SPEC.md) have a writable native
-  Windows Fabric RangeValue provider. The isolated accessible cohort exercised fractional and unset Rating and
-  independent noncrossing Slider writes. Keep the public Windows entry point and normal story catalog gated
-  until physical and visual qualification. The Office Win32 host needs its own numeric provider.
+- [Rating](../src/components/rating/SPEC.md) and [Slider](../src/components/slider/SPEC.md) exercise writable native
+  RangeValue, keyboard adjustment and independent Slider dragging in Windows Fabric Storybook. Before public
+  Windows admission, qualify RTL and vertical layout, overlapping thumbs, and focus visuals across contrast and
+  display scales. The Office Win32 host still needs its own numeric provider.
 - [Select](../src/components/select/SPEC.md) and [SpinButton](../src/components/spin-button/SPEC.md) remain gated
   on Windows and Win32. Verify native picker cancellation, keyboard and focus return, and numeric editor IME and
   read-only behavior. Do not substitute a generic accessibility role or Dropdown. A Windows Fabric WinUI

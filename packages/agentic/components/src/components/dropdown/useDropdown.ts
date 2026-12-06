@@ -215,6 +215,7 @@ export function useDropdown_unstable(props: DropdownProps): DropdownState {
   }, []);
 
   const {
+    accessibilityActions: triggerAccessibilityActions,
     accessibilityState: triggerAccessibilityState,
     keyDownEvents: triggerKeyDownEvents,
     onAccessibilityAction: triggerOnAccessibilityAction,
@@ -227,6 +228,16 @@ export function useDropdown_unstable(props: DropdownProps): DropdownState {
     style: triggerStyle,
     ...triggerRest
   } = triggerProp ?? {};
+  // Fabric emits one event per matching declaration, so do not duplicate caller actions.
+  const accessibilityActions =
+    Platform.OS === 'windows' && !disabled
+      ? [
+          ...(['expand', 'collapse'] as const).map(
+            (name) => triggerAccessibilityActions?.find((action) => action.name === name) ?? { name },
+          ),
+          ...(triggerAccessibilityActions ?? []).filter(({ name }) => name !== 'expand' && name !== 'collapse'),
+        ]
+      : triggerAccessibilityActions;
 
   const triggerPropsInput = withTriggerExpandActions<FocusablePressableProps>(
     {
@@ -242,6 +253,7 @@ export function useDropdown_unstable(props: DropdownProps): DropdownState {
       onHoverOut,
       onPressOut,
       ...(triggerRest as FocusablePressableProps),
+      accessibilityActions,
       accessibilityRole: 'combobox',
       accessibilityState: { ...triggerAccessibilityState, ...accessibilityState, expanded: controller.presented, disabled },
       accessibilityValue: { text: labels },

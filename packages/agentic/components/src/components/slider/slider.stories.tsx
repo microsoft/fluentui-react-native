@@ -42,7 +42,6 @@ export const PriceRange: Story = {
       { platforms: ['windows'], requires: ['set-range-value'] },
       async (context) => {
         const { browser, desktop, expect } = context;
-        const { recordVisualReview } = await import('../../common/recordVisualReview.wdio.ts');
         const lower = await desktop.session.findElement('accessibility id', 'price-low');
         const upper = await desktop.session.findElement('accessibility id', 'price-high');
         await expect(await browser.$('~price-low')).toHaveAttribute('name', 'Minimum price');
@@ -58,41 +57,26 @@ export const PriceRange: Story = {
         await expect(upper.setRangeValue(55)).rejects.toThrow();
         expect(await lower.getRangeValue()).toBe(60);
         expect(await upper.getRangeValue()).toBe(90);
-        await recordVisualReview(context, 'slider-range');
       },
     ),
-    desktopIt(
-      'SLD-002 tabs to and adjusts each Windows range thumb independently',
-      { platforms: ['windows'], requires: ['physical-click', 'keyboard', 'focus'] },
-      async ({ browser, desktop, expect }) => {
-        const { expectNativeState, focusByTab } = await import('../../common/desktopFocus.wdio.ts');
-        const lower = await desktop.session.findElement('accessibility id', 'price-low');
-        const upper = await desktop.session.findElement('accessibility id', 'price-high');
-        await focusByTab(browser, 'price-previous', 'price-low');
-        await browser.keys('\uE014');
-        await browser.waitUntil(async () => (await lower.getRangeValue()) === 30);
-        await browser.keys('\uE004');
-        await expectNativeState(browser, 'price-high', 'focused', true);
-        await browser.keys('\uE014');
-        await browser.waitUntil(async () => (await upper.getRangeValue()) === 80);
-        expect(await lower.getRangeValue()).toBe(30);
-      },
-    ),
-    desktopIt('SLD-004 exposes distinct lower and upper native range values', { platforms: ['macos'] }, async (context) => {
+    desktopIt('SLD-004 exposes distinct lower and upper native range values', { platforms: ['macos', 'windows'] }, async (context) => {
       const { browser, expect } = context;
+      const { readNativeRangeValue } = await import('../../common/nativeRangeValue.wdio.ts');
       const { recordVisualReview } = await import('../../common/recordVisualReview.wdio.ts');
       const lower = await browser.$('~price-low');
       const upper = await browser.$('~price-high');
       await expect(lower).toHaveAttribute('name', 'Minimum price');
       await expect(upper).toHaveAttribute('name', 'Maximum price');
-      expect(String(await lower.getProperty('value'))).toBe('25');
-      expect(String(await upper.getProperty('value'))).toBe('75');
+      expect(await readNativeRangeValue(context, 'price-low')).toBe(25);
+      expect(await readNativeRangeValue(context, 'price-high')).toBe(75);
       await recordVisualReview(context, 'slider-range');
     }),
     desktopIt(
       'SLD-001 dragging the lower thumb moves only the lower native range value',
-      { platforms: ['macos'], requires: ['physical-click'] },
-      async ({ browser, expect }) => {
+      { platforms: ['macos', 'windows'], requires: ['physical-click'] },
+      async (context) => {
+        const { browser, expect } = context;
+        const { readNativeRangeValue } = await import('../../common/nativeRangeValue.wdio.ts');
         await (await browser.$('~price-previous')).click();
         const lower = await browser.$('~price-low');
         const upper = await browser.$('~price-high');
@@ -118,22 +102,29 @@ export const PriceRange: Story = {
         } finally {
           await browser.releaseActions();
         }
-        await expect(lower).toHaveAttribute('value', '50');
-        await expect(upper).toHaveAttribute('value', '75');
+        await browser.waitUntil(async () => (await readNativeRangeValue(context, 'price-low')) === 50);
+        expect(await readNativeRangeValue(context, 'price-high')).toBe(75);
       },
     ),
     desktopIt(
       'SLD-002 tabs to each native thumb and steps the focused value',
-      { platforms: ['macos'], requires: ['physical-click', 'keyboard', 'focus'] },
-      async ({ browser, expect }) => {
+      { platforms: ['macos', 'windows'], requires: ['physical-click', 'keyboard', 'focus'] },
+      async (context) => {
+        const { browser, expect } = context;
         const { expectNativeState, focusByTab } = await import('../../common/desktopFocus.wdio.ts');
+        const { readNativeRangeValue } = await import('../../common/nativeRangeValue.wdio.ts');
         await focusByTab(browser, 'price-previous', 'price-low');
         await browser.keys('\uE014');
-        await expect(await browser.$('~price-low')).toHaveAttribute('value', '30');
+        await browser.waitUntil(async () => (await readNativeRangeValue(context, 'price-low')) === 30);
         await browser.keys('\uE004');
         await expectNativeState(browser, 'price-high', 'focused', true);
         await browser.keys('\uE014');
-        await expect(await browser.$('~price-high')).toHaveAttribute('value', '80');
+        await browser.waitUntil(async () => (await readNativeRangeValue(context, 'price-high')) === 80);
+        expect(await readNativeRangeValue(context, 'price-low')).toBe(30);
+        await browser.keys(['\uE008', '\uE004']);
+        await expectNativeState(browser, 'price-low', 'focused', true);
+        const { recordVisualReview } = await import('../../common/recordVisualReview.wdio.ts');
+        await recordVisualReview(context, 'slider-focused');
       },
     ),
     desktopIt(

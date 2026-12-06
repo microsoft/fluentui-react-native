@@ -58,6 +58,8 @@ On macOS Fabric the named scroll host and value-bearing AppKit text view may be 
 Read multiline value within the named host's native subtree; the named host need not itself report AXValue.
 On remount, Fabric can also lose the scroll host's native name and automation identifier while the backed
 editor remains operable. Name qualification remains gated there; a successful physical edit does not close it.
+On Office Win32, the installed Rex editor can stall on initial text containing a bare LF. The native
+Comments story seeds CRLF and normalizes native readback only in its assertions.
 
 ## Divergences from Flex
 
