@@ -10,6 +10,10 @@ function findNode(nodes: readonly DesktopTreeNode[], matches: (node: DesktopTree
   return undefined;
 }
 
+function normalizeLineEndings(value: string): string {
+  return value.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+}
+
 export async function readEditorValue(
   desktop: WdioStoryContext['desktop'],
   match: (node: DesktopTreeNode) => boolean,
@@ -22,7 +26,7 @@ export async function readEditorValue(
     (node) =>
       (node.role === 'textbox' || node.role === 'document') &&
       node.value !== undefined &&
-      match({ ...node, value: node.value.replaceAll('\r\n', '\n') }),
+      match({ ...node, value: normalizeLineEndings(node.value) }),
   );
-  return editor?.value?.replaceAll('\r\n', '\n');
+  return editor?.value === undefined ? undefined : normalizeLineEndings(editor.value);
 }

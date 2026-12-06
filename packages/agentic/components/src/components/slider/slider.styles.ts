@@ -29,5 +29,4 @@ export const sliderStyles = StyleSheet.create({
   rail: { position: 'relative', justifyContent: 'center', alignItems: 'center' },
   layer: { position: 'absolute' },
   thumb: { alignItems: 'center', justifyContent: 'center' },
-  nativeTarget: { ...StyleSheet.absoluteFillObject },
 });

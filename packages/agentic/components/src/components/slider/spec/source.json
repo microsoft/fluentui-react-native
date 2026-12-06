@@ -121,7 +121,7 @@
     {
       "id": "SLD-002",
       "sources": ["flex-component", "furn-desktop"],
-      "evidence": ["useSlider.ts", "slider.test.tsx"],
+      "evidence": ["useSlider.ts", "slider.test.tsx", "slider.stories.tsx"],
       "plannedEvidence": ["slider.wdio.ts"]
     },
     {

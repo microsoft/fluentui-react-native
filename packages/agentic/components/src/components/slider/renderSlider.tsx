@@ -23,7 +23,8 @@ export function renderSlider_unstable(state: SliderState) {
         {state.segments.map((segment) => (
           <View
             key={segment.thumb}
-            pointerEvents="box-none"
+            {...hiddenFromAccessibilityProps}
+            pointerEvents="none"
             style={[
               sliderStyles.layer,
               sliderStyles.thumb,
@@ -33,8 +34,16 @@ export function renderSlider_unstable(state: SliderState) {
             ]}
           >
             <View {...hiddenFromAccessibilityProps} pointerEvents="none" style={state.thumbStyle} />
-            <Target {...segment.native} pointerEvents="none" style={sliderStyles.nativeTarget} />
           </View>
+        ))}
+        {/* Paint order must not reorder the native tab stops. */}
+        {state.segments.map((segment) => (
+          <Target
+            key={segment.thumb}
+            {...segment.native}
+            pointerEvents="none"
+            style={[sliderStyles.layer, { width: size, height: size, zIndex: 2 }, center, edge(segment.fraction)]}
+          />
         ))}
       </state.input>
     </state.root>

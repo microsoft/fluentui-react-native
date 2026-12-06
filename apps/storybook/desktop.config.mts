@@ -49,7 +49,7 @@ export default defineDesktopConfig({
             windows: {
               storyPatterns: [
                 'src/primitives/**/*.stories.?(ts|tsx)',
-                'src/components/!(accordion|dialog|rating|select|slider|spin-button)/**/*.stories.?(ts|tsx)',
+                'src/components/!(accordion|dialog|select|spin-button)/**/*.stories.?(ts|tsx)',
               ],
             },
             win32: {

@@ -16,10 +16,9 @@ empty when nothing displayable is selected. The leading icon, value text,
 chevron, and focus indicator are inaccessible.
 
 The trigger handles the expand and collapse accessibility actions by setting
-the requested presence and reporting `trigger`. Windows exposes them through
-the ExpandCollapse pattern. On Win32 the trigger also declares them, because
-UI Automation there exposes ExpandCollapse only for an element that declares
-them.
+the requested presence and reporting `trigger`. Both Windows endpoints use
+the native ExpandCollapse pattern. Windows Fabric dispatches only declared
+lowercase actions; Win32 requires title-case declarations to expose the pattern.
 
 No verified native Pressable invalid state is available, so `error` currently
 changes only the visuals (`dropdown-invalid-state`). Render adjacent visible

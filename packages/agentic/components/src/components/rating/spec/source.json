@@ -121,7 +121,7 @@
     {
       "id": "RTG-002",
       "sources": ["flex-component", "furn-desktop"],
-      "evidence": ["useRating.ts", "rating.test.tsx"],
+      "evidence": ["useRating.ts", "rating.test.tsx", "rating.stories.tsx"],
       "plannedEvidence": ["rating.wdio.ts"]
     },
     {

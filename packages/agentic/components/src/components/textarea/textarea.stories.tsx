@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
@@ -12,17 +12,20 @@ const meta: Meta<typeof Textarea> = {
 };
 export default meta;
 type Story = WdioStory<StoryObj<typeof Textarea>>;
+// The baked Win32 editor stalls when its initial text contains a bare LF.
+const lineEnding = String(Platform.OS) === 'win32' ? '\r\n' : '\n';
+
 export const Default: Story = {};
 export const Comments: Story = {
   tags: ['flex-second-wave'],
   render: () => (
     <View style={{ width: 240, gap: 6 }}>
       <Label content="Review comment" weight="strong" />
-      <Textarea accessibilityLabel="Review comment" testID="comment-editor" defaultValue={'First line\nSecond line'} />
+      <Textarea accessibilityLabel="Review comment" testID="comment-editor" defaultValue={`First line${lineEnding}Second line`} />
       <Textarea
         accessibilityLabel="Submitted comment"
         testID="comment-read-only"
-        value={'Submitted\nNo more edits'}
+        value={`Submitted${lineEnding}No more edits`}
         readOnly
         size="small"
       />

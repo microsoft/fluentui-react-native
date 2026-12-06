@@ -52,10 +52,9 @@ only to that root; it does not use the tip as a name, description or popup relat
 ## Platform behavior
 
 The AppKit preview gives each thumb a native RangeTarget, with writable `AXValue` and increment/decrement
-operations over its allowed interval. The isolated Windows Fabric preview uses a custom RangeValue peer
-per thumb to deliver the requested number and reject crossing. The public component entry point and default
-Windows story catalog remain gated pending physical-input and visual qualification. Office Win32 has no
-matching provider.
+operations over its allowed interval. The Windows Fabric Storybook preview uses a custom RangeValue peer
+per thumb to deliver the requested number and reject crossing. The painted thumb's stacking does not change
+the native Tab order. Slider is not exported for Windows consumers yet. Office Win32 has no matching provider.
 
 ## Divergences from Flex
 
