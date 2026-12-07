@@ -7,11 +7,12 @@ owner_paths:
 
 # Confirmed focus on a view ref
 
-The [TypeScript contract](../../src/focus/request.ts) models a
-proposed `ref.requestFocus(options?)` method. The method is additive to
-`ref.focus(): void` and is implemented by the renderer or authorized host,
-not by this package. A mounted host ref already identifies the destination:
-the caller does not register it, pass a tag, or allocate a request key.
+The [TypeScript contract](../../src/focus/request.ts) proposes
+`ref.requestFocus(options?)` as an imperative method on React Native `View`
+and `TextInput` elements. The method is additive to `ref.focus(): void` and
+is implemented by the renderer or authorized host, not by this package. A
+mounted host ref already identifies the destination: the caller does not
+register it, pass a tag, or allocate a request key.
 
 The renderer returns a `FocusRequest` synchronously. Its `id` is opaque
 diagnostic information, unique among requests in the renderer runtime for
@@ -55,7 +56,8 @@ For consumer usage and interpreting results, see the
   Report `failed` with `reason: 'not-mounted'` for a detached or replaced
   receiver, or `reason: 'not-ready'` for a live but unready receiver.
   Disabled state alone does not disqualify an intentionally disabled-focusable
-  control. Do not scroll, navigate, or focus an arbitrary descendant on failure.
+  control. Do not scroll the receiver into view, navigate, or focus an
+  arbitrary descendant as a fallback on failure.
 - **DP-REQ-07:** Use the same view-level focus behavior as `ref.focus()`.
   Do not reject an attempt merely because window activity is `false` or
   `'unknown'`, and do not explicitly activate a window or application to make
@@ -67,15 +69,35 @@ For consumer usage and interpreting results, see the
 - **DP-REQ-08:** Settle the original promise exactly once. Operational outcomes
   resolve as results; invalid API arguments throw before dispatch. Duplicate or
   late acknowledgments cannot resettle an operation or act on a newer one.
+- **DP-REQ-09:** Apply the cue and scroll options below when focus moves,
+  without altering physical input history. Check support for overrides before
+  mutation, and preserve the original focus and scroll position if unsupported.
 
 ## Options, cancellation, and deadlines
 
-Omitted or `auto` visibility uses normal native policy. `visible` asks for a
-cue without simulating keyboard input or changing physical modality. Reject
-an unsupported preference without mutation. An accepted preference is
-limited to that focus tenure and can be superseded by newer input or policy.
-If the receiver already has focus, change the cue through native policy, not
-blur/refocus. The receipt reports the actual recommendation.
+`focusVisible` and `preventScroll` follow the HTML standard's
+[FocusOptions](https://html.spec.whatwg.org/multipage/interaction.html#focusoptions)
+conventions and apply when the request moves focus:
+
+- **`focusVisible`:** Omit it to use native cue policy, set `true` to request
+  a visible indication, or `false` to suppress the indication from this
+  request. It does not simulate keyboard input, change physical modality,
+  or suppress a system-required accessibility cue. It applies only to the
+  resulting focus tenure and can be superseded by newer input or policy.
+  The receipt reports the actual recommendation.
+- **`preventScroll`:** Omit it or set `false` (the default) to allow the
+  renderer's normal scroll-into-view behavior. Set `true` to suppress
+  scrolling into view caused by this focus request, including in ancestor
+  scrollers. It does not freeze unrelated scrolling or layout changes.
+  Native renderers choose how to reveal the view; there is no required
+  web-style centering.
+
+An already-focused receiver still needs a fresh native receipt, but neither
+option asks native to reapply a cue, scroll, or synthesize blur/refocus when
+focus stays on the receiver. If an explicit override cannot be honored, return
+`failed` with reason `unsupported` before mutation. Do not treat
+`focusVisible: false` as omission or scroll and restore the offsets afterward
+to emulate `preventScroll`.
 
 Start a finite budget at the method call, using `timeoutMs` or a documented
 renderer default. Validate the timeout before dispatch. The renderer must

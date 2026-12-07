@@ -18,14 +18,15 @@ editor behavior. Native/custom rings must agree on cue policy without both
 painting the ring. Qualify Paper and Fabric separately on macOS, RNW Fabric,
 and each claimed Win32 host; an unsupported host keeps the legacy path.
 
-## 2. Prototype `requestFocus()` for mounted host refs
+## 2. Prototype `requestFocus()` on `View` and `TextInput`
 
 Prototype the [request contract](focus/request.md) on AppKit and RNW
 Fabric. Keep `focus(): void` unchanged. The renderer must verify native
 focus ownership, correlate replies, preserve commit-time results across
 detach, and prove that cancellation and deadlines fence uncommitted work.
-Include a mounted ordinary View and an editable control. Assess Win32 only
-with an authorized host implementation; do not simulate receipts from focus
+Verify the cue and scroll options on a mounted ordinary `View` and an
+editable `TextInput` in scrollable content. Assess Win32 only with an
+authorized host implementation; do not simulate receipts from focus
 events. Use the [planned cases](focus/conformance.md) to record the exact
 renderer build and evidence. A deterministic race fixture is useful before
 the native run but does not replace it.
