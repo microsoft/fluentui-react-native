@@ -41,14 +41,20 @@ request, and a request receipt never depends on observing a view's focus event.
    capabilities and unrun endpoints honestly. Never enable a capability based
    only on a matching TypeScript method name.
 
-Expose `requestFocus()` on the renderer's public host instance only when that
-host supplies the native operation and result path. The method constructs the
-JS handle and dispatches against the current host identity. A view command can
+Expose `requestFocus()` as an imperative method on public React Native `View`
+and `TextInput` instances only when the renderer supplies the native operation
+and result path. The method constructs the JS handle and dispatches against
+the current host identity. A view command can
 return void and correlate its native result over an internal renderer channel
 that outlives the view; do not make delivery depend on the target remaining
 mounted. The existing FocusZone view command and operation-result event are
 prior art for correlation, not an implementation of this lifetime guarantee.
 Transport and mount identifiers are internal; never expose global `focus(tag)`.
+
+Qualify the web-shaped focus options on both targets. For `TextInput`, check
+that `preventScroll: true` suppresses focus-driven reveal in ancestor scroll
+containers as well as the renderer's ordinary focus scroll. Do not mask an
+unsupported override by scrolling and restoring the offsets afterward.
 
 ## Proposed visibility mapping
 

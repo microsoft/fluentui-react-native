@@ -1,8 +1,10 @@
 import type { DesktopFocusState } from './types.ts';
 
 export interface FocusRequestOptions {
-  /** Use native cue policy by default; `visible` requires renderer support. */
-  readonly visibility?: 'auto' | 'visible';
+  /** Show or suppress the focus cue when focus moves; omit to use native policy. */
+  readonly focusVisible?: boolean;
+  /** Skip scrolling the newly focused element into view. Defaults to false. */
+  readonly preventScroll?: boolean;
   /** Finite positive integer budget in milliseconds; the renderer supplies a default. */
   readonly timeoutMs?: number;
 }
@@ -44,7 +46,7 @@ export interface FocusRequest {
   readonly cancel: () => void;
 }
 
-/** Additive method implemented by a supported host ref, not by this package. */
+/** Proposed imperative method on React Native View and TextInput refs, implemented by the renderer. */
 export interface FocusRequestTarget {
   requestFocus(options?: FocusRequestOptions): FocusRequest;
 }
