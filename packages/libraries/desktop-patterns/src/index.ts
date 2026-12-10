@@ -1,6 +1,7 @@
-export { isDesktopFocusEvent } from './focus/index.ts';
+export { isDesktopFocusEvent, supportsDesktopFocusEvent, supportsRequestFocus } from './focus/index.ts';
 export type {
   DesktopFocusEvent,
+  DesktopFocusFeatureFlags,
   DesktopFocusState,
   FocusEffect,
   FocusFailureReason,

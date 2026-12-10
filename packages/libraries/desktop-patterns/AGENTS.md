@@ -47,6 +47,7 @@ behavioral contracts and implementation work.
 | Change ownership, public entry points, or dependencies | [Package design](references/package-design.md)                                                        |
 | Change the public RN event or its narrowing helper     | [DesktopFocusEvent proposal](references/focus/event.md)                                               |
 | Change view requests, cancellation, or results         | [Confirmed focus requests](references/focus/request.md)                                               |
+| Advertise renderer or host support                     | [Focus support flags](references/focus/flags.md)                                                      |
 | Implement a native endpoint                            | [Platform implementation](references/focus/platform-implementation.md), then the applicable contracts |
 | Implement tests or claim support                       | [Conformance](references/focus/conformance.md)                                                        |
 | Revisit evidence or design decisions                   | [Research and decisions](references/focus/research-and-decisions.md)                                  |

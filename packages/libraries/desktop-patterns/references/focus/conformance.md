@@ -22,6 +22,15 @@ native focus commit and receipt delivery at explicit barriers. Exercise both
 orders of each race and assert no forbidden late effect. Do not equate a test
 runner's timeout with the deadline used by native code.
 
+## Capability advertisement cases
+
+| Stimulus                                                   | Required behavior                                                                                 |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| No native getter, disabled rollout, or older native binary | The corresponding check returns false; legacy focus/blur still work.                              |
+| Event support enabled                                      | Enriched focus/blur and the direct state callback both satisfy the view event cases.              |
+| Only one ref kind supports requests                        | Only that kind advertises support and exposes the confirmed method.                               |
+| Hosts or renderers differ within one runtime               | Read support from the actual host or renderer; a positive result for one does not enable another. |
+
 ## View event and visibility cases
 
 | Case   | Stimulus                                                                   | Required behavior                                                                                                                            |

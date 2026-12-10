@@ -16,7 +16,8 @@ has two behavioral contracts:
 - [`FocusRequest`](request.md) defines native confirmation, cancellation
   and result guarantees for an explicit attempt on a host ref.
 
-The view event and ref method each require renderer support. Importing the
+The view event and ref method each require renderer support. Use the
+[support flags](flags.md) to advertise them independently. Importing the
 package does not install either one.
 
 For native work, read the [platform implementation guide](platform-implementation.md)

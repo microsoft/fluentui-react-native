@@ -17,6 +17,8 @@ activity updates. Review real View, Pressable, TextInput and composite
 editor behavior. Native/custom rings must agree on cue policy without both
 painting the ring. Qualify Paper and Fabric separately on macOS, RNW Fabric,
 and each claimed Win32 host; an unsupported host keeps the legacy path.
+Advertise support only after both parts of the event contract work; see the
+[flag contract](focus/flags.md).
 
 ## 2. Prototype `requestFocus()` on `View` and `TextInput`
 
@@ -27,7 +29,8 @@ detach, and prove that cancellation and deadlines fence uncommitted work.
 Verify the cue and scroll options on a mounted ordinary `View` and an
 editable `TextInput` in scrollable content. Assess Win32 only with an
 authorized host implementation; do not simulate receipts from focus
-events. Use the [planned cases](focus/conformance.md) to record the exact
+events. Advertise `View` and `TextInput` request support independently.
+Use the [planned cases](focus/conformance.md) to record the exact
 renderer build and evidence. A deterministic race fixture is useful before
 the native run but does not replace it.
 
