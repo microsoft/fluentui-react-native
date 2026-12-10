@@ -18,6 +18,7 @@ request, and a request receipt never depends on observing a view's focus event.
 1. Name the exact platform package/revision, renderer, host, and contract slice.
    Record existing focus commands, props/events, defaults, feature gates,
    native ring behavior, and native target lookup. Preserve compatibility.
+   Advertise each supported contract with the [focus support flags](flags.md).
 2. Resolve a live mounted target in its actual native surface/window. Keep
    native lookup and mutation on the owning UI thread. Map composite editors
    back to their public logical target without claiming that a structural

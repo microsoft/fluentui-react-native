@@ -48,7 +48,8 @@ Use sibling family directories for future patterns. The family
 [README](../src/focus/README.md) explains how to consume the API;
 `references/` owns normative behavior, rationale, implementation and qualification.
 TypeScript owns the declarations. The root and `/focus` export the focus
-event and a side-effect-free helper, as well as the [focus request types](focus/request.md).
+event, the [focus request types](focus/request.md), and side-effect-free
+[support checks](focus/flags.md).
 The request is an additive host-instance method, not a separate native module.
 
 React Native is a peer, not a bundled runtime. Align-deps builds against the
@@ -73,9 +74,10 @@ endpoints. Do not publish a fake focus backend as a production fallback.
 
 ## Compatibility
 
-Installing new declarations cannot upgrade an old native binary. Check the
-supported view event payload and the host ref method independently, not the
-platform name or RN version. Existing `ref.focus(): void`, focus/blur
+Installing new declarations cannot upgrade an old native binary. Read the
+host's advertised support, verify the view payload and the ref method at use
+time, and do not infer support from the platform name or RN version.
+Existing `ref.focus(): void`, focus/blur
 handlers, and native ring defaults remain compatible. The new method returns
 a request handle, not a new return type for `focus()`.
 

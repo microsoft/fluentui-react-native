@@ -1,14 +1,30 @@
 # Using desktop focus
 
 Import from `@fluentui-react-native/desktop-patterns/focus`. The package root
-also exports these types and the event guard. Use **`DesktopFocusEvent`** to
+also exports these types and helpers. Use **`DesktopFocusEvent`** to
 render live focus state. Use **`ref.requestFocus()`** on a `View` or `TextInput`
 when you need to move focus and learn whether it worked. Neither requires the other.
 
-The package ships types and a runtime type guard. The richer view event and
+The package ships types and small JavaScript helpers. The richer view event and
 the ref method are proposed renderer features; installing this package or
 using React Native 0.81+ doesn't make either available. Check each separately
 on the host you run in.
+
+## Check renderer support
+
+Pass the actual renderer's or host's `DesktopFocusFeatureFlags` reader to
+the helpers. The package does not read React Native's private flags itself.
+A missing reader or getter means support is not advertised.
+
+- Use `supportsDesktopFocusEvent(flags)` before passing
+  `onDesktopFocusChange`. Still use `isDesktopFocusEvent(event)` to narrow
+  each focus or blur event before reading its desktop payload.
+- Use `supportsRequestFocus(flags, 'view')` for `View` refs and
+  `supportsRequestFocus(flags, 'textInput')` for `TextInput` refs. Check the
+  mounted ref for the method before calling it. The flag does not promise
+  support for particular request options or a successful result.
+
+See the [flag contract](../../references/focus/flags.md) for renderer integration.
 
 ## Read focus state and render a cue
 
@@ -85,20 +101,30 @@ on the current mount; it doesn't wait for a future mount or retry.
 ```tsx
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { TextInput } from 'react-native';
-import type { FocusRequestTarget, FocusResult } from '@fluentui-react-native/desktop-patterns/focus';
+import { supportsRequestFocus } from '@fluentui-react-native/desktop-patterns/focus';
+import type { DesktopFocusFeatureFlags, FocusRequestTarget, FocusResult } from '@fluentui-react-native/desktop-patterns/focus';
 
-function SearchInput({ shouldFocus, onFocusResult }: { shouldFocus: boolean; onFocusResult: (result: FocusResult) => void }) {
+function SearchInput({
+  shouldFocus,
+  focusFlags,
+  onFocusResult,
+}: {
+  shouldFocus: boolean;
+  focusFlags?: DesktopFocusFeatureFlags;
+  onFocusResult: (result: FocusResult) => void;
+}) {
   const inputRef = useRef<TextInput & Partial<FocusRequestTarget>>(null);
+  const canRequestFocus = supportsRequestFocus(focusFlags, 'textInput');
   const reportResult = useRef(onFocusResult);
   useLayoutEffect(() => {
     reportResult.current = onFocusResult;
   }, [onFocusResult]);
 
   useEffect(() => {
-    if (!shouldFocus) return;
+    if (!shouldFocus || !canRequestFocus) return;
     const input = inputRef.current;
-    const request = input?.requestFocus?.({ focusVisible: true, preventScroll: true });
-    if (!request) return;
+    if (typeof input?.requestFocus !== 'function') return;
+    const request = input.requestFocus({ focusVisible: true, preventScroll: true });
 
     let active = true;
     void request.result.then((result) => {
@@ -108,20 +134,20 @@ function SearchInput({ shouldFocus, onFocusResult }: { shouldFocus: boolean; onF
       active = false;
       request.cancel();
     };
-  }, [shouldFocus]);
+  }, [shouldFocus, canRequestFocus]);
 
   return <TextInput ref={inputRef} />;
 }
 ```
 
 The example requests a cue without scrolling; use these overrides only
-when the renderer supports them. The effect runs when `shouldFocus` changes,
-not when the parent replaces its callback. A mounted ref or a React effect
+when the renderer supports them. The effect depends on `shouldFocus` and
+advertised support, not on the callback's identity. A mounted ref or a React effect
 alone doesn't establish native readiness. For example, when a newly presented
 container exposes a native ready callback, request focus after it signals
-readiness instead of retrying on a timer. The optional call checks support;
-it doesn't add the method to an ordinary `TextInput`. On older hosts, call `ref.focus()` only as an explicit
-fallback when no verdict is required. Cancellation cannot undo committed
+readiness instead of retrying on a timer. The capability and ref checks don't
+add the method to an ordinary `TextInput`. On older hosts, call `ref.focus()`
+only as an explicit fallback when no verdict is required. Cancellation cannot undo committed
 focus. Ignore a late reply if the operation was disposed or the ref changed.
 
 ### Interpret the result
