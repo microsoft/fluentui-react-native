@@ -53,7 +53,7 @@
     "@rnx-kit/tsconfig": "catalog:",
     "@rnx-kit/types-kit-config": "catalog:",
     "babel-jest": "^29.0.0",
-    "cross-spawn": "7.0.6",
+    "cross-spawn": "7.1.2",
     "oxlint": "1.76.0"
   },
   "devDependencies": {

@@ -56,6 +56,38 @@ version in the lockfile diff.
 - Prefer the newest eligible fixed patch within the existing compatible range,
   not the newest package release overall.
 
+## Verify the consuming private feed
+
+The Office publish pipeline declares its consuming npm registry in
+[`.ado/azure-pipelines.publish.yml`](../../../.ado/azure-pipelines.publish.yml).
+Check that registry as well as publication age (R-SEC-003). An exact version
+can be old enough and published on public npm but still quarantined or
+unavailable to Office builds.
+
+1. Identify the pipeline's effective registry and existing authenticated
+   client configuration. Do not print tokens, change global registry settings,
+   or persist credentials in repository files. A different registry, such as
+   the configured Microsoft package proxy, needs explicit owner approval as
+   an equivalent quarantine check; record that approval.
+2. Before selecting a replacement, request its exact-version metadata through
+   the approved registry. For example, use
+   `npm view <package>@<version> version dist --json --registry=<approved-registry>`.
+   Do not rely on `latest`, public npm results, or a cached installation.
+3. Verify that the exact tarball can also be retrieved, with package scripts
+   disabled and a fresh temporary cache so existing cache entries cannot mask
+   denied downloads. For example, use
+   `npm pack <package>@<version> --dry-run --ignore-scripts --json --registry=<approved-registry> --cache=<temporary-cache>`.
+   Keep temporary files and raw registry responses out of Git.
+4. Repeat for **every** newly selected npm version in the final lockfile diff,
+   including transitive updates and deduplication results. Record package,
+   exact version, publication time, cutoff, approved registry, check time,
+   and metadata/tarball outcomes in the remediation evidence.
+5. Treat authentication failures, denied downloads, missing versions, and
+   quarantine responses as blocked verification, not a clean result. Obtain
+   access, wait, choose an older eligible fixed release, or retain a justified
+   local patch. Never fall back silently to public npm, waive the age gate,
+   promote a package, or request a quarantine exemption to make the check pass.
+
 ## Choose the least risky complete remediation
 
 Use this order:
@@ -86,7 +118,8 @@ patches, which are outside the refresh. For each security patch:
 1. Map every hunk to its advisory, upstream fix, and regression. Check for
    revised or withdrawn advisories and additional findings in the same package.
 2. Verify that a published release contains **all** the fixes the patch supplies
-   and satisfies the package age gate. Check the installed entry points, including
+   and satisfies both the package age gate and private-feed availability check.
+   Check the installed entry points, including
    bundled dependencies that overrides do not replace. Prefer the existing major;
    verify actual consumer APIs, module formats, and supported Node versions
    before selecting a new one.
@@ -207,19 +240,45 @@ the session cutoff of November 9, 2026 at 17:51:33.340 UTC. React Native Windows
 were published on November 13 and are too young. The 0.85 platform migration
 is intentionally outside this compatible-update scope.
 
+## December 10, 2026 refresh
+
+- Published `cross-spawn` 6.0.10 and 7.1.2 supersede both Windows command
+  quoting backports. Direct consumers, including published `desktop-test`,
+  root resolutions, and the Lage package extension use the fixed releases.
+  The unrelated Lage command-launch compatibility patch remains necessary.
+- `minimatch` 11.0.10 prevents untrusted option prototypes from poisoning the
+  shared matcher cache. Keep Glob's raw-entry routing patch so it loads this
+  fixed dependency rather than its bundled older matcher.
+- `mongoose` 9.13.2 fixes the filter and projection sanitization advisories
+  without changing its parent's compatible 9.x range.
+- `css-what` 8.1.0 rejects raw selector rule boundaries and preserves required
+  escapes during serialization. This crosses majors and is ESM-only; the
+  supported Node versions can load it from CommonJS. Keep the regressions
+  exercising `css-select`, `cheerio-select`, and SVGO, as well as affected
+  production bundles.
+
+All six newly selected npm versions, including `mongodb` 7.9.1, passed
+exact-version metadata and fresh-cache tarball integrity checks through the
+owner-approved Microsoft package proxy. All predate the seven-day cutoff of
+December 3, 2026 at 18:32:41.051 UTC. Direct Office-feed authentication was
+unavailable; proxy approval is not evidence that the Office endpoint was tested.
+
+### Remaining reported Glob 7 advisory
+
+GHSA-c6wh-w8c3-cv3g reports `glob` 7.2.3 through its affected version range,
+but its described `root`/ignore composition differs from the legacy
+implementation. There is no patched 7.x release, and forcing Glob 14 over
+the callback-based React Native, Jest, and cleanup consumers is incompatible.
+Retain this as an unresolved scanner finding pending upstream/security
+applicability clarification or a compatible remediation. Do not dismiss the
+alert, exclude it from audits, or describe the recursive audit as clean.
+
 ## Carried security backports
 
 The root resolutions carry the following focused Yarn patches. Run
 `yarn workspace @fluentui-react-native/scripts test` to exercise the installed
 CommonJS and ESM entry points, not just the patch text.
 
-- `cross-spawn` 6.0.6 and 7.0.6: carry the upstream Windows command quoting and
-  follow-up fixes from [6.0.10](https://github.com/moxystudio/node-cross-spawn/releases/tag/v6.0.10)
-  and [7.1.2](https://github.com/moxystudio/node-cross-spawn/releases/tag/v7.1.2)
-  for GHSA-ghv9-86vm-4v8m. These releases were too new on December 2, 2026.
-  Once eligible, update the version pins in consuming manifests as well as
-  repository resolutions, so published consumers also receive the fix. Validate
-  Windows command shims before retiring both backports.
 - `deepmerge` 4.3.1: retain the existing target-copy and source-merge hardening
   from [upstream issue 273](https://github.com/TehShrike/deepmerge/issues/273).
   GHSA-gcqx-w48m-w2h4 was withdrawn and is not an active finding. No published
@@ -236,8 +295,9 @@ The 3.x consumers retain the unaffected callable API. The `joi` 17.13.9
 release carries the GHSA-4528-x5fx-h6hg fix, so the earlier 17.13.8 backport
 is also retired. Keep checking both published releases with the regressions.
 
-Version-based audits still report the locally patched `cross-spawn` versions.
-Do not exclude the advisory or describe the audit as clean.
+The superseded `cross-spawn` security patches have been removed. Windows shim
+execution still needs a Windows host; a JavaScript quoting regression on macOS
+does not qualify native Windows execution.
 
 ## Removed native build dependency
 

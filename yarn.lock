@@ -3166,7 +3166,7 @@ __metadata:
     "@modelcontextprotocol/sdk": "npm:^1.32.2"
     "@rnx-kit/agent-evals": "npm:0.1.1"
     "@types/cross-spawn": "npm:6.0.6"
-    cross-spawn: "npm:7.0.6"
+    cross-spawn: "npm:7.1.2"
     promptfoo: "npm:0.125.1"
     zod: "npm:^4.6.7"
   languageName: unknown
@@ -4154,7 +4154,7 @@ __metadata:
     "@wdio/reporter": "catalog:"
     "@wdio/runner": "catalog:"
     commander: "npm:^14.0.2"
-    cross-spawn: "npm:7.0.6"
+    cross-spawn: "npm:7.1.2"
     expect-webdriverio: "catalog:"
     import-meta-resolve: "npm:4.2.0"
     webdriverio: "catalog:"
@@ -5615,7 +5615,7 @@ __metadata:
     "@yarnpkg/types": "npm:^4.0.1"
     babel-jest: "npm:^29.0.0"
     clipanion: "npm:^4.0.0-rc.4"
-    cross-spawn: "npm:7.0.6"
+    cross-spawn: "npm:7.1.2"
     jest: "npm:^29.2.1"
     jest-transform-stub: "npm:^2.0.0"
     knip: "catalog:"
@@ -14998,51 +14998,27 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cross-spawn@npm:6.0.6":
-  version: 6.0.6
-  resolution: "cross-spawn@npm:6.0.6"
+"cross-spawn@npm:6.0.10":
+  version: 6.0.10
+  resolution: "cross-spawn@npm:6.0.10::__archiveUrl=https%3A%2F%2Fms-feed-25.pkgs.visualstudio.com%2F1es-public%2F_packaging%2Fnpm-public%2Fnpm%2Fregistry%2Fcross-spawn%2F-%2Fcross-spawn-6.0.10.tgz"
   dependencies:
     nice-try: "npm:^1.0.4"
     path-key: "npm:^2.0.1"
     semver: "npm:^5.5.0"
     shebang-command: "npm:^1.2.0"
     which: "npm:^1.2.9"
-  checksum: 10c0/bf61fb890e8635102ea9bce050515cf915ff6a50ccaa0b37a17dc82fded0fb3ed7af5478b9367b86baee19127ad86af4be51d209f64fd6638c0862dca185fe1d
+  checksum: 10c0/7a0606d3f419b1538f46f98dd1cd8d38be66dad2cdae7f178e5b6b7f2f9bfbee187e06516a9db908c9217463e2ac3bf825d031c97f3eac5f78baf9bb09661db8
   languageName: node
   linkType: hard
 
-"cross-spawn@npm:7.0.6":
-  version: 7.0.6
-  resolution: "cross-spawn@npm:7.0.6"
+"cross-spawn@npm:7.1.2":
+  version: 7.1.2
+  resolution: "cross-spawn@npm:7.1.2::__archiveUrl=https%3A%2F%2Fms-feed-25.pkgs.visualstudio.com%2F1es-public%2F_packaging%2Fnpm-public%2Fnpm%2Fregistry%2Fcross-spawn%2F-%2Fcross-spawn-7.1.2.tgz"
   dependencies:
     path-key: "npm:^3.1.0"
     shebang-command: "npm:^2.0.0"
     which: "npm:^2.0.1"
-  checksum: 10c0/053ea8b2135caff68a9e81470e845613e374e7309a47731e81639de3eaeb90c3d01af0e0b44d2ab9d50b43467223b88567dfeb3262db942dc063b9976718ffc1
-  languageName: node
-  linkType: hard
-
-"cross-spawn@patch:cross-spawn@npm%3A6.0.6#~/.yarn/patches/cross-spawn-npm-6.0.6-a983639a0d.patch":
-  version: 6.0.6
-  resolution: "cross-spawn@patch:cross-spawn@npm%3A6.0.6#~/.yarn/patches/cross-spawn-npm-6.0.6-a983639a0d.patch::version=6.0.6&hash=68c528"
-  dependencies:
-    nice-try: "npm:^1.0.4"
-    path-key: "npm:^2.0.1"
-    semver: "npm:^5.5.0"
-    shebang-command: "npm:^1.2.0"
-    which: "npm:^1.2.9"
-  checksum: 10c0/402c31855e1ed9ce8fb9ba70761de17718fdc0afb2c15d173951c12e103a288973e395cf846ffb58014bdbcd7cf0ef5cf6c5bcbc830f75f02054b835b58adf25
-  languageName: node
-  linkType: hard
-
-"cross-spawn@patch:cross-spawn@npm%3A7.0.6#~/.yarn/patches/cross-spawn-npm-7.0.6-264bddf921.patch":
-  version: 7.0.6
-  resolution: "cross-spawn@patch:cross-spawn@npm%3A7.0.6#~/.yarn/patches/cross-spawn-npm-7.0.6-264bddf921.patch::version=7.0.6&hash=82266c"
-  dependencies:
-    path-key: "npm:^3.1.0"
-    shebang-command: "npm:^2.0.0"
-    which: "npm:^2.0.1"
-  checksum: 10c0/e7f81c7a0cf14ea01e7ec6d2447a1dd0f2ec04b113aafb8b4ee09c5711a56516dfbbda1f7111140a431dd4562ca5f59203b8b2dfd5cf7363996a1ef5fe4618bf
+  checksum: 10c0/cecdc14aceff68436dd7472d0a64dc26c7e60bdd976089380c0ec2fccb8fe6ac31a9c4832f573f28b4b6e4c8c091baae8ea93ce4254ad26934b590cad26680d1
   languageName: node
   linkType: hard
 
@@ -15110,10 +15086,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"css-what@npm:^6.1.0":
-  version: 6.1.0
-  resolution: "css-what@npm:6.1.0"
-  checksum: 10c0/a09f5a6b14ba8dcf57ae9a59474722e80f20406c53a61e9aedb0eedc693b135113ffe2983f4efc4b5065ae639442e9ae88df24941ef159c218b231011d733746
+"css-what@npm:8.1.0":
+  version: 8.1.0
+  resolution: "css-what@npm:8.1.0::__archiveUrl=https%3A%2F%2Fms-feed-25.pkgs.visualstudio.com%2F1es-public%2F_packaging%2Fnpm-public%2Fnpm%2Fregistry%2Fcss-what%2F-%2Fcss-what-8.1.0.tgz"
+  checksum: 10c0/f80793a21b45e94df6f917b94d952d937b7a3d5ae1eabdf9d1bfaa3b0b41e3d0e4c1c2fd21e367bf96b955d5411eba6169c36cf12f63032b9b112e51f27cf20b
   languageName: node
   linkType: hard
 
@@ -20632,13 +20608,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:11.0.9, minimatch@npm:^11.0.5":
-  version: 11.0.9
-  resolution: "minimatch@npm:11.0.9"
+"minimatch@npm:11.0.10, minimatch@npm:^11.0.5":
+  version: 11.0.10
+  resolution: "minimatch@npm:11.0.10::__archiveUrl=https%3A%2F%2Fms-feed-25.pkgs.visualstudio.com%2F1es-public%2F_packaging%2Fnpm-public%2Fnpm%2Fregistry%2Fminimatch%2F-%2Fminimatch-11.0.10.tgz"
   dependencies:
     "@isaacs/nonrecursive-glob-match": "npm:^1.1.0"
     brace-expansion: "npm:^5.0.12"
-  checksum: 10c0/17c8b5caebaa8c1ecc1c6d58028d192f0e94ebe03976bb9f348920c107cde3185614f74543fe40dfc79ecf0bd74158b816633fc9a8f66da32c0d5327ecbb91e9
+  checksum: 10c0/076259fbe3668047a9ca9ac46aac1eccf3cf2e2ffa6df3ff1fab0f0d628cd197b5d30576639b7e3c7e99a1966a5a5eb6eb5260108f76877c1a73339eabf7c70c
   languageName: node
   linkType: hard
 
@@ -20709,9 +20685,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mongodb@npm:~7.8":
-  version: 7.8.0
-  resolution: "mongodb@npm:7.8.0"
+"mongodb@npm:~7.9":
+  version: 7.9.1
+  resolution: "mongodb@npm:7.9.1::__archiveUrl=https%3A%2F%2Fms-feed-25.pkgs.visualstudio.com%2F1es-public%2F_packaging%2Fnpm-public%2Fnpm%2Fregistry%2Fmongodb%2F-%2Fmongodb-7.9.1.tgz"
   dependencies:
     "@mongodb-js/saslprep": "npm:^1.5.0"
     bson: "npm:^7.3.2"
@@ -20739,22 +20715,22 @@ __metadata:
       optional: true
     socks:
       optional: true
-  checksum: 10c0/abdf1e7465717963839c26cc2d785ca73036a8ef84574080e6ac59077182c396a0a310f726dbe432efa05c5d9b72deb4049cf395bbe2976a2d3b58c299462017
+  checksum: 10c0/d62b1fe8db85301fbc31fb0b9777132643e10b93b477e6ffba449ea74f90af44a4d0e13179b23de450df6769319c316dd22967539c7427c47c45d812b09da74c
   languageName: node
   linkType: hard
 
-"mongoose@npm:^9.2.1":
-  version: 9.12.1
-  resolution: "mongoose@npm:9.12.1"
+"mongoose@npm:9.13.2":
+  version: 9.13.2
+  resolution: "mongoose@npm:9.13.2::__archiveUrl=https%3A%2F%2Fms-feed-25.pkgs.visualstudio.com%2F1es-public%2F_packaging%2Fnpm-public%2Fnpm%2Fregistry%2Fmongoose%2F-%2Fmongoose-9.13.2.tgz"
   dependencies:
     "@standard-schema/spec": "npm:^1.1.0"
     kareem: "npm:3.4.1"
-    mongodb: "npm:~7.8"
+    mongodb: "npm:~7.9"
     mpath: "npm:0.9.0"
     mquery: "npm:6.0.1"
     ms: "npm:2.1.3"
     sift: "npm:17.1.4"
-  checksum: 10c0/f5911e270cfd558f3d0e40799f97195497fc11eb73220cc6af5c07da9943b785e5e95f8fbce925a1723528dcc1efde1c7e9023e00e4e494d504474d74461d5bf
+  checksum: 10c0/9353858a7e2a9920937fc90c3c2731b03c1432d668a14a2ae3afa053d7dd79d432ef365dcb1b10b7838954b2c7637c1a9a184639a330728d808ce1e48f4ffc8d
   languageName: node
   linkType: hard
 
