@@ -24,6 +24,8 @@ secondary-window references do not expire with the preview. Unknown navigation
 effects still quarantine: a replacement bridge epoch is not recovery evidence.
 After losing a verified context, preview mutations remain unavailable until
 a new verified selection; finding fresh elements alone cannot restore readiness.
+During selection, the native marker poll can retry a read when the provider
+temporarily fails to respond. It never resends the navigation request.
 
 ## Supported targets
 

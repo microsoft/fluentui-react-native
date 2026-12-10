@@ -2,6 +2,7 @@ import { DesktopAuthority } from '../authority/grants.js';
 import { createDesktopDriverClient } from '../client/DesktopDriverClient.js';
 import type { FakeDesktopHostOptions } from '../hosts/fake/FakeDesktopHost.js';
 import type { DesktopSessionClient } from '../client/DesktopDriverClient.js';
+import { HostWebDriverError } from '../protocol/errors.js';
 import { attachFailureEffect } from '../protocol/settlement.js';
 import type { DesktopStoryManifest, StoryProviderContext } from '../storybook.js';
 import { StoryBridgeUnavailableError, StoryProviderError } from '../storybook.js';
@@ -129,6 +130,26 @@ describe('story operations', () => {
         data: { mutation: { disposition: 'indeterminate', effect: 'unknown', quarantined: true } },
       });
       expect(state.story).toBeNull();
+    });
+  });
+
+  test.each(['target-non-response', 'unrelated-failure'])('only retries a transient native marker read (%s)', async (reason) => {
+    await withStories(async ({ harness, session }) => {
+      const select = jest.spyOn(harness.storyOrchestrator!, 'selectStory');
+      const find = jest
+        .spyOn(harness.host, 'find')
+        .mockRejectedValueOnce(new HostWebDriverError('unknown error', 'Native failure', { reason }));
+
+      const change = session.selectStory(manifest.entries[0].id);
+      if (reason === 'target-non-response') {
+        await expect(change).resolves.toMatchObject({ diagnostics: { nativeMarkerPolls: 2 } });
+        expect(find).toHaveBeenCalledTimes(2);
+        expect(harness.server.sessions.getQuarantine(harness.target.id)).toBeUndefined();
+      } else {
+        await expect(change).rejects.toMatchObject({ data: { mutation: { quarantined: true } } });
+        expect(find).toHaveBeenCalledTimes(1);
+      }
+      expect(select).toHaveBeenCalledTimes(1);
     });
   });
 

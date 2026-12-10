@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 
 import type { OperationCurrentStory, OperationStories } from '../operations/runtime.js';
-import { HostStaleError, WebDriverError } from '../protocol/errors.js';
+import { HostStaleError, HostWebDriverError, WebDriverError } from '../protocol/errors.js';
 import { attachFailureEffect, readFailureEffect } from '../protocol/settlement.js';
 import { withCommandTimeout } from '../protocol/timeouts.js';
 import type { StoryOrchestrator, StoryReadyResult, StorySelectionDiagnostics, StorySelectionRequest } from '../storybook.js';
@@ -194,9 +194,16 @@ async function verifyStoryMarker(
   for (;;) {
     signal.throwIfAborted();
     if (diagnostics) diagnostics.nativeMarkerPolls = (diagnostics.nativeMarkerPolls ?? 0) + 1;
-    const markers = await readMarkers(session, testId, signal);
-    if (markers.some((marker) => matchesStoryMarker(marker, expected))) {
-      return true;
+    try {
+      const markers = await readMarkers(session, testId, signal);
+      if (markers.some((marker) => matchesStoryMarker(marker, expected))) {
+        return true;
+      }
+    } catch (error) {
+      // Only retry the native read. The correlated selection has already been dispatched.
+      if (!(error instanceof HostWebDriverError) || error.data?.reason !== 'target-non-response') {
+        throw error;
+      }
     }
     await delay(markerPollMs, undefined, { signal });
   }
