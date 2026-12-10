@@ -143,8 +143,10 @@ The GitHub JS PR and Azure publish build jobs use `yarn build-and-test-in-ci`
 to disable Lage caching and run two concurrent Lage tasks with one Jest
 worker per package (`FURN_JEST_MAX_WORKERS=1`) and a timeout scale of 2.
 This lets Lage provide cross-package parallelism without multiplying worker
-pools. The Jest worker setting accepts integers 1–8; CI defaults to 1
-and local runs keep Jest's own default unless explicitly configured.
+pools. `desktop-driver`, `desktop-test`, `desktop-mcp`, and `storybook-desktop`
+also default to one Jest worker locally: their suites share CPU and I/O with
+real subprocesses and loopback servers. Other local workspaces keep Jest's default.
+Set `FURN_JEST_MAX_WORKERS` (1–8) or pass `--maxWorkers` to override the package default.
 Compare worker settings on the same runner and revision before raising either cap.
 The GitHub JS PR job uploads `JS_PR_Jest_<run>_<attempt>` with per-invocation settings and
 per-file timings/outcomes, plus navigation, worker, and cleanup durations

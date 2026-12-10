@@ -401,9 +401,13 @@ describe('desktop workload authority', () => {
 
   test('explicit disposal cancels and waits for cleanup before removing the principal', async () => {
     const cleanup = gate();
+    const cleaning = gate();
     const { service, connect } = harness({
       run: async (_reporter, signal) => abortSignal(signal),
-      finish: () => cleanup.promise,
+      finish: () => {
+        cleaning.release();
+        return cleanup.promise;
+      },
     });
     const token = connect();
     const accepted = run(await service.request(token, { action: 'run', workload: 'visual', lane: 'accessible', requestId: 'dispose' }));
@@ -412,11 +416,14 @@ describe('desktop workload authority', () => {
     const disposal = service.dispose(token).then(() => {
       disposed = true;
     });
-    await expect(service.request(token, { action: 'status' })).rejects.toMatchObject({ code: 'unavailable' });
-    await new Promise<void>((resolve) => setTimeout(resolve, 10));
-    expect(disposed).toBe(false);
-    cleanup.release();
-    await disposal;
+    try {
+      await expect(service.request(token, { action: 'status' })).rejects.toMatchObject({ code: 'unavailable' });
+      await Promise.race([cleaning.promise, disposal]);
+      expect(disposed).toBe(false);
+    } finally {
+      cleanup.release();
+      await disposal;
+    }
     expect(disposed).toBe(true);
     await expect(service.request(token, { action: 'status', handle: accepted.handle })).rejects.toMatchObject({ code: 'unavailable' });
   });
