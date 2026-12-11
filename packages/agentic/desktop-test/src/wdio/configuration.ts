@@ -9,6 +9,7 @@ import { desktopTestSelectionFromEnvironment } from '../jasmine/selection.js';
 import { currentDesktopJasmineEnvironment, selectDesktopSpecs } from '../jasmine/specSelection.js';
 import { connectReportProducer } from '../reporting/transport.js';
 import { DesktopReportedError, serializeReportError } from '../reporting/protocol.js';
+import { waitForNativeReadiness } from './nativeReadiness.js';
 import {
   requestDesktopRunnerWorker,
   runnerBrokerTokenEnvironment,
@@ -143,7 +144,7 @@ export async function createDesktopWdioConfiguration(settings: DesktopWdioSettin
       await hooks.beforeSession?.(...args);
     },
     before: async (capabilities: unknown, specs: unknown, browser: WebdriverIO.Browser) => {
-      installDesktopWebdriverCommands(browser, settings.url, { grant });
+      const desktop = installDesktopWebdriverCommands(browser, settings.url, { grant });
       // Before the application is touched: a lane that cannot vouch for its tests must stop here.
       if (settings.framework === 'jasmine') {
         selectDesktopSpecs(
@@ -155,10 +156,12 @@ export async function createDesktopWdioConfiguration(settings: DesktopWdioSettin
       }
       if ((await browser.getWindowHandles()).length === 0) throw new Error('Native application did not expose a window.');
       if (readiness?.testId) {
-        await browser.$(`~${readiness.testId}`).waitForDisplayed({
-          timeout: readiness.timeoutMs ?? settings.launchTimeoutMs,
-          timeoutMsg: `Native readiness marker "${readiness.testId}" was not displayed.`,
-        });
+        await waitForNativeReadiness(
+          desktop.session,
+          readiness.testId,
+          readiness.timeoutMs ?? settings.launchTimeoutMs,
+          browser.options.strictSelectors !== false,
+        );
       }
       await hooks.before?.(capabilities, specs, browser);
     },

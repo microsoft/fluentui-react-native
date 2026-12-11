@@ -97,6 +97,11 @@ policy and may use that accessible policy on an unmasked host.
 
 ## Native page adapter
 
+The WDIO startup hook waits for the configured native readiness marker in its
+existing session. The readiness deadline covers lookup and visibility: a
+missing or replaced marker, or a temporarily unresponsive provider, is polled
+again. Other driver failures stop the hook immediately.
+
 Use the desktop driver's registered WebdriverIO binding for native
 `isDisplayed()` and `isFocused()`. A raw/unbound browser may still dispatch
 DOM JavaScript and fail. Use explicit native element geometry/action commands

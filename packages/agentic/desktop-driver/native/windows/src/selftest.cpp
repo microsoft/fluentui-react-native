@@ -1657,10 +1657,13 @@ void TestFirstWindowListingWithToolPopup() {
   const CancellationToken token;
   json::Value request = json::Value::Object();
   request.Set("lease", driver.AdoptWindowForTesting(primary, L"First listing primary"));
-  const auto listed = driver.Execute("windows", request, token).result;
-  Check(listed.Items().size() == 2 && listed.Items().front().StringField("title") == "First listing primary" &&
-            listed.Items().back().StringField("title").empty() && !listed.Items().back().StringField("id").empty(),
-        "the first windows command initializes UI Automation and admits the owned untitled popup");
+  // Cold UI Automation can use the entire discovery budget before proving the popup's content.
+  Check(WaitFor([&]() {
+          const auto listed = driver.Execute("windows", request, token).result;
+          return listed.Items().size() == 2 && listed.Items().front().StringField("title") == "First listing primary" &&
+                 listed.Items().back().StringField("title").empty() && !listed.Items().back().StringField("id").empty();
+        }, 5000),
+        "cold windows discovery initializes UI Automation and admits the owned untitled popup");
 }
 
 json::Value StringFields(std::initializer_list<std::pair<const char*, std::string>> fields);

@@ -403,13 +403,13 @@ describe('Windows helper against a plain Win32 application', () => {
         expect(Date.now() - startedAt).toBeLessThan(4_000);
       }
 
-      const read = await session.attempt('find', {
-        root: { windowId: main.id },
-        selector: { strategy: 'accessibility id', value: '1004' },
+      const readStartedAt = Date.now();
+      await expect(session.find(main.id, 'accessibility id', '1004')).rejects.toMatchObject({
+        code: 'automation-failed',
+        data: { reason: 'target-non-response' },
+        message: expect.stringMatching(/did not respond|timed out/i),
       });
-      expect(read).toMatchObject({ code: 'automation-failed', ok: false });
-      expect(read.message).toMatch(/did not respond|timed out/i);
-      expect(read.ms).toBeLessThan(8_000);
+      expect(Date.now() - readStartedAt).toBeLessThan(8_000);
 
       // Refreshing the element fails before anything is sent, so the click is refused outright, not indeterminate.
       const refused = await session.attempt('click', { elementId: activate.id, mode: 'accessibility' });

@@ -477,6 +477,8 @@ Provider errors carry the named UI Automation result, for example "The UI
 Automation element is not enabled (0x80040200)". A disabled element fails as
 `element-not-interactable`. A live window whose provider does not answer fails
 as `automation-failed` ("did not respond (0x80131505)") and does not quarantine.
+When UI Automation returns that timeout for an element lookup or refresh, the
+error carries `target-non-response` so bounded readiness polls can retry the read.
 Against an application whose UI thread is blocked, reads fail after about two
 seconds and an element click after about five, while `windows`, `closeWindow`,
 and `closeApplication` keep answering.

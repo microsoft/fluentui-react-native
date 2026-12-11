@@ -163,6 +163,14 @@ HRESULT BoundedRead(Fn&& call, std::string_view operation) {
                                 kProviderCallTimeoutMs, operation, kErrorAutomationFailed);
 }
 
+void CheckReadHresult(std::string_view operation, HRESULT result) {
+  if (result == kUiaTimeoutResult) {
+    throw HelperError(kErrorAutomationFailed, std::string(operation) + " failed: " + DescribeHresult(result),
+                      "target-non-response");
+  }
+  CheckHresult(kErrorAutomationFailed, operation, result);
+}
+
 // A whole-subtree cache is one provider transaction that a busy application can
 // hold for the full transaction timeout, so it runs on a bounded worker that a
 // cancelled command stops waiting for. The bound only backs up the client's
@@ -602,8 +610,11 @@ winrt::com_ptr<IUIAutomationElement> Automation::RootForWindow(HWND window) cons
   const HRESULT result = automation_->ElementFromHandle(window, element.put());
   if (FAILED(result) || !element) {
     // A window that still exists but cannot be read is busy or unresponsive, not gone.
-    FailHresult(IsWindow(window) != FALSE ? kErrorAutomationFailed : kErrorNoSuchWindow,
-                "Reading the window automation element", result);
+    if (IsWindow(window) == FALSE) {
+      Fail(kErrorNoSuchWindow, "The requested window is no longer available.");
+    }
+    CheckReadHresult("Reading the window automation element", result);
+    Fail(kErrorAutomationFailed, "The window did not expose an automation element.");
   }
   return element;
 }
@@ -683,7 +694,7 @@ ElementRecord Automation::RefreshElement(const std::string& elementId,
   if (result == UIA_E_ELEMENTNOTAVAILABLE || (SUCCEEDED(result) && !refreshed)) {
     Fail(kErrorStaleElement, "Element \"" + elementId + "\" is no longer available.");
   }
-  CheckHresult(kErrorAutomationFailed, "Refreshing the cached element", result);
+  CheckReadHresult("Refreshing the cached element", result);
 
   // A refresh can succeed against a different element: a destroyed window's
   // handle that was reused still resolves. A known property that disagrees
@@ -904,7 +915,7 @@ std::vector<ElementSnapshot> Automation::WalkCachedSubtree(IUIAutomationElement*
   if (result == UIA_E_ELEMENTNOTAVAILABLE) {
     Fail(kErrorStaleElement, "The native element is no longer available.");
   }
-  CheckHresult(kErrorAutomationFailed, "Reading the cached automation subtree", result);
+  CheckReadHresult("Reading the cached automation subtree", result);
 
   const WindowMetrics metrics = MeasureWindow(context.window);
   const std::string storyRootTestId = ToUtf8(context.storyRootTestId);
