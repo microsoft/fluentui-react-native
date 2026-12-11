@@ -1,0 +1,12 @@
+diff --git a/macos/ReactTestApp/WindowController.swift b/macos/ReactTestApp/WindowController.swift
+index deb8ff78dbe1c2193cafb4f15b6c3d4070d56cb9..1c85974bbe9aaaa8a6554bdebb2d3ec4bf97dd40 100644
+--- a/macos/ReactTestApp/WindowController.swift
++++ b/macos/ReactTestApp/WindowController.swift
+@@ -6,5 +6,7 @@ final class WindowController: NSWindowController {
+     init() {
+         let viewController = ViewController()
+         let window = NSWindow(contentViewController: viewController)
++        // Preserve automatic Tab traversal from the original Main.storyboard.
++        window.autorecalculatesKeyViewLoop = true
+         window.identifier = NSUserInterfaceItemIdentifier(WindowController.identifier)
+         window.setFrameAutosaveName(WindowController.identifier)

@@ -23197,7 +23197,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-test-app@npm:^5.4.17":
+"react-native-test-app@npm:5.4.17":
   version: 5.4.17
   resolution: "react-native-test-app@npm:5.4.17"
   dependencies:
@@ -23230,6 +23230,42 @@ __metadata:
     init-test-app: scripts/init.mjs
     install-windows-test-app: windows/app.mjs
   checksum: 10c0/d26dc05639fcd412059623789321b761051773e4dec55281a14cb185b0afec26ce70f2f9391292416cda0203a2e85e2eedd396c92a46c635a45d0e1b032e1be0
+  languageName: node
+  linkType: hard
+
+"react-native-test-app@patch:react-native-test-app@npm%3A5.4.17#~/.yarn/patches/react-native-test-app-npm-5.4.17-0e4d72d037.patch":
+  version: 5.4.17
+  resolution: "react-native-test-app@patch:react-native-test-app@npm%3A5.4.17#~/.yarn/patches/react-native-test-app-npm-5.4.17-0e4d72d037.patch::version=5.4.17&hash=be1194"
+  dependencies:
+    "@rnx-kit/react-native-host": "npm:^0.5.23"
+    "@rnx-kit/tools-react-native": "npm:^2.3.11"
+    ajv: "npm:^8.0.0"
+    fast-xml-builder: "npm:^1.2.0"
+    fast-xml-parser: "npm:^5.8.0"
+    prompts: "npm:^2.4.0"
+    semver: "npm:^7.5.2"
+  peerDependencies:
+    "@callstack/react-native-visionos": 0.76 - 0.79
+    "@expo/config-plugins": ">=5.0"
+    react: 18.2 - 19.3
+    react-native: 0.76 - 0.88 || >=0.89.0-0 <0.89.0
+    react-native-macos: ^0.0.0-0 || 0.76 - 0.81
+    react-native-windows: ^0.0.0-0 || 0.76 - 0.83
+  peerDependenciesMeta:
+    "@callstack/react-native-visionos":
+      optional: true
+    "@expo/config-plugins":
+      optional: true
+    react-native-macos:
+      optional: true
+    react-native-windows:
+      optional: true
+  bin:
+    configure-test-app: scripts/configure.mjs
+    init: scripts/init.mjs
+    init-test-app: scripts/init.mjs
+    install-windows-test-app: windows/app.mjs
+  checksum: 10c0/49c1aa84d26e0a9547fbbff1842f67887f5a15a91767acbc49fa2605e349d9781b8890fd26a215d8fb0733a7be1aee4d51492dbdbfdc5b53a49dd77fc3dad1e7
   languageName: node
   linkType: hard
 
