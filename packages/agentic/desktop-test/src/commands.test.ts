@@ -75,14 +75,13 @@ describe('desktop command cancellation and failure', () => {
   });
 
   test('an aborted signal refuses to spawn', async () => {
-    const marker = path.join(root, 'spawned');
     const controller = new AbortController();
     controller.abort(new Error('Already cancelled'));
-    const command = node("require('node:fs').writeFileSync(process.argv[1], 'spawned');", marker);
+    const command = node('');
+    const spawnCount = jest.mocked(spawn).mock.calls.length;
     expect(() => runner.start(command, { signal: controller.signal })).toThrow('Already cancelled');
     await expect(runner.run(command, { signal: controller.signal })).rejects.toThrow('Already cancelled');
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    expect(fs.existsSync(marker)).toBe(false);
+    expect(jest.mocked(spawn)).toHaveBeenCalledTimes(spawnCount);
   });
 
   test('rejects NUL bytes before spawning anything', () => {

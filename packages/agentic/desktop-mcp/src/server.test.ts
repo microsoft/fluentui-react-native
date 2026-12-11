@@ -643,31 +643,54 @@ describe('desktop-mcp driver-only mode', () => {
     await withFixture(
       {},
       async ({ client, harness }) => {
-        await open(client, harness);
-        const never = { expect: { valueContains: 'never' }, find: { automationId: 'input-name' } };
-        const ticks: number[] = [];
-        const waited = await call(
+        const id = await open(client, harness);
+        const entered = deferred();
+        const release = deferred();
+        const progress = deferred();
+        const recorded = deferred();
+        const observe = harness.host.observe.bind(harness.host);
+        jest.spyOn(harness.host, 'observe').mockImplementationOnce(async (request, signal) => {
+          signal?.addEventListener('abort', release.resolve, { once: true });
+          if (signal?.aborted) release.resolve();
+          entered.resolve();
+          try {
+            await release.promise;
+            return await observe(request, signal);
+          } finally {
+            signal?.removeEventListener('abort', release.resolve);
+          }
+        });
+        const journal = harness.server.sessions.get(id).operations.journal;
+        const record = journal.record.bind(journal);
+        jest.spyOn(journal, 'record').mockImplementation((value) => {
+          const result = record(value);
+          if (result.operation === 'check') recorded.resolve();
+          return result;
+        });
+        const caller = new AbortController();
+        const pending = call(
           client,
           'desktop_check',
-          { ...never, waitMs: 400 },
-          { onprogress: ({ progress }: { progress: number }) => ticks.push(progress) },
+          { expect: { valueContains: 'never' }, find: { automationId: 'input-name' }, waitMs: 10_000 },
+          { signal: caller.signal, onprogress: () => progress.resolve() },
         );
-        expect(json(waited)).toMatchObject({ result: { status: 'timed-out' } });
-        expect(ticks.length).toBeGreaterThan(0);
-
-        const caller = new AbortController();
-        const cancelled = call(client, 'desktop_check', { ...never, waitMs: 10_000 }, { signal: caller.signal });
-        setTimeout(() => caller.abort(), 200);
-        await expect(cancelled).rejects.toThrow();
-        const started = Date.now();
-        let entries: { error?: { reason?: string }; operation: string }[] = [];
-        while (Date.now() - started < 3000 && !entries.some((entry) => entry.error?.reason === 'cancelled')) {
-          entries = (json(await call(client, 'desktop_observe', { journal: {} })) as { result: { entries: typeof entries } }).result
-            .entries;
+        try {
+          await expect(Promise.race([Promise.all([entered.promise, progress.promise]), pending])).resolves.toEqual([undefined, undefined]);
+          caller.abort();
+          await expect(pending).rejects.toThrow();
+          await recorded.promise;
+          expect(json(await call(client, 'desktop_observe', { journal: {} }))).toMatchObject({
+            result: {
+              entries: expect.arrayContaining([
+                expect.objectContaining({ error: expect.objectContaining({ reason: 'cancelled' }), operation: 'check' }),
+              ]),
+            },
+          });
+        } finally {
+          caller.abort();
+          release.resolve();
+          await pending.catch(() => undefined);
         }
-        expect(entries).toContainEqual(
-          expect.objectContaining({ error: expect.objectContaining({ reason: 'cancelled' }), operation: 'check' }),
-        );
       },
       50,
     );

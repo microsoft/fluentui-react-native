@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { deadline } from '@fluentui-react-native/desktop-test/commands';
+
 jest.setTimeout(30_000);
 
 // Constant config: the stage command ignores SIGTERM, so only the CLI's second-interrupt escalation can stop it before the
@@ -11,13 +13,13 @@ const config = `
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
-const fixture = "process.on('SIGTERM', () => {}); require('node:fs').writeFileSync(process.argv[1], String(process.pid)); setInterval(() => {}, 1000);";
+const fixture = "const fs = require('node:fs'); process.on('SIGTERM', () => fs.writeFileSync(process.argv[2], 'stopping')); fs.writeFileSync(process.argv[1], String(process.pid)); setInterval(() => {}, 1000);";
 export default {
   projectRoot,
   getStorybookConfig: () => ({}),
   getPlatformOptions: () => ({}),
   getStoryPackages: () => [],
-  getCommandPlan: () => ({ command: process.execPath, args: ['-e', fixture, path.join(projectRoot, 'stage.pid')] }),
+  getCommandPlan: () => ({ command: process.execPath, args: ['-e', fixture, path.join(projectRoot, 'stage.pid'), path.join(projectRoot, 'stage.stopping')] }),
   getSmokeOptions: () => false,
   getNativeDriverOptions: () => undefined,
   resolvePackage: () => projectRoot,
@@ -57,21 +59,19 @@ describe('storybook CLI interrupts', () => {
         await waitUntil(() => fs.existsSync(markerPath) && fs.readFileSync(markerPath, 'utf8').length > 0);
         stagePid = Number(fs.readFileSync(markerPath, 'utf8'));
         child.kill(first);
-        // The stage ignores the graceful stop, so cleanup is still waiting on it when the second interrupt arrives.
-        await new Promise((resolve) => setTimeout(resolve, 500));
+        await waitUntil(() => fs.existsSync(path.join(root, 'stage.stopping')));
         expect(isAlive(stagePid)).toBe(true);
-        const escalated = Date.now();
         child.kill(second);
-        const result = await exited;
+        const result = await deadline(exited, 8_000, 'Waiting for forced CLI shutdown');
         const text = Buffer.concat(output).toString('utf8');
         expect(result).toEqual({ code: 1, signal: null });
         expect(text).toContain('force-stopping owned commands');
         expect(text).toContain('[desktop] INCOMPLETE: lifecycle');
-        expect(Date.now() - escalated).toBeLessThan(8_000);
         await waitUntil(() => !isAlive(stagePid!));
       } finally {
         if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
         if (stagePid && isAlive(stagePid)) process.kill(stagePid, 'SIGKILL');
+        await exited;
         fs.rmSync(root, { force: true, recursive: true, maxRetries: 20, retryDelay: 100 });
       }
     },

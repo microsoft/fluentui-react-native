@@ -128,20 +128,32 @@ describe('FakeDesktopHost bounded observation', () => {
     test('stops at the deadline when the provider is slow and reports what it had read', async () => {
       const host = createHost({ depth: 2, fanout: 5 }, { observation: { readDelayMs: 15 } });
 
-      const observation = await observeConforming(host, request({ budget: { deadlineMs: 50 } }));
-
-      expect(reasons(observation)).toEqual(['deadline']);
-      expect(observation.nodes.length).toBeGreaterThanOrEqual(1);
-      expect(observation.nodes.length).toBeLessThan(fakeTreeSize({ depth: 2, fanout: 5 }));
+      jest.useFakeTimers();
+      try {
+        const observing = observeConforming(host, request({ budget: { deadlineMs: 50 } }));
+        await jest.runAllTimersAsync();
+        const observation = await observing;
+        expect(reasons(observation)).toEqual(['deadline']);
+        expect(observation.nodes.length).toBeGreaterThanOrEqual(1);
+        expect(observation.nodes.length).toBeLessThan(fakeTreeSize({ depth: 2, fanout: 5 }));
+      } finally {
+        jest.useRealTimers();
+      }
     });
 
     test('always reads the root, even when the budgets leave no room after it', async () => {
       const host = createHost({ depth: 2, fanout: 2 }, { observation: { readDelayMs: 5 } });
 
-      const observation = await observeConforming(host, request({ budget: { deadlineMs: 50, maxBytes: 4_096, maxVisited: 1 } }));
-
-      expect(observation.nodes.map((node) => node.id)).toEqual(['n']);
-      expect(reasons(observation)).toEqual(['visited']);
+      jest.useFakeTimers();
+      try {
+        const observing = observeConforming(host, request({ budget: { deadlineMs: 50, maxBytes: 4_096, maxVisited: 1 } }));
+        await jest.runAllTimersAsync();
+        const observation = await observing;
+        expect(observation.nodes.map((node) => node.id)).toEqual(['n']);
+        expect(reasons(observation)).toEqual(['visited']);
+      } finally {
+        jest.useRealTimers();
+      }
     });
 
     test('clips long strings to maxStringLength and says which fields it cut', async () => {
@@ -417,11 +429,22 @@ describe('FakeDesktopHost bounded observation', () => {
       const host = createHost({ depth: 2, fanout: 3 }, { observation: { readDelayMs: 25 } });
       const controller = new AbortController();
 
-      const pending = host.observe(request(), controller.signal);
-      setTimeout(() => controller.abort(new Error('stop')), 40);
+      jest.useFakeTimers();
+      try {
+        const pending = host.observe(request(), controller.signal);
+        const aborted = expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+        // Let the first read finish and the next read begin before cancelling.
+        await jest.advanceTimersByTimeAsync(25);
+        controller.abort(new Error('stop'));
+        await aborted;
 
-      await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
-      await expect(host.observe(request({ budget: { maxVisited: 1 } }))).resolves.toMatchObject({ nodes: [{ id: 'n' }] });
+        const retry = host.observe(request({ budget: { maxVisited: 1 } }));
+        await jest.runAllTimersAsync();
+        await expect(retry).resolves.toMatchObject({ nodes: [{ id: 'n' }] });
+      } finally {
+        controller.abort();
+        jest.useRealTimers();
+      }
     });
   });
 });

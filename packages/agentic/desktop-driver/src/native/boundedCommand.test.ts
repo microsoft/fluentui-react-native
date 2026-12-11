@@ -70,15 +70,23 @@ describe('bounded child process runner', () => {
 
   test('kills the process and rejects with an abort error when aborted', async () => {
     const controller = new AbortController();
+    jest.mocked(spawn).mockClear();
     const running = runBoundedCommand(node, ['-e', 'setInterval(() => {}, 1000);'], {
       killGraceMs: 200,
       maxOutputBytes: 1_000,
       signal: controller.signal,
       timeoutMs: 30_000,
     });
-    setTimeout(() => controller.abort(), 200);
-
-    await expect(running).rejects.toMatchObject({ name: 'AbortError' });
+    try {
+      const child = jest.mocked(spawn).mock.results.at(-1)?.value;
+      if (!child) throw new Error('Expected the fixture process.');
+      await expect(Promise.race([once(child, 'spawn'), running])).resolves.toEqual([]);
+      controller.abort();
+      await expect(running).rejects.toMatchObject({ name: 'AbortError' });
+    } finally {
+      controller.abort();
+      await running.catch(() => undefined);
+    }
   });
 
   test('does not wait on a descendant that keeps the output pipes open', async () => {

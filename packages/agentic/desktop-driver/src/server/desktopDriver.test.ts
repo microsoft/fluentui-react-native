@@ -342,20 +342,34 @@ describe('Desktop Driver W3C remote end', () => {
   });
 
   test('waits for in-flight session creation before server cleanup', async () => {
-    const harness = await createDesktopDriverTestHarness({ launchDelayMs: 80 });
+    const harness = await createDesktopDriverTestHarness();
+    const entered = Promise.withResolvers<void>();
+    const settle = Promise.withResolvers<void>();
+    const launch = harness.host.launch.bind(harness.host);
+    jest.spyOn(harness.host, 'launch').mockImplementationOnce(async (target, signal) => {
+      entered.resolve();
+      await settle.promise;
+      return launch(target, signal);
+    });
     const client = createDesktopDriverClient({ url: harness.server.url });
     const creating = client.newSession({
       alwaysMatch: { platformName: 'windows', 'furn:target': harness.target.id },
     });
 
-    await waitUntil(() => harness.host.actions.some(({ type }) => type === 'launch'));
-
-    const closing = harness.server.close();
-    await expect(creating).rejects.toMatchObject({ code: 'session not created' });
-    await closing;
-    expect(harness.host.actions).toContainEqual(expect.objectContaining({ type: 'release-actions' }));
-    expect(harness.host.actions).toContainEqual(expect.objectContaining({ type: 'dispose' }));
-    expect(harness.host.actions).not.toContainEqual(expect.objectContaining({ type: 'close-application' }));
+    try {
+      await expect(Promise.race([entered.promise, creating])).resolves.toBeUndefined();
+      const closing = harness.server.close();
+      settle.resolve();
+      await expect(creating).rejects.toMatchObject({ code: 'session not created' });
+      await closing;
+      expect(harness.host.actions).toContainEqual(expect.objectContaining({ type: 'release-actions' }));
+      expect(harness.host.actions).toContainEqual(expect.objectContaining({ type: 'dispose' }));
+      expect(harness.host.actions).not.toContainEqual(expect.objectContaining({ type: 'close-application' }));
+    } finally {
+      settle.resolve();
+      await creating.catch(() => undefined);
+      await harness.close();
+    }
   });
 
   test('retries host cleanup after the listener has already closed', async () => {
@@ -439,16 +453,27 @@ describe('Desktop Driver W3C remote end', () => {
   });
 
   test('keeps a target reserved until application teardown completes', async () => {
-    const harness = await createDesktopDriverTestHarness({ closeDelayMs: 50 });
+    const harness = await createDesktopDriverTestHarness();
+    const entered = Promise.withResolvers<void>();
+    const settle = Promise.withResolvers<void>();
+    const closeApplication = harness.host.closeApplication.bind(harness.host);
+    jest.spyOn(harness.host, 'closeApplication').mockImplementationOnce(async (lease, signal) => {
+      entered.resolve();
+      await settle.promise;
+      await closeApplication(lease, signal);
+    });
     try {
       const client = createDesktopDriverClient({ url: harness.server.url });
       const capabilities = { alwaysMatch: { platformName: 'windows', 'furn:target': harness.target.id } };
       const session = await client.newSession(capabilities);
       const deleting = session.delete();
-      await waitUntil(() => harness.host.actions.some(({ type }) => type === 'close-application-start'));
-
-      await expect(client.newSession(capabilities)).rejects.toMatchObject({ code: 'session not created' });
-      await deleting;
+      try {
+        await expect(Promise.race([entered.promise.then(() => 'closing'), deleting])).resolves.toBe('closing');
+        await expect(client.newSession(capabilities)).rejects.toMatchObject({ code: 'session not created' });
+      } finally {
+        settle.resolve();
+        await deleting;
+      }
       const replacement = await client.newSession(capabilities);
       await replacement.delete();
     } finally {
@@ -737,14 +762,17 @@ describe('Desktop Driver W3C remote end', () => {
 
   describe('timeouts', () => {
     async function withSession(
-      run: (session: Awaited<ReturnType<ReturnType<typeof createDesktopDriverClient>['newSession']>>) => Promise<void>,
+      run: (
+        session: Awaited<ReturnType<ReturnType<typeof createDesktopDriverClient>['newSession']>>,
+        host: FakeDesktopHost,
+      ) => Promise<void>,
     ) {
       const harness = await createDesktopDriverTestHarness();
       try {
         const session = await createDesktopDriverClient({ url: harness.server.url }).newSession({
           alwaysMatch: { platformName: 'windows', 'furn:target': harness.target.id },
         });
-        await run(session);
+        await run(session, harness.host);
         await session.delete().catch((error: { code?: string }) => {
           if (error.code !== 'invalid session id') {
             throw error;
@@ -778,19 +806,26 @@ describe('Desktop Driver W3C remote end', () => {
     });
 
     test('ends an implicit wait as soon as the session is deleted', async () => {
-      await withSession(async (session) => {
+      await withSession(async (session, host) => {
         await session.setTimeouts({ implicit: 60_000 });
-        const started = Date.now();
+        const retrying = Promise.withResolvers<void>();
+        const find = host.find.bind(host);
+        jest
+          .spyOn(host, 'find')
+          .mockImplementationOnce(find)
+          .mockImplementationOnce((...args) => {
+            retrying.resolve();
+            return find(...args);
+          });
         const search = session.findElement('accessibility id', 'never-present');
         const settled = search.then(
           () => 'found',
           (error: { code?: string }) => error.code,
         );
-        await new Promise((resolve) => setTimeout(resolve, 50));
+        await expect(Promise.race([retrying.promise, settled])).resolves.toBeUndefined();
         await session.delete();
 
         expect(await settled).toBe('unknown error');
-        expect(Date.now() - started).toBeLessThan(5000);
       });
     });
   });
@@ -842,14 +877,4 @@ async function getJson(url: string, options: GetJsonOptions = {}): Promise<Recor
   });
   expect(response.status).toBe(expectStatus);
   return response.json() as Promise<Record<string, any>>;
-}
-
-async function waitUntil(predicate: () => boolean): Promise<void> {
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    if (predicate()) {
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 5));
-  }
-  throw new Error('Timed out waiting for the test condition.');
 }

@@ -348,9 +348,15 @@ describe('runDesktopStoryTests', () => {
       const session = await client.newSession({
         alwaysMatch: { platformName: 'windows', 'furn:target': harness.target.id },
       });
-      setTimeout(() => controller.abort(), 20);
-      const started = Date.now();
-      const result = await runDesktopStoryTests({
+      const searching = Promise.withResolvers<void>();
+      const settle = Promise.withResolvers<void>();
+      const find = session.findElements.bind(session);
+      jest.spyOn(session, 'findElements').mockImplementationOnce((...args) => {
+        const lookup = find(...args);
+        searching.resolve();
+        return Promise.all([lookup, settle.promise]).then(([elements]) => elements);
+      });
+      const running = runDesktopStoryTests({
         endpoint: 'windows',
         manifest,
         platformName: 'windows',
@@ -358,9 +364,14 @@ describe('runDesktopStoryTests', () => {
         signal: controller.signal,
         targetId: harness.target.id,
       });
-
-      expect(Date.now() - started).toBeLessThan(500);
-      expect(result).toMatchObject({ status: 'failed', tests: [{ status: 'cancelled' }] });
+      try {
+        await expect(Promise.race([searching.promise, running])).resolves.toBeUndefined();
+      } finally {
+        controller.abort();
+        settle.resolve();
+        await running;
+      }
+      await expect(running).resolves.toMatchObject({ status: 'failed', tests: [{ status: 'cancelled' }] });
       expect(harness.host.actions).toContainEqual({ type: 'release-actions' });
       await session.delete();
     } finally {
@@ -418,12 +429,20 @@ describe('runDesktopStoryTests', () => {
         },
       ],
     });
-    const harness = await createDesktopDriverStoryHarness(manifest, { actionDelayMs: 50 });
+    const harness = await createDesktopDriverStoryHarness(manifest);
     const controller = new AbortController();
     try {
       const client = createDesktopDriverClient({ url: harness.server.url });
       const session = await client.newSession({
         alwaysMatch: { platformName: 'windows', 'furn:target': harness.target.id },
+      });
+      const acting = Promise.withResolvers<void>();
+      const settle = Promise.withResolvers<void>();
+      const perform = harness.host.performActions.bind(harness.host);
+      jest.spyOn(harness.host, 'performActions').mockImplementationOnce(async (...args) => {
+        acting.resolve();
+        await settle.promise;
+        return perform(...args);
       });
       const running = runDesktopStoryTests({
         endpoint: 'windows',
@@ -433,11 +452,14 @@ describe('runDesktopStoryTests', () => {
         signal: controller.signal,
         targetId: harness.target.id,
       });
-      await waitUntil(() => harness.host.actions.some(({ type }) => type === 'actions-start'));
-      controller.abort();
-      const result = await running;
-
-      expect(result).toMatchObject({ status: 'failed', tests: [{ status: 'cancelled' }] });
+      try {
+        await expect(Promise.race([acting.promise, running])).resolves.toBeUndefined();
+      } finally {
+        controller.abort();
+        settle.resolve();
+        await running;
+      }
+      await expect(running).resolves.toMatchObject({ status: 'failed', tests: [{ status: 'cancelled' }] });
       const completed = harness.host.actions.findIndex(({ type }) => type === 'actions');
       const released = harness.host.actions.findIndex(({ type }) => type === 'release-actions');
       expect(completed).toBeGreaterThan(-1);
@@ -763,14 +785,4 @@ function makeManifest(tests: DesktopStoryTests): DesktopStoryManifest {
     portablePlanDigest: 'portable-digest',
     schemaVersion: 1,
   };
-}
-
-async function waitUntil(predicate: () => boolean, timeoutMs = 1000): Promise<void> {
-  const deadline = Date.now() + timeoutMs;
-  while (!predicate()) {
-    if (Date.now() >= deadline) {
-      throw new Error('Timed out waiting for the expected test condition.');
-    }
-    await new Promise((resolve) => setTimeout(resolve, 1));
-  }
 }
