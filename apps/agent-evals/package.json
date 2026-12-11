@@ -18,7 +18,7 @@
     "@fluentui-react-native/skills": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@rnx-kit/agent-evals": "0.1.1",
-    "cross-spawn": "7.0.6",
+    "cross-spawn": "7.1.2",
     "promptfoo": "0.125.1",
     "zod": "^4.6.7"
   },
