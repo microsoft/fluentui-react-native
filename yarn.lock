@@ -4141,6 +4141,19 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@fluentui-react-native/desktop-patterns@workspace:packages/libraries/desktop-patterns":
+  version: 0.0.0-use.local
+  resolution: "@fluentui-react-native/desktop-patterns@workspace:packages/libraries/desktop-patterns"
+  dependencies:
+    "@fluentui-react-native/scripts": "workspace:*"
+    "@types/react": "npm:~19.1.4"
+    react: "npm:19.1.4"
+    react-native: "npm:^0.81.6"
+  peerDependencies:
+    react-native: ">=0.81.0 || ^0.81.6"
+  languageName: unknown
+  linkType: soft
+
 "@fluentui-react-native/desktop-test@workspace:*, @fluentui-react-native/desktop-test@workspace:packages/agentic/desktop-test":
   version: 0.0.0-use.local
   resolution: "@fluentui-react-native/desktop-test@workspace:packages/agentic/desktop-test"
