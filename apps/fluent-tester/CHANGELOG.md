@@ -1,5 +1,12 @@
 # Change Log - @fluentui-react-native/tester
 
+## 0.170.66
+
+### Patch Changes
+
+- 60ebabf: Update React Native Test App to restore CocoaPods installation with Ruby JSON 3.x and preserve macOS Tab navigation.
+- @fluentui-react-native/native-core@0.2.6
+
 ## 0.170.65
 
 ### Patch Changes

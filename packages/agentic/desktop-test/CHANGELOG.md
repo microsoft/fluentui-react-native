@@ -1,5 +1,16 @@
 # @fluentui-react-native/desktop-test
 
+## 0.4.2
+
+### Patch Changes
+
+- 0e82309: Use the published cross-spawn security fix so downstream consumers receive the Windows command quoting protections without repository-local patches.
+- 47b6b42: Make desktop Jest runs more reliable by defaulting to one worker and synchronizing race tests with explicit readiness and completion signals.
+- 694aa5d: Keep polling native Storybook and WDIO readiness when Windows UI Automation briefly stops responding. Do not retry story navigation or input.
+- Updated dependencies [47b6b42]
+- Updated dependencies [694aa5d]
+  - @fluentui-react-native/desktop-driver@0.5.6
+
 ## 0.4.1
 
 ### Patch Changes
