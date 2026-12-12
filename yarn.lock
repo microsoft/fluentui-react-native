@@ -7373,13 +7373,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@isaacs/cliui@npm:^9.0.0":
-  version: 9.0.0
-  resolution: "@isaacs/cliui@npm:9.0.0"
-  checksum: 10c0/971063b7296419f85053dacd0a0285dcadaa3dfc139228b23e016c1a9848121ad4aa5e7fcca7522062014e1eb6239a7424188b9f2cba893a79c90aae5710319c
-  languageName: node
-  linkType: hard
-
 "@isaacs/nonrecursive-glob-match@npm:^1.1.0":
   version: 1.1.0
   resolution: "@isaacs/nonrecursive-glob-match@npm:1.1.0"
@@ -10913,12 +10906,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rnx-kit/react-native-host@npm:^0.5.19":
-  version: 0.5.21
-  resolution: "@rnx-kit/react-native-host@npm:0.5.21"
+"@rnx-kit/react-native-host@npm:^0.5.23":
+  version: 0.5.23
+  resolution: "@rnx-kit/react-native-host@npm:0.5.23"
   peerDependencies:
     react-native: ">=0.66"
-  checksum: 10c0/f48bfe6fa991becee8783909a1668309b994aa8cd1dcdb8294aaf0685810cc8cec708b3e5ba87cb44ac4b9c2d41495dc027d6ebb8720a1d4476d6de477d15a0c
+  checksum: 10c0/1ae09d69d8532db295d0e3dc7c42973dd748ea7e6812ac4ea781f852032122e06e48a147054d2a367b73d502fafaa8256f8af27056f0d1f1308f5b02ae4937ef
   languageName: node
   linkType: hard
 
@@ -11008,7 +11001,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rnx-kit/tools-react-native@npm:^2.1.0, @rnx-kit/tools-react-native@npm:^2.3.0, @rnx-kit/tools-react-native@npm:^2.3.1, @rnx-kit/tools-react-native@npm:^2.3.10, @rnx-kit/tools-react-native@npm:^2.3.2, @rnx-kit/tools-react-native@npm:^2.3.3, @rnx-kit/tools-react-native@npm:^2.3.5":
+"@rnx-kit/tools-react-native@npm:^2.3.0, @rnx-kit/tools-react-native@npm:^2.3.1, @rnx-kit/tools-react-native@npm:^2.3.10, @rnx-kit/tools-react-native@npm:^2.3.2, @rnx-kit/tools-react-native@npm:^2.3.3, @rnx-kit/tools-react-native@npm:^2.3.5":
   version: 2.3.10
   resolution: "@rnx-kit/tools-react-native@npm:2.3.10"
   dependencies:
@@ -11021,6 +11014,22 @@ __metadata:
     "@react-native-community/cli-types":
       optional: true
   checksum: 10c0/75dfbcbccfce146bcee17f3548d651ad94100ba6e5ac481e1189f1439f71a055a7c75d8e7873386588e03acb328b319c39a92db5b648856a48c3aca287c9172c
+  languageName: node
+  linkType: hard
+
+"@rnx-kit/tools-react-native@npm:^2.3.11":
+  version: 2.3.11
+  resolution: "@rnx-kit/tools-react-native@npm:2.3.11"
+  dependencies:
+    "@rnx-kit/tools-filesystem": "npm:^0.2.0"
+    "@rnx-kit/tools-node": "npm:^3.0.6"
+    "@rnx-kit/types-bundle-config": "npm:^1.0.1"
+  peerDependencies:
+    "@react-native-community/cli-types": "*"
+  peerDependenciesMeta:
+    "@react-native-community/cli-types":
+      optional: true
+  checksum: 10c0/562d1326d731ab65a5aebfa867b3b1fcdfdc5031f642ab3792d1389e28747466491a74b4670129d8f2fe1d9df7f6a92951994763cad721ab6d243605a68a1c14
   languageName: node
   linkType: hard
 
@@ -23188,13 +23197,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-test-app@npm:^5.3.3":
-  version: 5.3.3
-  resolution: "react-native-test-app@npm:5.3.3"
+"react-native-test-app@npm:5.4.17":
+  version: 5.4.17
+  resolution: "react-native-test-app@npm:5.4.17"
   dependencies:
-    "@isaacs/cliui": "npm:^9.0.0"
-    "@rnx-kit/react-native-host": "npm:^0.5.19"
-    "@rnx-kit/tools-react-native": "npm:^2.1.0"
+    "@rnx-kit/react-native-host": "npm:^0.5.23"
+    "@rnx-kit/tools-react-native": "npm:^2.3.11"
     ajv: "npm:^8.0.0"
     fast-xml-builder: "npm:^1.2.0"
     fast-xml-parser: "npm:^5.8.0"
@@ -23203,8 +23211,8 @@ __metadata:
   peerDependencies:
     "@callstack/react-native-visionos": 0.76 - 0.79
     "@expo/config-plugins": ">=5.0"
-    react: 18.2 - 19.2
-    react-native: 0.76 - 0.86 || >=0.86.0-0 <0.87.0
+    react: 18.2 - 19.3
+    react-native: 0.76 - 0.88 || >=0.89.0-0 <0.89.0
     react-native-macos: ^0.0.0-0 || 0.76 - 0.81
     react-native-windows: ^0.0.0-0 || 0.76 - 0.83
   peerDependenciesMeta:
@@ -23221,7 +23229,43 @@ __metadata:
     init: scripts/init.mjs
     init-test-app: scripts/init.mjs
     install-windows-test-app: windows/app.mjs
-  checksum: 10c0/fb1a8aef116e92f599976b27987ebf303a29ce42a1482e1bc352cfd4f82200cf42b091010e0c4a21d6c85076e8269468d2c1044cbc9a56af77acd3a4d1a4fcb5
+  checksum: 10c0/d26dc05639fcd412059623789321b761051773e4dec55281a14cb185b0afec26ce70f2f9391292416cda0203a2e85e2eedd396c92a46c635a45d0e1b032e1be0
+  languageName: node
+  linkType: hard
+
+"react-native-test-app@patch:react-native-test-app@npm%3A5.4.17#~/.yarn/patches/react-native-test-app-npm-5.4.17-0e4d72d037.patch":
+  version: 5.4.17
+  resolution: "react-native-test-app@patch:react-native-test-app@npm%3A5.4.17#~/.yarn/patches/react-native-test-app-npm-5.4.17-0e4d72d037.patch::version=5.4.17&hash=be1194"
+  dependencies:
+    "@rnx-kit/react-native-host": "npm:^0.5.23"
+    "@rnx-kit/tools-react-native": "npm:^2.3.11"
+    ajv: "npm:^8.0.0"
+    fast-xml-builder: "npm:^1.2.0"
+    fast-xml-parser: "npm:^5.8.0"
+    prompts: "npm:^2.4.0"
+    semver: "npm:^7.5.2"
+  peerDependencies:
+    "@callstack/react-native-visionos": 0.76 - 0.79
+    "@expo/config-plugins": ">=5.0"
+    react: 18.2 - 19.3
+    react-native: 0.76 - 0.88 || >=0.89.0-0 <0.89.0
+    react-native-macos: ^0.0.0-0 || 0.76 - 0.81
+    react-native-windows: ^0.0.0-0 || 0.76 - 0.83
+  peerDependenciesMeta:
+    "@callstack/react-native-visionos":
+      optional: true
+    "@expo/config-plugins":
+      optional: true
+    react-native-macos:
+      optional: true
+    react-native-windows:
+      optional: true
+  bin:
+    configure-test-app: scripts/configure.mjs
+    init: scripts/init.mjs
+    init-test-app: scripts/init.mjs
+    install-windows-test-app: windows/app.mjs
+  checksum: 10c0/49c1aa84d26e0a9547fbbff1842f67887f5a15a91767acbc49fa2605e349d9781b8890fd26a215d8fb0733a7be1aee4d51492dbdbfdc5b53a49dd77fc3dad1e7
   languageName: node
   linkType: hard
 

@@ -8,6 +8,11 @@ require_relative '../node_modules/react-native-test-app/macos/test_app'
 # (node-modules mode)
 # require_relative '../../../node_modules/react-native-test-app/macos/test_app'
 
+# React Native Test App preserves this generated symlink across Yarn installs.
+test_app_shared = File.join(__dir__, '../node_modules/.generated/macos/Shared')
+test_app_sources = File.join(__dir__, '../node_modules/react-native-test-app/ios/ReactTestApp')
+File.unlink(test_app_shared) if File.symlink?(test_app_shared) && !File.identical?(test_app_shared, test_app_sources)
+
 workspace 'FluentTester.xcworkspace'
 
 # (pnpm mode)
