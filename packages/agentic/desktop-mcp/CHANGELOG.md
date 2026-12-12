@@ -1,5 +1,16 @@
 # @fluentui-react-native/desktop-mcp
 
+## 0.1.3
+
+### Patch Changes
+
+- 47b6b42: Make desktop Jest runs more reliable by defaulting to one worker and synchronizing race tests with explicit readiness and completion signals.
+- Updated dependencies [0e82309]
+- Updated dependencies [47b6b42]
+- Updated dependencies [694aa5d]
+  - @fluentui-react-native/desktop-test@0.4.2
+  - @fluentui-react-native/desktop-driver@0.5.6
+
 ## 0.1.2
 
 ### Patch Changes
