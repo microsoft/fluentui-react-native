@@ -1,7 +1,7 @@
 ---
 name: breadcrumb
 platform: react-native (Windows, macOS)
-status: contract-draft
+status: implemented
 source: ./spec/source.json
 tokens: ./spec/tokens.json
 accessibility: ./spec/accessibility.md
@@ -52,7 +52,8 @@ only to that root; it does not use the tip as a name, description or popup relat
 
 Use native Link semantics for destinations and Button semantics for opening. If first/current cannot both fit in
 full, preserve access to their complete names rather than adding unreachable offscreen links. Gate cross-window
-focus continuation separately.
+focus continuation separately. Hidden labels are measured through their native View boxes so Win32 Paper can
+compute the same overflow partition without relying on Text layout events.
 
 ## Divergences from Flex
 
@@ -64,6 +65,7 @@ focus continuation separately.
 Measure with two then five levels, resize while the overflow is open, invoke a hidden destination, and verify
 every ancestor remains reachable exactly once.
 
-Draft for Windows Fabric, Office Win32, macOS Fabric and macOS Paper. The [requirement evidence](spec/source.json) is planned; no runtime export or native qualification is claimed.
+The [requirement evidence](spec/source.json) distinguishes implemented layout and overflow routing from native
+focus during resize and natural Tab continuation, which need endpoint-specific evidence.
 
-Review the [token bindings](spec/tokens.json), [accessibility](spec/accessibility.md), [interaction](spec/interaction.md) and [usage](spec/usage.md) with this draft.
+See the [token bindings](spec/tokens.json), [accessibility](spec/accessibility.md), [interaction](spec/interaction.md) and [usage](spec/usage.md).

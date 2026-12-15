@@ -16,10 +16,9 @@ empty when nothing displayable is selected. The leading icon, value text,
 chevron, and focus indicator are inaccessible.
 
 The trigger handles the expand and collapse accessibility actions by setting
-the requested presence and reporting `trigger`. Windows exposes them through
-the ExpandCollapse pattern. On Win32 the trigger also declares them, because
-UI Automation there exposes ExpandCollapse only for an element that declares
-them.
+the requested presence and reporting `trigger`. Both Windows endpoints use
+the native ExpandCollapse pattern. Windows Fabric dispatches only declared
+lowercase actions; Win32 requires title-case declarations to expose the pattern.
 
 No verified native Pressable invalid state is available, so `error` currently
 changes only the visuals (`dropdown-invalid-state`). Render adjacent visible
@@ -79,3 +78,5 @@ option's role, selected state, position, and selection actions, with Narrator
 on Windows Fabric and Win32 and with VoiceOver on macOS. Invoke the
 ExpandCollapse and SelectionItem patterns rather than inferring them from
 pointer or keyboard results.
+On macOS, the trigger's native accessibility tap requests the same expand or collapse as the physical trigger,
+without fabricating a press event. An option's native selection actions remain a separate path.

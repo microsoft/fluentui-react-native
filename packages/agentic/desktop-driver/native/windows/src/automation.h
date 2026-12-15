@@ -42,6 +42,9 @@ struct ElementSnapshot {
   SupportedBool expanded;
   SupportedBool selected;
   SupportedChecked checked;
+  std::optional<int32_t> level;
+  std::optional<int32_t> positionInSet;
+  std::optional<int32_t> sizeOfSet;
   bool invokePattern{false};
   bool legacyPattern{false};
   bool togglePattern{false};
@@ -107,6 +110,8 @@ class Automation {
   void AccessibilityClick(const std::string& elementId, const CancellationToken& token);
   json::Value AccessibilityActions(const std::string& elementId, const CancellationToken& token);
   void PerformAccessibilityAction(const std::string& elementId, const std::string& key, const CancellationToken& token);
+  json::Value GetRangeValue(const std::string& elementId, const CancellationToken& token);
+  void SetRangeValue(const std::string& elementId, double value, const CancellationToken& token);
   // Writes an empty value through the Value pattern and reports whether that
   // cleared the element. Without `strict`, an element without a writable value
   // or a refused write returns false so the caller can clear with the
@@ -134,7 +139,8 @@ class Automation {
  private:
   friend class UiaObservationSource;
 
-  winrt::com_ptr<IUIAutomationCacheRequest> CreateCacheRequest(TreeScope scope, bool controlViewOnly) const;
+  winrt::com_ptr<IUIAutomationCacheRequest> CreateCacheRequest(TreeScope scope, bool controlViewOnly,
+                                                             bool includeHierarchy = false) const;
   winrt::com_ptr<IUIAutomationElement> RootForWindow(HWND window) const;
   winrt::com_ptr<IUIAutomationElement> ParentOf(IUIAutomationElement* element) const;
   std::vector<ElementSnapshot> WalkCachedSubtree(IUIAutomationElement* root, const WindowContext& context,
@@ -145,14 +151,15 @@ class Automation {
   bool SubtreeExceeds(IUIAutomationElement* root, std::size_t limit, bool controlViewOnly,
                       const CancellationToken& token) const;
   ElementSnapshot ReadSnapshot(IUIAutomationElement* element, const std::string& windowId, const std::string& parentId,
-                               ElementScope scope, const std::string& knownId);
+                               ElementScope scope, const std::string& knownId, bool includeHierarchy = false);
   std::string RegisterElement(IUIAutomationElement* element, const std::wstring& runtimeKey,
                               const std::string& windowId, HWND window, const std::string& parentId,
                               ElementScope scope, std::uint64_t generation);
   // Refreshes the native element behind an id and proves it is still the element
   // the id was issued for: stale-element when it is gone or a different element
   // has reused its native identity. Returns the record as it was before.
-  ElementRecord RefreshElement(const std::string& elementId, winrt::com_ptr<IUIAutomationElement>& refreshed);
+  ElementRecord RefreshElement(const std::string& elementId, winrt::com_ptr<IUIAutomationElement>& refreshed,
+                               bool includeHierarchy = false);
   std::wstring RuntimeKeyFromCache(IUIAutomationElement* element) const;
   std::wstring RuntimeKeyLive(IUIAutomationElement* element) const;
   bool IsNotSupported(const VARIANT& value) const;
