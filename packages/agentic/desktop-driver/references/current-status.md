@@ -79,7 +79,7 @@ Failure-path, descendant, reliability and release-matrix qualification remain op
 - Pointer motion is acknowledged for a bounded wait (about 200 ms) before any button press.
 - Foreground activation checks its postcondition and requests workspace activation once when the acknowledged write did not establish it.
 - Only hits proven to belong to another process get a distinct window identity; same-process covering windows and unproven owners refuse as `obscured`, effect `none`, with no activation, because raising through a popup could dismiss it.
-- The physical Fabric lane needs the rnmacos native-props backport documented in `@fluentui-react-native/native-core/references/rnmacos-patch.md`.
+- The physical Fabric lane exercises the native-props synchronization shipped in RNmacOS 0.81.12 through the PGB-006 resize case.
 - Exact macOS identity uses kernel start timestamps, causal direct-child or LaunchServices capture and exact-primary cleanup; both launch kinds are `uncontained`, and unknown or stale identity never authorizes termination.
 - Primary exit is not descendant containment.
 - Strict clear requires an explicit mechanism: invalid mechanisms and missing elements are refused with no effect.
