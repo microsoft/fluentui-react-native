@@ -85,13 +85,13 @@ See the [readiness policy](references/readiness.md) for thresholds and approval.
 | [Tree](src/components/tree/spec/readiness.md)                            | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
 | [TreeItem](src/components/tree-item/spec/readiness.md)                   | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
 
-| Public primitive                                                            | macOS Fabric | macOS Paper | Windows Fabric | Win32 REX  | Office Win32 |
-| --------------------------------------------------------------------------- | ------------ | ----------- | -------------- | ---------- | ------------ |
-| [CheckboxIndicator](src/primitives/checkbox-indicator/spec/readiness.md)    | Unassessed   | Unassessed  | Unassessed     | Unassessed | Unassessed   |
-| [CompoundItemLayout](src/primitives/compound-item-layout/spec/readiness.md) | Unassessed   | Unassessed  | Unassessed     | Unassessed | Unassessed   |
-| [FocusVisual](src/primitives/focus-visual/spec/readiness.md)                | Unassessed   | Unassessed  | Unassessed     | Unassessed | Unassessed   |
-| [Icon](src/primitives/icon/spec/readiness.md)                               | Unassessed   | Unassessed  | Unassessed     | Unassessed | Unassessed   |
-| [LayoutStableText](src/primitives/layout-stable-text/spec/readiness.md)     | Unassessed   | Unassessed  | Unassessed     | Unassessed | Unassessed   |
+| Public primitive                                                            | macOS Fabric    | macOS Paper     | Windows Fabric  | Win32 REX       | Office Win32 |
+| --------------------------------------------------------------------------- | --------------- | --------------- | --------------- | --------------- | ------------ |
+| [CheckboxIndicator](src/primitives/checkbox-indicator/spec/readiness.md)    | Unassessed      | Unassessed      | Unassessed      | Unassessed      | Unassessed   |
+| [CompoundItemLayout](src/primitives/compound-item-layout/spec/readiness.md) | Unassessed      | Unassessed      | Unassessed      | Unassessed      | Unassessed   |
+| [FocusVisual](src/primitives/focus-visual/spec/readiness.md)                | Unassessed      | Unassessed      | Unassessed      | Unassessed      | Unassessed   |
+| [Icon](src/primitives/icon/spec/readiness.md)                               | Unassessed      | Unassessed      | Unassessed      | Unassessed      | Unassessed   |
+| [LayoutStableText](src/primitives/layout-stable-text/spec/readiness.md)     | Alpha candidate | Alpha candidate | Alpha candidate | Alpha candidate | Unassessed   |
 
 <!-- readiness:end -->
 

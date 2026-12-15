@@ -64,7 +64,8 @@
     "prepack": "node ./scripts/generate-token-icons.cjs --check && node ./scripts/readiness.mjs --check",
     "check:token-icons": "node ./scripts/generate-token-icons.cjs --check",
     "report:spec-source-drift": "node ./scripts/spec-contracts/report-spec-source-drift.cjs",
-    "test": "node --test ./scripts/readiness.test.mjs && node ./scripts/spec-contracts/check-spec-contracts.cjs && yarn test:stories && fluentui-scripts jest",
+    "test": "yarn test:readiness && node ./scripts/spec-contracts/check-spec-contracts.cjs && yarn test:stories && fluentui-scripts jest",
+    "test:readiness": "node --test ./scripts/readiness.contract.mjs",
     "test:stories": "tsc -p tsconfig.stories.json",
     "update-snapshots": "fluentui-scripts jest -u"
   },

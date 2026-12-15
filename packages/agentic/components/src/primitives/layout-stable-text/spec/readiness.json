@@ -1,5 +1,106 @@
 {
   "schemaVersion": 1,
   "component": "LayoutStableText",
-  "targets": {}
+  "shared": {
+    "checkedCommit": "6061332ea0538cf98805cec9ffe01d925984a58b",
+    "checkedAt": "2026-12-15",
+    "context": "Components 0.9.1, public primitives entry point. The authority is the seven clauses in its local CONTRACT.md, not a component SPEC or a theme palette. Native inputs are unchanged from the assessed main revision.",
+    "checks": {
+      "implementation": {
+        "outcome": "passed",
+        "evidence": "layout-stable-text.tsx clones the reserve with opacity zero and accessibility hiding; the visible Text keeps caller styles and its intrinsic line box in a centered absolute-fill, box-none overlay. The non-accessible root forwards unowned props. No token lookup or color choice is made."
+      },
+      "build": { "outcome": "passed", "evidence": "Components workspace: yarn build passed." },
+      "runtime": {
+        "outcome": "passed",
+        "evidence": "yarn test 'src/primitives/layout-stable-text/' selected 2 of 71 files, 6/6 tests passed (5 behavioral and 1 type-fixture smoke). Assertions include ref/prop forwarding, changing the visible text without mutating its reserve, hiding the reserve, preserving typography/width constraints and delivering one simulated press."
+      },
+      "fidelity": {
+        "outcome": "passed",
+        "evidence": "The local contract's reserve/visible metrics, equal available width, style preservation, single accessible label, overlay pass-through and native root forwarding all have corresponding implementation paths. There is no upstream Flex color or token-drift obligation."
+      },
+      "types": {
+        "outcome": "incomplete",
+        "evidence": "Both Text elements are required by the public declaration. The current SlotProp fixture uses null as never, and its negative children example also omits both required props. A passing build cannot isolate those acceptance/rejection guarantees."
+      },
+      "coverage": {
+        "outcome": "incomplete",
+        "evidence": "The Overview callback measures a real large-reserve/small-visible composition. ConstrainedContent and Accessibility render fixtures, but have no callback establishing native multiline behavior, duplicate-label suppression or hit-test pass-through. A synthetic layout event is not a measured frame."
+      }
+    },
+    "manualChecks": [
+      "On each renderer, constrain the parent and change the visible label/weight under a fixed larger reserve. At default and increased text scale, compare the parent's before/after size, visible leading edge, baseline, wrapping and clipping with a normal Text. Compare caller-supplied foreground against that same Text in light, dark and high contrast; do not require a primitive-owned brand color.",
+      "In the Accessibility composition, use VoiceOver or Narrator: expect only the visible label, no separate hidden reserve or wrapper focus stop. In an interactive owning control, Tab and press/click through the overlay and observe exactly one activation. Repeat in an actual Office host before attributing REX observations to it."
+    ]
+  },
+  "targets": {
+    "macos-fabric": {
+      "checkedAt": "2026-12-15",
+      "checkedCommit": "60ebabffbf153c1f57663a1ccb0954ddc098278b",
+      "testedCommit": "3fa1ad802541cdd75b7a5097a547144fc70ac195",
+      "equivalence": "Identical Git tree (3dc321caa).",
+      "context": "RN macOS 0.81.9, patched Storybook Fabric, 2026-12-11 [compatibility job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615540). Same callback also passed in the physical job; it delivered no input.",
+      "checks": {
+        "primaryUse": {
+          "outcome": "passed",
+          "evidence": "The Overview intrinsic-line callback read both native onLayout measurements. The visible Text had positive height strictly smaller than the reserve and shared its vertical center within one layout unit."
+        },
+        "alignment": {
+          "outcome": "incomplete",
+          "evidence": "Also asserted leading x within one layout unit and width no larger than reserve + 1. This is measured line-box geometry for one composition, not optical glyph alignment, a color sample or a before/after label-change measurement."
+        }
+      }
+    },
+    "macos-paper": {
+      "checkedAt": "2026-12-15",
+      "checkedCommit": "60ebabffbf153c1f57663a1ccb0954ddc098278b",
+      "testedCommit": "3fa1ad802541cdd75b7a5097a547144fc70ac195",
+      "equivalence": "Identical Git tree (3dc321caa).",
+      "context": "RN macOS 0.81.9, patched Storybook Paper, 2026-12-11 [compatibility job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615404).",
+      "checks": {
+        "primaryUse": {
+          "outcome": "passed",
+          "evidence": "Overview passed on first attempt using the two actual native Text line boxes: positive smaller visible height, centers within one layout unit, leading x and width fit."
+        },
+        "alignment": {
+          "outcome": "incomplete",
+          "evidence": "Both axes checked for the default composition, not the glyph ink, multiline/scaled variants or live label transition."
+        }
+      }
+    },
+    "windows-fabric": {
+      "checkedAt": "2026-12-15",
+      "checkedCommit": "60ebabffbf153c1f57663a1ccb0954ddc098278b",
+      "testedCommit": "3fa1ad802541cdd75b7a5097a547144fc70ac195",
+      "equivalence": "Identical Git tree (3dc321caa).",
+      "context": "RN Windows 0.81.38 Storybook, 2026-12-11 [accessible job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615321).",
+      "checks": {
+        "primaryUse": {
+          "outcome": "passed",
+          "evidence": "Overview used native element rectangles of the reserve group and visible Text. Positive smaller height and vertical centers within one layout unit passed on first attempt."
+        },
+        "alignment": {
+          "outcome": "incomplete",
+          "evidence": "Unlike the macOS branch, this callback does not assert leading x or available width. No horizontal, optical or scaled qualification."
+        }
+      }
+    },
+    "win32-rex": {
+      "checkedAt": "2026-12-15",
+      "checkedCommit": "60ebabffbf153c1f57663a1ccb0954ddc098278b",
+      "testedCommit": "3fa1ad802541cdd75b7a5097a547144fc70ac195",
+      "equivalence": "Identical Git tree (3dc321caa).",
+      "context": "Win32 0.81.9 REX Paper, 2026-12-11 [accessible job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615491). The physical job repeated the same passive callback.",
+      "checks": {
+        "primaryUse": {
+          "outcome": "passed",
+          "evidence": "Overview native element bounds passed the smaller intrinsic height and vertical-center tolerance on first attempt. The test did not use physical input."
+        },
+        "alignment": {
+          "outcome": "incomplete",
+          "evidence": "The Windows branch measures height and vertical center only; no horizontal, glyph-ink or scaled comparison. This result is for REX, not an Office application."
+        }
+      }
+    }
+  }
 }

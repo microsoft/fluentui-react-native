@@ -2,13 +2,13 @@
 
 [Contract](../SPEC.md) | [Policy](../../../../references/readiness.md) | [Assessment input](readiness.json)
 
-| Target         | Status          | Limiting gates for next level                               |
-| -------------- | --------------- | ----------------------------------------------------------- |
-| macOS Fabric   | Alpha candidate | fidelity, coverage, semantics, inputFocus, color, alignment |
-| macOS Paper    | Unassessed      | primaryUse                                                  |
-| Windows Fabric | Unassessed      | primaryUse                                                  |
-| Win32 REX      | Alpha candidate | fidelity, coverage, semantics, inputFocus, color, alignment |
-| Office Win32   | Unassessed      | primaryUse                                                  |
+| Target         | Status          | Evidence ceiling | Missing gates above ceiling                                 |
+| -------------- | --------------- | ---------------- | ----------------------------------------------------------- |
+| macOS Fabric   | Alpha candidate | Alpha            | fidelity, coverage, semantics, inputFocus, color, alignment |
+| macOS Paper    | Unassessed      | Below Alpha      | primaryUse                                                  |
+| Windows Fabric | Unassessed      | Below Alpha      | primaryUse                                                  |
+| Win32 REX      | Alpha candidate | Alpha            | fidelity, coverage, semantics, inputFocus, color, alignment |
+| Office Win32   | Unassessed      | Below Alpha      | primaryUse                                                  |
 
 ## Shared evidence (not native qualification)
 

@@ -62,6 +62,11 @@ From the components workspace use `yarn readiness:update` to initialize new expo
 `yarn check:readiness` verifies the records, inventory and generated views without writing. Review the report
 and README diff together. See [tests and stories](tests-and-stories.md) for test scopes and native evidence limits.
 
+For a passive primitive, test in composition: name the element being measured (e.g. visible line box versus
+reserve wrapper), the axis, units and tolerance. Do not copy one renderer branch's assertions to another.
+A test of static geometry does not establish stability during a state change. Verify caller-color preservation,
+hidden/decorative semantics, and input passing through to the owner rather than inventing product appearance gates.
+
 For existing desktop CI artifacts, select the terminal `kind: tests` aggregate `run.json` under the run ID, not
 the lifecycle summary or the nested single-story result. Run `yarn readiness:cases <story-family> <run.json>`
 (for example, family `components-button`). This read-only projection returns exact-family **callbacks**, attempts,

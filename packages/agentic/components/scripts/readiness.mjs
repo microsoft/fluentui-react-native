@@ -147,10 +147,10 @@ function report(item, record) {
   } else {
     lines.push(
       table(
-        ['Target', 'Status', 'Limiting gates for next level'],
+        ['Target', 'Status', 'Evidence ceiling', 'Missing gates above ceiling'],
         Object.entries(targets).map(([id, label]) => {
-          const { level, missing } = verdict(record, id);
-          return [label, level, missing.join(', ') || 'None'];
+          const { level, ceiling, missing } = verdict(record, id);
+          return [label, level, ceiling ?? 'Below Alpha', missing.join(', ') || 'None'];
         }),
       ),
     );

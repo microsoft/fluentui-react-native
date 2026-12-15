@@ -36,6 +36,33 @@ test('missing provenance, skipped lanes and unreviewed exemptions cannot qualify
   assert.throws(() => validate(changed, 'Control'), /contract review/);
 });
 
+test('a passive item can earn Beta only with evidence or reviewed exemptions, without silently raising owner approval', () => {
+  const changed = structuredClone(record);
+  Object.assign(changed.shared.checks, { fidelity: pass, types: pass, coverage: pass, api: pass });
+  const target = changed.targets['macos-fabric'];
+  target.approval = { level: 'Alpha', review: 'https://example.org/review' };
+  Object.assign(target.checks, {
+    semantics: pass,
+    inputFocus: {
+      outcome: 'not-applicable',
+      evidence: 'No owned interaction; host pass-through separately verified.',
+      review: 'https://example.org/contract',
+    },
+    color: pass,
+    alignment: pass,
+    shipping: pass,
+    regression: pass,
+    actions: pass,
+  });
+  validate(changed, 'Control');
+  assert.deepEqual(verdict(changed, 'macos-fabric'), { level: 'Alpha', ceiling: 'Beta', missing: ['manual'] });
+  target.checks.manual = pass;
+  assert.throws(() => validate(changed, 'Control'), /manual attestation/);
+  target.checks.manual = { ...pass, review: 'https://example.org/attestation' };
+  validate(changed, 'Control');
+  assert.equal(verdict(changed, 'macos-fabric').ceiling, 'Release');
+});
+
 test('projects exact-family callbacks, not render traversal or similarly named stories', () => {
   const run = {
     schemaVersion: 1,

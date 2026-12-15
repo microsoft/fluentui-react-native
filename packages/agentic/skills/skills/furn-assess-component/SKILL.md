@@ -13,13 +13,16 @@ For another library, use its owner's policy. Without a policy, report evidence a
 
 1. Read the item's contract, existing assessment, and relevant public types. List the contract obligations and
    which targets or scenarios they apply to. For a primitive use its local contract, renderer branches, and a
-   representative composition; do not invent product colors, interactions, or an upstream spec.
+   representative composition. For an unstyled item test caller-color preservation and passive accessibility
+   or hit testing, not a product palette or activation behavior it does not own.
 2. Select tests by the exact item directory. Project requirement IDs, axis values and relevant test names before
-   reading long provenance, token maps or snapshots. Inspect implementation and decisive assertion bodies by requirement. Run the smallest relevant declared
-   build, type, and runtime checks. Record the command, selected cases, outcome, and tested revision.
+   reading long provenance, token maps or snapshots. Inspect the decisive assertion and its executed platform branch.
+   Check that a negative type fixture isolates the rejected prop. Run the smallest relevant declared build, type,
+   and runtime checks. Record the command, selected cases, outcome, and tested revision.
    A story, filename, snapshot count, green aggregate, or reviewed contract is not an observed behavior.
 3. Filter finalized native receipts to the exact story family and **named callbacks** before reading logs.
-   Record attempts, actual delivered input and exclusions. Traversal can pass while every interaction is excluded.
+   Use the observed story ID, not a guessed slug. Record attempts, delivered input and exclusions. A passive
+   callback repeated in a physical lane is not an input test. Traversal can pass while every interaction is excluded.
    Bind receipts to the actual checkout and host; a PR head is not necessarily the tested merge. If there is no
    equivalent receipt, use authorized target-scoped tests or record the gap. Separate role/name/state,
    native accessibility action invocation, physical keyboard and pointer delivery, focus entry/order/exit/restoration,
