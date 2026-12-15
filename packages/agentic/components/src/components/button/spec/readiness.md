@@ -50,19 +50,24 @@ Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Age
 
 ## Windows Fabric
 
-Checked 2026-12-15 at [60ebabffb](https://github.com/microsoft/fluentui-react-native/commit/60ebabffbf153c1f57663a1ccb0954ddc098278b). RN Windows 0.81.38 Storybook, 2026-12-11 [accessible job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615321).
+Checked 2026-12-15 at [60ebabffb](https://github.com/microsoft/fluentui-react-native/commit/60ebabffbf153c1f57663a1ccb0954ddc098278b). RN Windows 0.81.38 Storybook. At handoff bb8accc723f5d75b17343afbd0aa87c6d92b0602, native build succeeded after the NuGet retry, but the supervisor refused the package identity registered from another checkout (run ef808bdd-7aae-4cda-b494-f639e32d5ef7). That app and port 8081 were left untouched; no Fabric story was reached. Earlier evidence below is from the 2026-12-11 [accessible job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615321).
 
 Native evidence: [3fa1ad802](https://github.com/microsoft/fluentui-react-native/commit/3fa1ad802541cdd75b7a5097a547144fc70ac195). Identical Git tree (3dc321caa).
 
-- **primaryUse (excluded):** All 3 selected Button callbacks passed: role/enabled, disabled, and native names. The lane excluded the callback-count and physical focus cases; neither native Invoke nor a physical activation was established.
+- **primaryUse (excluded):** Prior CI: all 3 selected callbacks passed (role/enabled, disabled, native names); callback-count and physical focus cases were excluded. No live Invoke, click, Enter, Space, disabled skip, pixels or captures were collected at the handoff.
 
 ## Win32 REX
 
-Checked 2026-12-15 at [60ebabffb](https://github.com/microsoft/fluentui-react-native/commit/60ebabffbf153c1f57663a1ccb0954ddc098278b). Win32 0.81.9 REX Paper, 2026-12-11 [physical job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615562): 10 passed, 1 quarantined/unsupported. The accessible job passed the three semantic cases.
+Checked and tested 2026-12-15 at `bb8accc723f5d75b17343afbd0aa87c6d92b0602`. Live Storybook on prebuilt REX 0.81.1, RN Win32 0.81.9 Paper (not Office), supervisor run fdb38168-4885-4ad6-8e58-4fb700d9cd76; protected supervisor-mode MCP and separately delegated WebDriver verified the native FocusManagement and appearance story markers. Earlier [physical CI](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615562) at 3fa1ad802541cdd75b7a5097a547144fc70ac195 passed 10 cases and quarantined 1; the accessible job passed 3 semantic cases.
 
-Native evidence: [3fa1ad802](https://github.com/microsoft/fluentui-react-native/commit/3fa1ad802541cdd75b7a5097a547144fc70ac195). Identical Git tree (3dc321caa).
+- **primaryUse (passed):** FocusManagement: independent resets gave count 0 to 1 for physical click, Enter and Space, each with a matching input receipt. MCP separately proved click to count 1 (294 ms, 983-byte reply).
+- **semantics (incomplete):** BTN-004: scoped UIA found one named Focus and activate button. The disabled stop was disabled and rejected activation without dispatch. This did not repeat the full naming matrix or observe Narrator.
+- **inputFocus (incomplete):** Physical Tab skipped Disabled stop and focused Next focus target without activation. At 96 DPI, the focus crop showed REX's custom black/white ring after Tab; the rest crop did not. #4373's exact Space down, x down/up, Space up batch cleared pressed state with 0 activations and 1 press-out on 3 of 3 resets (1.35-1.37 s each). The authored Win32 case remains quarantined; this does not remove it or establish a shipping fix.
+- **actions (unsupported):** Named MCP Invoke was not published (42 ms, 852-byte reply). Direct default UIA activation also returned activation-unsupported. Both rejected before dispatch, count remained 0, and direct receipt counts did not change. Physical click is separate.
+- **color (incomplete):** Overview medium rounded Primary rest at 96 DPI: Flex cool fill and fully colored ink sampled #242424/#ffffff in light (15.52:1) and #ffffff/#000000 in dark (21:1, versus #242424 ink expected from alpha black over white). Verified and restored app-selected High: light Primary was unchanged. Secondary light fill #e6e6e6. No OS high contrast or hover/pressed/disabled token comparison.
+- **alignment (incomplete):** Primary measured 69x32 DIP; fully colored light ink spanned x=13-56 and y=11-23 in the crop (pixel-center offset +0.5 DIP horizontally and +1.5 DIP vertically). This is not a line box or optical approval. Leading icon samples are available for design review; wrap and scale were not qualified.
+- **manual (not-run):** No independent design or Narrator signoff, nor approval to remove the #4373 quarantine.
 
-- **primaryUse (passed):** FocusManagement verified exactly one callback per ordinary pointer, Enter and Space activation; 3 keyboard and 4 physical-click deliveries recorded.
-- **inputFocus (quarantined):** The intervening-key pressed-feedback case is quarantined on Win32 (#4373). Ordinary activation passing does not prove onPressOut and cleanup on that path.
-- **color (not-run):** No native high-contrast or custom-ring pixel comparison.
-- **alignment (not-run):** Renderability does not measure alignment.
+**Manual inspection still needed:**
+
+- Review the pictured Flex cool Primary and Secondary samples, icon/text alignment and Tab ring at 96 DPI. Require separate coverage for unpictured states and scaling; use Narrator on the interactive and disabled stops.

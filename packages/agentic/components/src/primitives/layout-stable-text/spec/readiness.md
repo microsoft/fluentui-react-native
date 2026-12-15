@@ -7,7 +7,7 @@
 | macOS Fabric   | Alpha candidate | Alpha            | types, coverage, semantics, inputFocus, color, alignment |
 | macOS Paper    | Alpha candidate | Alpha            | types, coverage, inputFocus, color, alignment            |
 | Windows Fabric | Alpha candidate | Alpha            | types, coverage, semantics, inputFocus, color, alignment |
-| Win32 REX      | Alpha candidate | Alpha            | types, coverage, semantics, inputFocus, color, alignment |
+| Win32 REX      | Alpha candidate | Alpha            | types, coverage, inputFocus, color, alignment            |
 | Office Win32   | Unassessed      | Below Alpha      | primaryUse                                               |
 
 ## Shared evidence (not native qualification)
@@ -46,7 +46,7 @@ Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Age
 
 ## Windows Fabric
 
-Checked 2026-12-15 at [60ebabffb](https://github.com/microsoft/fluentui-react-native/commit/60ebabffbf153c1f57663a1ccb0954ddc098278b). RN Windows 0.81.38 Storybook, 2026-12-11 [accessible job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615321).
+Checked 2026-12-15 at [60ebabffb](https://github.com/microsoft/fluentui-react-native/commit/60ebabffbf153c1f57663a1ccb0954ddc098278b). RN Windows 0.81.38 Storybook. At handoff bb8accc723f5d75b17343afbd0aa87c6d92b0602, native build succeeded after the NuGet retry, but the supervisor refused the package identity registered from another checkout (run ef808bdd-7aae-4cda-b494-f639e32d5ef7). No live Fabric geometry, semantics or pixels were reached. The historical evidence below remains at the revision of the 2026-12-11 [accessible job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615321).
 
 Native evidence: [3fa1ad802](https://github.com/microsoft/fluentui-react-native/commit/3fa1ad802541cdd75b7a5097a547144fc70ac195). Identical Git tree (3dc321caa).
 
@@ -55,9 +55,14 @@ Native evidence: [3fa1ad802](https://github.com/microsoft/fluentui-react-native/
 
 ## Win32 REX
 
-Checked 2026-12-15 at [60ebabffb](https://github.com/microsoft/fluentui-react-native/commit/60ebabffbf153c1f57663a1ccb0954ddc098278b). Win32 0.81.9 REX Paper, 2026-12-11 [accessible job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615491). The physical job repeated the same passive callback.
+Checked and tested 2026-12-15 at `bb8accc723f5d75b17343afbd0aa87c6d92b0602`. Live Storybook on prebuilt REX 0.81.1, RN Win32 0.81.9 Paper (not Office), run fdb38168-4885-4ad6-8e58-4fb700d9cd76. Protected MCP and separately delegated WebDriver marker-verified Overview and Accessibility. Earlier [accessible CI](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615491) at 3fa1ad802541cdd75b7a5097a547144fc70ac195 ran the passive callback; the physical job repeated it without physical input.
 
-Native evidence: [3fa1ad802](https://github.com/microsoft/fluentui-react-native/commit/3fa1ad802541cdd75b7a5097a547144fc70ac195). Identical Git tree (3dc321caa).
+- **primaryUse (passed):** Overview, reserve large/show small at 96 DPI: WebDriver and scoped MCP agreed on the wrapper/visible Text bounds of 103x27 / 103x16 DIP. The visible rect had the same leading x and available width and its center was 0.5 DIP above the wrapper's center, within 1 DIP. No input was needed for this passive measurement.
+- **alignment (incomplete):** The UIA frame comparison covers leading edge, available width, smaller height and vertical center. The story's onLayout status stayed Waiting for native layout through a bounded retry; do not relabel the UIA wrapper as the reserve Text line box. Dynamic stability, constrained wrapping and scaled/glyph-ink comparisons were not measured.
+- **semantics (passed):** In the same Accessibility preview, complete scoped MCP checks found no Hidden reserve label (6 ms, 352 bytes) and exactly one Accessible label (5 ms, 392 bytes); direct native source corroborated 0 and 1 (128 ms, 19,305 bytes). The visible label was present in the capture. UIA inspection is not Narrator speech.
+- **color (not-run):** The pictured text is from an unstyled primitive; no caller-color preservation comparison with a reference Text was performed.
+- **manual (not-run):** No optical or Narrator signoff; input pass-through was not exercised.
 
-- **primaryUse (passed):** Overview native element bounds passed the smaller intrinsic height and vertical-center tolerance on first attempt. The test did not use physical input.
-- **alignment (incomplete):** The Windows branch measures height and vertical center only; no horizontal, glyph-ink or scaled comparison. This result is for REX, not an Office application.
+**Manual inspection still needed:**
+
+- Review the pictured Overview and Accessibility cases at 96 DPI for optical alignment. Verify stable neighbor positions and caller color through a state change, and use Narrator to hear the visible label once without the reserve label.

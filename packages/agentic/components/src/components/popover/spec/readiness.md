@@ -50,20 +50,24 @@ Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Age
 
 ## Windows Fabric
 
-Checked 2026-12-15 at [60ebabffb](https://github.com/microsoft/fluentui-react-native/commit/60ebabffbf153c1f57663a1ccb0954ddc098278b). RN Windows 0.81.38 Storybook, 2026-12-11 [accessible job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615321).
+Checked 2026-12-15 at [60ebabffb](https://github.com/microsoft/fluentui-react-native/commit/60ebabffbf153c1f57663a1ccb0954ddc098278b). RN Windows 0.81.38 Storybook. At handoff bb8accc723f5d75b17343afbd0aa87c6d92b0602, native build succeeded after the NuGet retry, but the supervisor refused the package identity registered from another checkout (run ef808bdd-7aae-4cda-b494-f639e32d5ef7). No Fabric popup was launched. Earlier evidence below is from the 2026-12-11 [accessible job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615321).
 
 Native evidence: [3fa1ad802](https://github.com/microsoft/fluentui-react-native/commit/3fa1ad802541cdd75b7a5097a547144fc70ac195). Identical Git tree (3dc321caa).
 
-- **primaryUse (excluded):** Zero named Popover callbacks in the accessible lane. Each authored callback requires physical input. The run-wide exclusions are not component-level test counts.
+- **primaryUse (excluded):** Prior accessible CI selected zero named callbacks because these authored cases require physical input. No live action, dismissal, focus, gap or popup pixels were collected at the handoff.
 
 ## Win32 REX
 
-Checked 2026-12-15 at [60ebabffb](https://github.com/microsoft/fluentui-react-native/commit/60ebabffbf153c1f57663a1ccb0954ddc098278b). Win32 0.81.9 REX Paper, 2026-12-11 [physical job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615562). Five callbacks passed on first attempt; none selected in the separate accessible lane.
+Checked and tested 2026-12-15 at `bb8accc723f5d75b17343afbd0aa87c6d92b0602`. Live Storybook on prebuilt REX 0.81.1, RN Win32 0.81.9 Paper (not Office), run fdb38168-4885-4ad6-8e58-4fb700d9cd76. Protected MCP and separately delegated WebDriver marker-verified Default, Placement, StaticContent and Controlled across the run. Earlier [physical CI](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615562) at 3fa1ad802541cdd75b7a5097a547144fc70ac195 passed five callbacks; the accessible lane selected none.
 
-Native evidence: [3fa1ad802](https://github.com/microsoft/fluentui-react-native/commit/3fa1ad802541cdd75b7a5097a547144fc70ac195). Identical Git tree (3dc321caa).
+- **primaryUse (passed):** POP-002/005: physical trigger open reported Opened: trigger; outside input and Escape reported Closed: dismiss; a second trigger press reported Closed: trigger and stayed collapsed. Controlled Save changed the label and reported Closed: saved.
+- **inputFocus (incomplete):** POP-004/005: first content received native focus on open; StaticContent used the surface. WebDriver saw First -> Second -> First on Tab, not exit into the owner. Escape and Save restored trigger focus; outside click left focus on the clicked entry.
+- **semantics (incomplete):** POP-006: closed surface lookup returned zero; Default and Placement reported expanded state and one named group File details when open. UIA ExpandCollapse worked, but it does not prove a trigger-to-popup relationship or Narrator announcements.
+- **alignment (failed):** POP-003: direct WebDriver screen rectangles at 96 DPI showed 0 DIP bottom gap in Default and 0 DIP top gap in Placement (expected flush). Default center and Placement leading edge were each 11 DIP left of the trigger reference, outside the 1 DIP alignment tolerance in this run. No RTL, work-area edge, or scaled qualification.
+- **color (incomplete):** MCP and direct element crops measured 229x114 px but contained owner status/chrome and were rejected. After switching to the additional owned popup window, both original 229x114 captures visibly showed Quarterly report, Open and Share (identical PNG SHA-256 595407b17b14773f186d47cc678074dda88976801feb23d8bb6b4a31536991ce). The light Flex cool interior sampled #ffffff; REX draws the shell. Stroke, shadow, other themes and optical review are open.
+- **actions (passed):** MCP performed the published UIA Expand then Collapse: 129 ms / 1263 bytes and 121 ms / 981 bytes, respectively. Both delivered accessibility, changed reason and expanded state, and Expand entered First. Direct default activation independently delivered one accessibility receipt and opened into First; no pointer receipt was added.
+- **manual (not-run):** No independent design or Narrator signoff, and no Office host qualification.
 
-- **primaryUse (passed):** Default opens into content, outside input dismisses, and a second trigger press closes without reopening. The dismissal case recorded four physical clicks.
-- **inputFocus (incomplete):** Content entry, fallback to the surface, Tab cycling and restoration on Escape/save passed; continuing into the owner window at the tab boundary was not proven.
-- **semantics (incomplete):** Observed expanded state and a named group. No invoked UIA ExpandCollapse operation, verified relationship or Narrator announcement.
-- **alignment (incomplete):** Default checked horizontal centers and popup top flush with the anchor bottom, each within one driver coordinate unit. The zero gap is a documented Win32 difference; no other placement/scale qualified.
-- **color (not-run):** The REX host draws its popup surface; JS style assertions do not verify its rendered fill, stroke or corners.
+**Manual inspection still needed:**
+
+- Review the actual owned-window light captures for silhouette, inset and contrast. Recheck the 11 DIP horizontal offset against the 1 DIP expectation; verify the relation and announcements with Narrator, and test dark, high contrast, RTL and scaled edges separately.

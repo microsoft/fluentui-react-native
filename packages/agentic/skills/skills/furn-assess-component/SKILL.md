@@ -48,3 +48,14 @@ rather than substituting CI receipts. Pair positive and negative accessibility a
 before comparing colors; distinguish a checked frame, visible ink, and spoken output. Record fresh observations
 with their own revision, method and input mechanism. Preserve earlier CI evidence at its original revision and
 leave human signoff open.
+
+On Windows, use a scoped MCP sequence for a published UIA pattern and its callback or state change. A rejected
+`Invoke` is not a physical-click failure; a passing `Expand`/`Collapse` does not prove a trigger-to-popup
+relationship. Use direct WebDriver for independently reset key scenarios, the exact held-key batch, and paired
+screen-coordinate rectangles. A REX quarantine still applies to the authored runner even if a direct probe
+passes. For a popup exposed in the owner's UIA tree, an element crop can still be cut from the wrong window.
+Switch to the verified owned popup, inspect the pixels, and keep rejected captures labeled.
+
+For comparison galleries, pair the same story, variant, theme, state and scale; retain the originals and mark
+missing views. Ask the designer to sign off only the pictured states and alignment, with the tested revision
+and known exclusions. Drain the desktop first. Keep Narrator speech and shipping-host approval separate.
