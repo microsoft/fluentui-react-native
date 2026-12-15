@@ -120,10 +120,15 @@ function table(head, rows) {
 const commitLink = (hash) => `[${hash.slice(0, 9)}](https://github.com/microsoft/fluentui-react-native/commit/${hash})`;
 
 function details(title, scope) {
-  // A local assessment commit need not exist on GitHub (and may later be squash-merged).
-  const revision = scope.testedCommit ? commitLink(scope.checkedCommit) : `\`${scope.checkedCommit}\``;
-  const lines = [`## ${title}`, '', `Checked ${scope.checkedAt} at ${revision}. ${scope.context}`];
-  if (scope.testedCommit)
+  // A same-revision local run has one identity, which may not exist on GitHub.
+  const sameRevision = scope.testedCommit === scope.checkedCommit;
+  const revision = scope.testedCommit && !sameRevision ? commitLink(scope.checkedCommit) : `\`${scope.checkedCommit}\``;
+  const lines = [
+    `## ${title}`,
+    '',
+    `${sameRevision ? 'Checked and tested' : 'Checked'} ${scope.checkedAt} at ${revision}. ${scope.context}`,
+  ];
+  if (scope.testedCommit && !sameRevision)
     lines.push('', `Native evidence: ${commitLink(scope.testedCommit)}.${scope.equivalence ? ` ${scope.equivalence}` : ''}`);
   lines.push('');
   for (const [gate, check] of Object.entries(scope.checks)) {

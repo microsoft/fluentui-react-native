@@ -42,3 +42,9 @@ For another library, use its owner's policy. Without a policy, report evidence a
    If asked to record an assessment, update only the owning workspace's assessment input and regenerate its
    consumer report. Do not edit the implementation, tests, baseline, or policy to make an item pass.
    An agent proposes; authorized maintainers approve promotions.
+
+When asked to inspect the running app, use [live desktop inspection](../../references/shared/portable/live-inspection.md)
+rather than substituting CI receipts. Pair positive and negative accessibility assertions; identify the actual pixels
+before comparing colors; distinguish a checked frame, visible ink, and spoken output. Record fresh observations
+with their own revision, method and input mechanism. Preserve earlier CI evidence at its original revision and
+leave human signoff open.

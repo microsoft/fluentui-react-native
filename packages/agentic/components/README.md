@@ -27,63 +27,63 @@ See the [readiness policy](references/readiness.md) for thresholds and approval.
 
 <!-- readiness:start -->
 
-| Component                                                                | macOS Fabric    | macOS Paper | Windows Fabric | Win32 REX       | Office Win32 |
-| ------------------------------------------------------------------------ | --------------- | ----------- | -------------- | --------------- | ------------ |
-| [Accordion](src/components/accordion/spec/readiness.md)                  | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Avatar](src/components/avatar/spec/readiness.md)                        | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [AvatarGroup](src/components/avatar-group/spec/readiness.md)             | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Badge](src/components/badge/spec/readiness.md)                          | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Breadcrumb](src/components/breadcrumb/spec/readiness.md)                | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Button](src/components/button/spec/readiness.md)                        | Alpha candidate | Unassessed  | Unassessed     | Alpha candidate | Unassessed   |
-| [Card](src/components/card/spec/readiness.md)                            | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Checkbox](src/components/checkbox/spec/readiness.md)                    | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [CompoundButton](src/components/compound-button/spec/readiness.md)       | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [DestructiveButton](src/components/destructive-button/spec/readiness.md) | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Divider](src/components/divider/spec/readiness.md)                      | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Drawer](src/components/drawer/spec/readiness.md)                        | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Dropdown](src/components/dropdown/spec/readiness.md)                    | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Field](src/components/field/spec/readiness.md)                          | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [InfoLabel](src/components/info-label/spec/readiness.md)                 | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Input](src/components/input/spec/readiness.md)                          | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [InteractionTag](src/components/interaction-tag/spec/readiness.md)       | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Label](src/components/label/spec/readiness.md)                          | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Link](src/components/link/spec/readiness.md)                            | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [List](src/components/list/spec/readiness.md)                            | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [ListboxItem](src/components/listbox-item/spec/readiness.md)             | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [ListItem](src/components/list-item/spec/readiness.md)                   | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Menu](src/components/menu/spec/readiness.md)                            | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [MenuButton](src/components/menu-button/spec/readiness.md)               | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [MenuItem](src/components/menu-item/spec/readiness.md)                   | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [MessageBar](src/components/message-bar/spec/readiness.md)               | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Nav](src/components/nav/spec/readiness.md)                              | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [NavItem](src/components/nav-item/spec/readiness.md)                     | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Persona](src/components/persona/spec/readiness.md)                      | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Popover](src/components/popover/spec/readiness.md)                      | Alpha candidate | Unassessed  | Unassessed     | Alpha candidate | Unassessed   |
-| [PresenceBadge](src/components/presence-badge/spec/readiness.md)         | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [ProgressBar](src/components/progress-bar/spec/readiness.md)             | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Radio](src/components/radio/spec/readiness.md)                          | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [RadioGroup](src/components/radio-group/spec/readiness.md)               | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [RatingDisplay](src/components/rating-display/spec/readiness.md)         | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Scrollbar](src/components/scrollbar/spec/readiness.md)                  | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [SearchBox](src/components/search-box/spec/readiness.md)                 | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [SimpleNav](src/components/simple-nav/spec/readiness.md)                 | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Skeleton](src/components/skeleton/spec/readiness.md)                    | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Spinner](src/components/spinner/spec/readiness.md)                      | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [SplitButton](src/components/split-button/spec/readiness.md)             | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Swatch](src/components/swatch/spec/readiness.md)                        | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [SwatchPicker](src/components/swatch-picker/spec/readiness.md)           | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Switch](src/components/switch/spec/readiness.md)                        | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Tab](src/components/tab/spec/readiness.md)                              | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [TabList](src/components/tablist/spec/readiness.md)                      | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Tag](src/components/tag/spec/readiness.md)                              | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [TagPicker](src/components/tag-picker/spec/readiness.md)                 | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [TeachingPopover](src/components/teaching-popover/spec/readiness.md)     | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Text](src/components/text/spec/readiness.md)                            | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Textarea](src/components/textarea/spec/readiness.md)                    | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [ToggleButton](src/components/toggle-button/spec/readiness.md)           | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Toolbar](src/components/toolbar/spec/readiness.md)                      | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Tree](src/components/tree/spec/readiness.md)                            | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [TreeItem](src/components/tree-item/spec/readiness.md)                   | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
+| Component                                                                | macOS Fabric    | macOS Paper     | Windows Fabric | Win32 REX       | Office Win32 |
+| ------------------------------------------------------------------------ | --------------- | --------------- | -------------- | --------------- | ------------ |
+| [Accordion](src/components/accordion/spec/readiness.md)                  | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Avatar](src/components/avatar/spec/readiness.md)                        | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [AvatarGroup](src/components/avatar-group/spec/readiness.md)             | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Badge](src/components/badge/spec/readiness.md)                          | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Breadcrumb](src/components/breadcrumb/spec/readiness.md)                | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Button](src/components/button/spec/readiness.md)                        | Alpha candidate | Alpha candidate | Unassessed     | Alpha candidate | Unassessed   |
+| [Card](src/components/card/spec/readiness.md)                            | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Checkbox](src/components/checkbox/spec/readiness.md)                    | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [CompoundButton](src/components/compound-button/spec/readiness.md)       | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [DestructiveButton](src/components/destructive-button/spec/readiness.md) | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Divider](src/components/divider/spec/readiness.md)                      | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Drawer](src/components/drawer/spec/readiness.md)                        | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Dropdown](src/components/dropdown/spec/readiness.md)                    | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Field](src/components/field/spec/readiness.md)                          | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [InfoLabel](src/components/info-label/spec/readiness.md)                 | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Input](src/components/input/spec/readiness.md)                          | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [InteractionTag](src/components/interaction-tag/spec/readiness.md)       | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Label](src/components/label/spec/readiness.md)                          | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Link](src/components/link/spec/readiness.md)                            | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [List](src/components/list/spec/readiness.md)                            | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [ListboxItem](src/components/listbox-item/spec/readiness.md)             | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [ListItem](src/components/list-item/spec/readiness.md)                   | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Menu](src/components/menu/spec/readiness.md)                            | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [MenuButton](src/components/menu-button/spec/readiness.md)               | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [MenuItem](src/components/menu-item/spec/readiness.md)                   | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [MessageBar](src/components/message-bar/spec/readiness.md)               | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Nav](src/components/nav/spec/readiness.md)                              | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [NavItem](src/components/nav-item/spec/readiness.md)                     | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Persona](src/components/persona/spec/readiness.md)                      | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Popover](src/components/popover/spec/readiness.md)                      | Alpha candidate | Alpha candidate | Unassessed     | Alpha candidate | Unassessed   |
+| [PresenceBadge](src/components/presence-badge/spec/readiness.md)         | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [ProgressBar](src/components/progress-bar/spec/readiness.md)             | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Radio](src/components/radio/spec/readiness.md)                          | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [RadioGroup](src/components/radio-group/spec/readiness.md)               | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [RatingDisplay](src/components/rating-display/spec/readiness.md)         | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Scrollbar](src/components/scrollbar/spec/readiness.md)                  | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [SearchBox](src/components/search-box/spec/readiness.md)                 | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [SimpleNav](src/components/simple-nav/spec/readiness.md)                 | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Skeleton](src/components/skeleton/spec/readiness.md)                    | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Spinner](src/components/spinner/spec/readiness.md)                      | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [SplitButton](src/components/split-button/spec/readiness.md)             | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Swatch](src/components/swatch/spec/readiness.md)                        | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [SwatchPicker](src/components/swatch-picker/spec/readiness.md)           | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Switch](src/components/switch/spec/readiness.md)                        | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Tab](src/components/tab/spec/readiness.md)                              | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [TabList](src/components/tablist/spec/readiness.md)                      | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Tag](src/components/tag/spec/readiness.md)                              | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [TagPicker](src/components/tag-picker/spec/readiness.md)                 | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [TeachingPopover](src/components/teaching-popover/spec/readiness.md)     | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Text](src/components/text/spec/readiness.md)                            | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Textarea](src/components/textarea/spec/readiness.md)                    | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [ToggleButton](src/components/toggle-button/spec/readiness.md)           | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Toolbar](src/components/toolbar/spec/readiness.md)                      | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [Tree](src/components/tree/spec/readiness.md)                            | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
+| [TreeItem](src/components/tree-item/spec/readiness.md)                   | Unassessed      | Unassessed      | Unassessed     | Unassessed      | Unassessed   |
 
 | Public primitive                                                            | macOS Fabric    | macOS Paper     | Windows Fabric  | Win32 REX       | Office Win32 |
 | --------------------------------------------------------------------------- | --------------- | --------------- | --------------- | --------------- | ------------ |

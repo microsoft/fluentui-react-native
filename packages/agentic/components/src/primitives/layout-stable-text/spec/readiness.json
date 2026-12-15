@@ -30,41 +30,55 @@
     },
     "manualChecks": [
       "On each renderer, constrain the parent and change the visible label/weight under a fixed larger reserve. At default and increased text scale, compare the parent's before/after size, visible leading edge, baseline, wrapping and clipping with a normal Text. Compare caller-supplied foreground against that same Text in light, dark and high contrast; do not require a primitive-owned brand color.",
-      "In the Accessibility composition, use VoiceOver or Narrator: expect only the visible label, no separate hidden reserve or wrapper focus stop. In an interactive owning control, Tab and press/click through the overlay and observe exactly one activation. Repeat in an actual Office host before attributing REX observations to it."
+      "In Accessibility, compare the visible label against actual VoiceOver output on Fabric and Paper; the two local AX trees differed despite both displaying the same words. On Windows and Office repeat with Narrator. In an interactive composition, Tab and press/click through the overlay and observe exactly one owner activation."
     ]
   },
   "targets": {
     "macos-fabric": {
       "checkedAt": "2026-12-15",
-      "checkedCommit": "60ebabffbf153c1f57663a1ccb0954ddc098278b",
-      "testedCommit": "3fa1ad802541cdd75b7a5097a547144fc70ac195",
-      "equivalence": "Identical Git tree (3dc321caa).",
-      "context": "RN macOS 0.81.9, patched Storybook Fabric, 2026-12-11 [compatibility job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615540). Same callback also passed in the physical job; it delivered no input.",
+      "checkedCommit": "a163528b9a251b80fa1a9f4d311ef70e9cf0bbac",
+      "testedCommit": "a163528b9a251b80fa1a9f4d311ef70e9cf0bbac",
+      "context": "Agent-operated protected MCP and direct driver, repository-patched RN macOS 0.81.9 Fabric Storybook on macOS 27.3 arm64, 2x; launch 92a71331-48d6-48fe-919c-5f0824146503. No input was needed to measure the line boxes. The [earlier CI geometry callback](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615540) at `3fa1ad802541cdd75b7a5097a547144fc70ac195` is separate evidence.",
       "checks": {
         "primaryUse": {
           "outcome": "passed",
-          "evidence": "The Overview intrinsic-line callback read both native onLayout measurements. The visible Text had positive height strictly smaller than the reserve and shared its vertical center within one layout unit."
+          "evidence": "In marker-verified Overview, the unique native-metrics probe reported reserve (0,0,102,23) and visible (0,4,102,15) in logical points. The visible line retained its smaller intrinsic height inside the larger reserve."
         },
         "alignment": {
           "outcome": "incomplete",
-          "evidence": "Also asserted leading x within one layout unit and width no larger than reserve + 1. This is measured line-box geometry for one composition, not optical glyph alignment, a color sample or a before/after label-change measurement."
+          "evidence": "The leading edges, widths and vertical centers matched exactly (0 pt error) in the measured composition. This does not measure glyph ink, wrapping under scale or a live label/weight transition."
+        },
+        "semantics": {
+          "outcome": "failed",
+          "evidence": "Accessibility story: the scoped preview PNG visibly reads Accessible label, but complete MCP checks found neither its name nor text. The reserve was absent as expected. A separate direct all-nodes preview read contained only the root and scroll area (2 nodes). The required positive native label was missing on this Fabric fixture; this is not a diagnosis of the cause or a VoiceOver transcript. Preview PNG SHA-256 665b7177907dda078da237816039d7f6444df6e4cdd83f5765df062c0be31116."
+        },
+        "color": {
+          "outcome": "incomplete",
+          "evidence": "The capture confirms visible text but this fixture does not supply a distinct caller color and reference Text for comparison. No primitive-owned palette is expected."
         }
       }
     },
     "macos-paper": {
       "checkedAt": "2026-12-15",
-      "checkedCommit": "60ebabffbf153c1f57663a1ccb0954ddc098278b",
-      "testedCommit": "3fa1ad802541cdd75b7a5097a547144fc70ac195",
-      "equivalence": "Identical Git tree (3dc321caa).",
-      "context": "RN macOS 0.81.9, patched Storybook Paper, 2026-12-11 [compatibility job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615404).",
+      "checkedCommit": "a163528b9a251b80fa1a9f4d311ef70e9cf0bbac",
+      "testedCommit": "a163528b9a251b80fa1a9f4d311ef70e9cf0bbac",
+      "context": "Agent-operated protected MCP and direct driver, repository-patched RN macOS 0.81.9 Paper Storybook on macOS 27.3 arm64, 2x; launch bc67474f-8f8b-4cec-bf7e-8602e9d3c9d9. No input was needed to measure the line boxes. The [earlier CI geometry callback](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615404) ran at `3fa1ad802541cdd75b7a5097a547144fc70ac195`.",
       "checks": {
         "primaryUse": {
           "outcome": "passed",
-          "evidence": "Overview passed on first attempt using the two actual native Text line boxes: positive smaller visible height, centers within one layout unit, leading x and width fit."
+          "evidence": "Overview native metrics: reserve (0,0,103,23.5), visible (0,4,103,15.5) in logical points. The smaller Text retained its intrinsic height; Paper's half-point measurements were preserved."
         },
         "alignment": {
           "outcome": "incomplete",
-          "evidence": "Both axes checked for the default composition, not the glyph ink, multiline/scaled variants or live label transition."
+          "evidence": "Leading x, width and vertical center matched exactly (0 pt error) in this fixture. Multiline, scaled and live-transition behaviors remain unqualified."
+        },
+        "semantics": {
+          "outcome": "passed",
+          "evidence": "In the marker-verified Accessibility preview, complete scoped searches found exactly one Accessible label and no Hidden reserve label. Direct inspection corroborated one text-bearing node (reported as textbox with the expected name/value) under the scroll area. The matching preview PNG visibly showed the label. This checks native projection in this composition, not spoken output. PNG SHA-256 c959dbc2dedfdaf72b24a4818be53f5c4d529006b42368c425ad2602e89a4e41."
+        },
+        "color": {
+          "outcome": "incomplete",
+          "evidence": "The visible label was captured, but caller-specified color preservation was not measured against a reference Text."
         }
       }
     },

@@ -52,6 +52,10 @@ with `{ "schemaVersion": 1, "component": "Name", "targets": {} }`. `shared` and 
 - Each check has `outcome`, `evidence` (requirement, expected vs. observed, command/case or durable receipt) and
   optionally `review` (public attestation URL). Outcomes: `passed`, `failed`, `not-run`, `incomplete`, `excluded`,
   `skipped`, `unsupported`, `quarantined`, `stale`, or `not-applicable`. Omit a gate never inspected.
+- For a live inspection, pin the checkout that supplied the app, identify the renderer and run, and state what
+  the agent observed. Cite any earlier CI case separately at its original revision; neither a fresh inspection
+  nor an authored callback supplies the independent `manual` signoff. A same-revision run shows its full SHA
+  once, including when that checkout has not been published.
 - `manualChecks` optionally lists reproducible outstanding scenarios. Keep sanitized summaries rather than raw
   logs, machine paths, account names, or private references. Link follow-up work rather than duplicating a backlog.
 - A target may have an `approval` with `level` and `review`. The published level never exceeds the evidence ceiling.

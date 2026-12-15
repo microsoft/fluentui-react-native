@@ -33,43 +33,71 @@
     },
     "manualChecks": [
       "On each claimed host, open NativeNames with VoiceOver (macOS) or Narrator (Windows/Office). Traverse and invoke the ordinary and icon-only buttons; record name, role, disabled state, exactly one action and whether decorative icons make a second stop.",
-      "Open Appearance, Size and WithLongText in light, dark and high contrast. Compare rest/hover/pressed/disabled fill, text, stroke, contrast and focus ring to the resolved theme. At normal and increased scale, measure icon/text insets and vertical centers and inspect the wrapped label and ring for clipping. No native color sample or optical comparison was recorded."
+      "Extend the macOS Primary-at-rest samples to the other appearances, states, scales and ring treatments. In Size and WithLongText inspect icon insets, baselines, clipping and contrast, including high contrast. Record the expected optical tolerance with design; correct fill pixels do not qualify the whole visual contract."
     ]
   },
   "targets": {
     "macos-fabric": {
       "checkedAt": "2026-12-15",
-      "checkedCommit": "60ebabffbf153c1f57663a1ccb0954ddc098278b",
-      "testedCommit": "3fa1ad802541cdd75b7a5097a547144fc70ac195",
-      "equivalence": "The CI checkout and the assessed main commit have the same Git tree (3dc321caa).",
-      "context": "RN macOS 0.81.9, repository-patched Storybook, 2026-12-11. [Physical job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345614984): 11/11 Button callbacks passed on first attempt. The separate compatibility job passed 3 and reported 8 unsupported.",
+      "checkedCommit": "a163528b9a251b80fa1a9f4d311ef70e9cf0bbac",
+      "testedCommit": "a163528b9a251b80fa1a9f4d311ef70e9cf0bbac",
+      "context": "Agent-operated inspection of repository-patched RN macOS 0.81.9 Storybook on macOS 27.3 arm64, 2x. Protected desktop-driver MCP and direct WebDriver attach, compatibility input policy; launch 92a71331-48d6-48fe-919c-5f0824146503. Separately, the [earlier physical CI job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345614984) at `3fa1ad802541cdd75b7a5097a547144fc70ac195` passed all 11 Button callbacks; component, renderer patches, stimuli and locked dependencies are unchanged.",
       "checks": {
         "primaryUse": {
           "outcome": "passed",
-          "evidence": "FocusManagement verified callback counts 1/2/3/4 after pointer, Enter, Space, pointer. The case recorded 3 keyboard and 4 physical-click deliveries."
+          "evidence": "In marker-verified Focus Management a direct physical click changed the counter from 0 to 1, with one delivered physical-click receipt. The earlier CI case separately checked the 1/2/3/4 pointer, Enter, Space, pointer sequence."
         },
         "semantics": {
           "outcome": "incomplete",
-          "evidence": "NativeNames verified all five expected names and role; default and disabled state assertions passed. No native decorative-icon tree or speech observation."
+          "evidence": "MCP Native Names: all five unique buttons had their expected names (Save, Slot label, 0, Create document, ARIA action). The disabled stop was natively disabled. Decorative-icon traversal and VoiceOver announcements were not tested."
         },
         "inputFocus": {
           "outcome": "passed",
-          "evidence": "FocusManagement and FocusRequests checked actual Tab navigation, disabled skipping, same-target modality, key repeats and request rejection. This does not prove ring appearance."
+          "evidence": "The earlier physical CI FocusManagement and FocusRequests cases checked Tab navigation, disabled skipping, same-target modality, repeats and rejected focus requests. Only pointer delivery was repeated locally; neither establishes ring appearance."
         },
-        "color": { "outcome": "not-run", "evidence": "The pointer case checked a PNG header, not expected pixel colors or contrast." },
-        "alignment": { "outcome": "not-run", "evidence": "No measured native inset, icon/label center or glyph baseline comparison." }
+        "actions": {
+          "outcome": "unsupported",
+          "evidence": "On Focus and activate, MCP default accessibility activation was rejected as unsupported with no effect; the counter stayed 0. The independent physical pass is not an AX action pass."
+        },
+        "color": {
+          "outcome": "incomplete",
+          "evidence": "Overview Primary at rest, Flex cool/standard, confirmed via toolbar. Visually identified two 136x64 element crops at 2x. Flat interior fill/text in sRGB were #242424/#ffffff in light and #ffffff/#242424 in dark, matching the resolved tokens after alpha compositing (15.52:1). Capture SHA-256: light 041c42d5a3a79a7bfb50431e796fcb32c47731f6bf146e052df7732eb08fe38c; dark 01cb18da1be7e998baa7f173aedd320de7cee450af5cb5170bfda282fd2aab57. No Fabric high-contrast or interaction-state pixel pass."
+        },
+        "alignment": {
+          "outcome": "incomplete",
+          "evidence": "The Primary target was 68x32 logical points. The bounding box of fully foreground-colored interior text pixels centered 0.25 pt right and 1.75 pt below the crop center in both schemes. Descriptive ink geometry, not an approved baseline or a check of icon/wrapped layouts."
+        }
       }
     },
     "macos-paper": {
       "checkedAt": "2026-12-15",
-      "checkedCommit": "60ebabffbf153c1f57663a1ccb0954ddc098278b",
-      "testedCommit": "3fa1ad802541cdd75b7a5097a547144fc70ac195",
-      "equivalence": "Identical Git tree (3dc321caa).",
-      "context": "RN macOS 0.81.9, patched Storybook Paper, 2026-12-11 [compatibility job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615404).",
+      "checkedCommit": "a163528b9a251b80fa1a9f4d311ef70e9cf0bbac",
+      "testedCommit": "a163528b9a251b80fa1a9f4d311ef70e9cf0bbac",
+      "context": "Agent-operated protected MCP and direct driver, repository-patched RN macOS 0.81.9 Paper Storybook, macOS 27.3 arm64, 2x, compatibility input policy; launch bc67474f-8f8b-4cec-bf7e-8602e9d3c9d9. The [earlier CI job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615404) at `3fa1ad802541cdd75b7a5097a547144fc70ac195` passed three semantic cases and lacked physical-click for eight others; those cases were not retroactively passed.",
       "checks": {
         "primaryUse": {
+          "outcome": "passed",
+          "evidence": "Focus Management: in one clean scene one delivered physical click changed 0 to 1. In a separate scene Tab from the entry focused the Button; Enter then Space produced counts 1 then 2. Input receipts for the keyboard scene: one physical click and four keyboard deliveries."
+        },
+        "inputFocus": {
+          "outcome": "incomplete",
+          "evidence": "Native focus moved entry -> Button -> next eligible control, skipping the disabled stop. Repeats, stale key-up, programmatic focus and ring appearance were not exercised in this inspection."
+        },
+        "semantics": {
+          "outcome": "incomplete",
+          "evidence": "The disabled stop and all five Native Names role/name pairs passed. No screen-reader speech or decorative-icon traversal receipt."
+        },
+        "actions": {
           "outcome": "unsupported",
-          "evidence": "3 Button callbacks passed (role/enabled, disabled, native names); all 8 physical cases lacked physical-click, including the callback-count scenario. Rendering 11 stories did not exercise activation."
+          "evidence": "MCP default accessibility activation of Focus and activate was rejected with no effect; the counter stayed 0. Physical activation succeeded in a separate scenario."
+        },
+        "color": {
+          "outcome": "incomplete",
+          "evidence": "Overview Primary at rest, Flex cool: 136x64 scoped 2x crops matched fill/text #242424/#ffffff in light and the reverse in dark (15.52:1). Light with app-selected High contrast produced the same crop as Standard; the selection was verified and restored. Light/high SHA-256 8cccc220c4449ee6506ccf7d44fa1850dc65153a0ce960947c8e7748a2681209; dark f14e260764903ed054e1d6254d54298495b11c25495ea0e49f5539ba8e9c2396. Not an OS high-contrast or hover/pressed/disabled qualification."
+        },
+        "alignment": {
+          "outcome": "incomplete",
+          "evidence": "68x32 pt medium target. Fully foreground-colored interior glyph pixels centered 0.5 pt right and 1.75 pt below target center in the sampled light, dark and high-contrast-light states. No optical approval or icon/wrap measurements."
         }
       }
     },

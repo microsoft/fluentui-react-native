@@ -56,6 +56,11 @@ registration; it cannot start with its published dependencies.
 
 ## Agent and runner handoff
 
+For exploratory testing in an actual Storybook app, follow [live desktop inspection](../../references/shared/portable/live-inspection.md).
+Start with marker-verified selection and a scoped MCP check; use a separate direct driver session for owned popup
+windows or keyboard receipts. A successful sequence envelope, PNG header, or screenshot of the owner window is
+not proof that the action worked or that the popup was captured.
+
 - Use verified private descriptors, not model-supplied service URLs or grants.
   Provision or launch a supervisor only through authorized consumer scripts.
   Connection readiness does not by itself prove application or story readiness.

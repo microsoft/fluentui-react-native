@@ -67,7 +67,7 @@
       "purpose": "Desktop WebDriver, native helpers, typed clients, and bounded agent operations.",
       "entry_points": [".", "./client", "./agent", "./operations", "./authority", "./native"],
       "integration_targets": ["macos", "windows", "win32"],
-      "reference_paths": ["references/native-helpers.md"]
+      "reference_paths": ["references/native-helpers.md", "references/operations.md"]
     },
     {
       "name": "@fluentui-react-native/desktop-mcp",

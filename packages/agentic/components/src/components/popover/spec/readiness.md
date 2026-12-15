@@ -5,7 +5,7 @@
 | Target         | Status          | Evidence ceiling | Missing gates above ceiling                                 |
 | -------------- | --------------- | ---------------- | ----------------------------------------------------------- |
 | macOS Fabric   | Alpha candidate | Alpha            | fidelity, coverage, semantics, inputFocus, color, alignment |
-| macOS Paper    | Unassessed      | Below Alpha      | primaryUse                                                  |
+| macOS Paper    | Alpha candidate | Alpha            | fidelity, coverage, semantics, inputFocus, color, alignment |
 | Windows Fabric | Unassessed      | Below Alpha      | primaryUse                                                  |
 | Win32 REX      | Alpha candidate | Alpha            | fidelity, coverage, semantics, inputFocus, color, alignment |
 | Office Win32   | Unassessed      | Below Alpha      | primaryUse                                                  |
@@ -28,23 +28,25 @@ Checked 2026-12-15 at `e07485349f0d93eea65a08daa188192f6d09238f`. Components 0.9
 
 ## macOS Fabric
 
-Checked 2026-12-15 at [60ebabffb](https://github.com/microsoft/fluentui-react-native/commit/60ebabffbf153c1f57663a1ccb0954ddc098278b). RN macOS 0.81.9, repository-patched Storybook, 2026-12-11 [physical job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345614984). All five Popover callbacks passed on first attempt. The compatibility job reported all five unsupported.
+Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Agent-operated protected MCP and direct WebDriver, patched RN macOS 0.81.9 Storybook, macOS 27.3 arm64, 2x, compatibility input policy; launch 92a71331-48d6-48fe-919c-5f0824146503. At `3fa1ad802541cdd75b7a5097a547144fc70ac195` the [earlier physical CI job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345614984) passed all five callbacks; native inputs and fixtures are unchanged.
 
-Native evidence: [3fa1ad802](https://github.com/microsoft/fluentui-react-native/commit/3fa1ad802541cdd75b7a5097a547144fc70ac195). Identical Git tree (3dc321caa).
-
-- **primaryUse (passed):** Default opened on the trigger and closed without reopening on outside input and a trigger press (four physical-click receipts in the dismissal case).
-- **inputFocus (incomplete):** Entry, static-surface fallback, in-popup Tab cycle, Escape restoration and controlled-save restoration passed. The Escape scenario recorded five keyboard and one physical-click delivery. Boundary continuation, anchor loss and app deactivation were not demonstrated.
-- **semantics (incomplete):** Observed collapsed/expanded and the named File details group in the owned window. No AX association, action invocation or VoiceOver speech receipt.
-- **alignment (incomplete):** POP-003 default: observed horizontal popup/trigger centers and popup top at trigger bottom + 4 within one driver coordinate unit. The helper converts owner bounds to screen coordinates. No edge, RTL or internal content comparison.
-- **color (not-run):** Native callbacks inspect geometry and semantics, not pixels or contrast.
+- **primaryUse (passed):** Default was marker-verified. MCP activate opened Details (expanded true, Opened: trigger, focus probe First) and a second activation collapsed it. A separate direct native AXPress opened the group and physical Escape dismissed it. Earlier CI also verified outside-click and trigger dismissal.
+- **inputFocus (incomplete):** After switching to the newly opened window, first content was natively focused. Escape reported Closed: dismiss and focus returned to the collapsed trigger. Earlier CI covered static-surface fallback, in-popup cycling and controlled-save restoration. Boundary continuation, anchor loss and app deactivation remain open.
+- **semantics (incomplete):** The owner-window search returned no surface even while expanded. Switching to the single new app window exposed role group, name File details. A new window and an expanded state do not establish an AX trigger-to-popup relationship or VoiceOver speech.
+- **actions (incomplete):** The trigger published AXPress. Direct invocation recorded one accessibility-action receipt and entered content; Escape recorded one keyboard delivery. Default semantic opening and closing also worked via MCP. No controlled-mode duplicate callback count or AT announcement was measured.
+- **alignment (incomplete):** Default bottom/center: after translating the anchor to screen coordinates, horizontal center error was 0 pt and vertical gap was 4 pt (expected 4). No edge, RTL, alternate scale or internal baseline comparison.
+- **color (incomplete):** The surface element crop and selected-window capture both included scaled owner chrome and blank padding, despite matching the expected 350x272 raster dimensions. Rejected for surface fill/stroke, shadow and contrast; geometry and accessibility results remain usable.
 
 ## macOS Paper
 
-Checked 2026-12-15 at [60ebabffb](https://github.com/microsoft/fluentui-react-native/commit/60ebabffbf153c1f57663a1ccb0954ddc098278b). RN macOS 0.81.9, patched Storybook Paper, 2026-12-11 [compatibility job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615404).
+Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Agent-operated protected MCP and direct WebDriver, patched RN macOS 0.81.9 Paper Storybook, macOS 27.3 arm64, 2x, compatibility input policy; launch bc67474f-8f8b-4cec-bf7e-8602e9d3c9d9. All five [earlier CI callbacks](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615404) at `3fa1ad802541cdd75b7a5097a547144fc70ac195` lacked physical-click. The local scenarios are separate observations, not a rerun of those five cases.
 
-Native evidence: [3fa1ad802](https://github.com/microsoft/fluentui-react-native/commit/3fa1ad802541cdd75b7a5097a547144fc70ac195). Identical Git tree (3dc321caa).
-
-- **primaryUse (unsupported):** All five named Popover callbacks reported missing physical-click. No open/dismiss observation; this is a runner limitation, not evidence that the popup fails.
+- **primaryUse (passed):** MCP activated the collapsed Default trigger: expanded became true, Opened: trigger appeared and focus entered First. A second semantic activation collapsed it. Separately, a native named AXPress opened the popup and physical Escape produced Closed: dismiss and restored trigger focus.
+- **inputFocus (incomplete):** First content was natively focused in the secondary window; Escape restored the owner trigger on both Default and Placement. Tab boundary exit, outside dismissal, deactivation and anchor loss were not exercised on Paper.
+- **semantics (incomplete):** Owner-window find alone missed the popup. Direct switching to the single new window exposed the File details group and its focused first control. Native trigger association and VoiceOver speech remain unverified.
+- **actions (incomplete):** Invoked the published AXPress on Default and Placement. Each direct scenario recorded one accessibility-action and one keyboard receipt. This does not establish duplicate callback counts or speech.
+- **alignment (incomplete):** Default bottom/center measured -0.5 pt horizontal center offset and a 4 pt gap. The separate top/start Placement story had 0 pt leading offset and a 4 pt gap above the trigger. Both match their intended placements within 1 pt; no RTL, flipping, clamping or scaled layouts qualified.
+- **color (incomplete):** At default placement both the surface and selected-window images contained owner chrome, not an isolated rendering of the surface. Neither is evidence for its fill, stroke or contrast.
 
 ## Windows Fabric
 
