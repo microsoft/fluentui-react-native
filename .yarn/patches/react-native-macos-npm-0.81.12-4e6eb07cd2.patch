@@ -1,0 +1,53 @@
+diff --git a/React/Fabric/Mounting/ComponentViews/Text/RCTParagraphComponentView.mm b/React/Fabric/Mounting/ComponentViews/Text/RCTParagraphComponentView.mm
+index 804eec8079a01f7580d0d6e7b4c2ede4a4a61c7f..a6d967119c4847be709c5a73b518862f781f7634 100644
+--- a/React/Fabric/Mounting/ComponentViews/Text/RCTParagraphComponentView.mm
++++ b/React/Fabric/Mounting/ComponentViews/Text/RCTParagraphComponentView.mm
+@@ -344,10 +344,15 @@ static void RCTCancelTouchesForView(RCTPlatformView *view)
+ 
+ - (BOOL)isAccessibilityElement
+ {
++#if TARGET_OS_OSX // [macOS
++  // macOS has no `accessibilityElements` provider, so an accessible paragraph exposes itself as static text.
++  return static_cast<const ParagraphProps &>(*_props).accessible;
++#else // macOS]
+   // All accessibility functionality of the component is implemented in `accessibilityElements` method below.
+   // Hence to avoid calling all other methods from `UIAccessibilityContainer` protocol (most of them have default
+   // implementations), we return here `NO`.
+   return NO;
++#endif // [macOS]
+ }
+ 
+ #if !TARGET_OS_OSX // [macOS]
+diff --git a/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm b/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm
+index be71f7426bfad261f621f06271c927273512e811..2b543a22ea1a04db27051e179b2d02dc8fcd0c02 100644
+--- a/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm
++++ b/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm
+@@ -1774,6 +1774,10 @@ static NSString *RCTRecursiveAccessibilityLabel(RCTUIView *view) // [macOS]
+ #if TARGET_OS_OSX // [macOS
+ - (BOOL)isAccessibilitySelectorAllowed:(SEL)selector
+ {
++  if (selector == @selector(accessibilityPerformPress)) {
++    return _props && _eventEmitter && _props->onAccessibilityTap &&
++        [self.accessibilityElement isAccessibilityEnabled];
++  }
+   const auto &props = static_cast<const ViewProps &>(*_props);
+   if (selector == @selector(isAccessibilityEnabled)) {
+     return RCTViewPropsProvideAccessibilityEnabled(props);
+@@ -1887,8 +1891,17 @@ static NSString *RCTRecursiveAccessibilityLabel(RCTUIView *view) // [macOS]
+   return [customActions copy];
+ }
+ 
++#if !TARGET_OS_OSX // [macOS]
+ - (BOOL)accessibilityActivate
++#else // [macOS
++- (BOOL)accessibilityPerformPress
++#endif // macOS]
+ {
++#if TARGET_OS_OSX // [macOS
++  if (![self isAccessibilitySelectorAllowed:_cmd]) {
++    return NO;
++  }
++#endif // macOS]
+   if (_eventEmitter && _props->onAccessibilityTap) {
+     _eventEmitter->onAccessibilityTap();
+     return YES;

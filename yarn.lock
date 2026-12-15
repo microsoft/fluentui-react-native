@@ -10037,9 +10037,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@react-native-macos/virtualized-lists@npm:0.81.9":
-  version: 0.81.9
-  resolution: "@react-native-macos/virtualized-lists@npm:0.81.9"
+"@react-native-macos/virtualized-lists@npm:0.81.12":
+  version: 0.81.12
+  resolution: "@react-native-macos/virtualized-lists@npm:0.81.12"
   dependencies:
     invariant: "npm:^2.2.4"
     nullthrows: "npm:^1.1.1"
@@ -10050,7 +10050,7 @@ __metadata:
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/8817bed78d96fc645334bad126bf10d5e2cd3db8699786363c9b538af5641a666479c0c8ad782ce5a743675e7dfef134d66fdcf43fd7e212297888080d2a803e
+  checksum: 10c0/0480e501784de4b129d6de1721e1a713c0fd0018e71a3e53713093379501e1cb990b35c720ed4b34ad3239b88e111c407f3a80515fbafd5972ece0f88c577a33
   languageName: node
   linkType: hard
 
@@ -23039,12 +23039,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-macos@npm:0.81.9":
-  version: 0.81.9
-  resolution: "react-native-macos@npm:0.81.9"
+"react-native-macos@npm:0.81.12":
+  version: 0.81.12
+  resolution: "react-native-macos@npm:0.81.12"
   dependencies:
     "@jest/create-cache-key-function": "npm:^29.7.0"
-    "@react-native-macos/virtualized-lists": "npm:0.81.9"
+    "@react-native-macos/virtualized-lists": "npm:0.81.12"
     "@react-native/assets-registry": "npm:0.81.6"
     "@react-native/codegen": "npm:0.81.6"
     "@react-native/community-cli-plugin": "npm:0.81.6"
@@ -23087,16 +23087,16 @@ __metadata:
   bin:
     react-native: cli.js
     react-native-macos: cli.js
-  checksum: 10c0/c658b232f3c99c35dcb4566e5e5e3b772aa18c765fa545704be6812148d535f100b29d76c612c8514ad7410d47f5c78ac6482833947c313d8a28ad436c940523
+  checksum: 10c0/9b4fa7296719810fc364a67a1ad101b1b4b69e6a4066b1481b44be4e3bb80f97233aa09eb7c802ba7dfc8a381368163ad621fb62aad5fa69f029689d3ddf691a
   languageName: node
   linkType: hard
 
-"react-native-macos@patch:react-native-macos@npm%3A0.81.9#~/.yarn/patches/react-native-macos-npm-0.81.9-aa583a0648.patch&~/.yarn/patches/react-native-macos-npm-0.81.9-native-props.patch":
-  version: 0.81.9
-  resolution: "react-native-macos@patch:react-native-macos@npm%3A0.81.9#~/.yarn/patches/react-native-macos-npm-0.81.9-aa583a0648.patch&~/.yarn/patches/react-native-macos-npm-0.81.9-native-props.patch::version=0.81.9&hash=63578b"
+"react-native-macos@patch:react-native-macos@npm%3A0.81.12#~/.yarn/patches/react-native-macos-npm-0.81.12-4e6eb07cd2.patch":
+  version: 0.81.12
+  resolution: "react-native-macos@patch:react-native-macos@npm%3A0.81.12#~/.yarn/patches/react-native-macos-npm-0.81.12-4e6eb07cd2.patch::version=0.81.12&hash=d3e2b4"
   dependencies:
     "@jest/create-cache-key-function": "npm:^29.7.0"
-    "@react-native-macos/virtualized-lists": "npm:0.81.9"
+    "@react-native-macos/virtualized-lists": "npm:0.81.12"
     "@react-native/assets-registry": "npm:0.81.6"
     "@react-native/codegen": "npm:0.81.6"
     "@react-native/community-cli-plugin": "npm:0.81.6"
@@ -23139,7 +23139,7 @@ __metadata:
   bin:
     react-native: cli.js
     react-native-macos: cli.js
-  checksum: 10c0/3d565e0d0a494b81519e5d86a8322aec279170317e7b5dc77ef1f3b8b786706cb342fc1626f5348bc3e3f67a501f46616b13c43f1f02842b21022f91597c8806
+  checksum: 10c0/b69e8b8fef0d41cd25dfc9764989c0f2d59b9faec4c20d9aa3d33a9ab3e41697514207c44bb6b2f5189214fcf7f7a5a523aa38a683b5060aa806ac6c40d94b6c
   languageName: node
   linkType: hard
 
