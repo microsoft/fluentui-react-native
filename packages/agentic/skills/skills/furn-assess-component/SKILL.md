@@ -1,0 +1,33 @@
+---
+name: furn-assess-component
+description: Assess a public component or primitive for shipping on a named platform, renderer, and host. Gather contract, implementation, accessibility, focus, test, visual, and manual evidence; report the limiting gate without certifying a release. Use for readiness assessments, not component fixes or ordinary diff reviews.
+license: MIT
+---
+
+# Assess component ship readiness
+
+Identify the consuming workspace, public export, version or revision, and targets. Use
+[consumer context](../../references/shared/portable/context.md) for package resolution and permission boundaries.
+For FURN components use the installed `@fluentui-react-native/components/references/readiness.md`.
+For another library, use its owner's policy. Without a policy, report evidence and gaps, not levels.
+
+1. Read the item's contract, existing assessment, and relevant public types. List the contract obligations and
+   which targets or scenarios they apply to. For a primitive use its local contract, renderer branches, and a
+   representative composition; do not invent product colors, interactions, or an upstream spec.
+2. Inspect implementation and actual assertion bodies by requirement. Run the smallest relevant declared
+   build, type, and runtime checks. Record the command, selected cases, outcome, and tested revision.
+   A story, filename, snapshot count, green aggregate, or reviewed contract is not an observed behavior.
+3. Use current native receipts for the exact target, or authorized target-scoped tests. Separate role/name/state,
+   native accessibility action invocation, physical keyboard and pointer delivery, focus entry/order/exit/restoration,
+   and what a screen reader actually announced. Do not equate any two. Follow
+   [desktop testing](../furn-desktop-testing/SKILL.md) only when a desktop run is needed.
+4. Compare the expected colors, contrast, horizontal inset or alignment, and vertical center or baseline with the
+   rendered result across applicable themes, sizes, states and scaling. Record units, reference, tolerances,
+   and what the observation measures. A resolved style is not a native pixel; a view's bounds are not glyph ink.
+5. For each missing human observation give the target, setup, action, and expected result, including AT speech,
+   optical alignment, or host-specific behavior as applicable. Never invent signoffs, private artifacts, or
+   permission grants. Preserve non-passing outcomes, input-lane exclusions, and the original evidence revision.
+6. Report the evidence ceiling, limiting gate, last checked revision per target, and next decisive check.
+   If asked to record an assessment, update only the owning workspace's assessment input and regenerate its
+   consumer report. Do not edit the implementation, tests, baseline, or policy to make an item pass.
+   An agent proposes; authorized maintainers approve promotions.

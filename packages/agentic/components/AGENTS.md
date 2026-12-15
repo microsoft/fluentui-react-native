@@ -20,6 +20,7 @@ Read the [user guide](README.md), then select the narrowest topic in the [refere
 | Shared helpers, dependencies, or cross-component extraction             | [Source boundaries](references/source-boundaries.md)                                         |
 | Commands, source ownership, or open work                                | [Contributing](references/contributing.md) or [remaining work](references/remaining-work.md) |
 
+Ship-readiness assessments use `furn-assess-component` and the [readiness policy](references/readiness.md).
 Implementation and planning use the `furn-component-authoring` skill, contracts use the
 `furn-component-contract-authoring` skill, cross-component extraction uses the `agentic-component-optimization`
 skill, and reviews use the `review-component` skill. Focus work starts with `focus.common`,
