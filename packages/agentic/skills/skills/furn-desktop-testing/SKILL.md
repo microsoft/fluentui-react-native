@@ -70,9 +70,11 @@ not proof that the action worked or that the popup was captured.
   the same user and in the same interactive session as the service. Application
   configuration uses `defineDesktopConfig`, not first-party supervisor
   integration APIs.
-- On Windows Fabric, check the configured fixed Metro port and package
-  registration before launch. Do not adopt a foreign listener or replace
-  another checkout's registration. On Win32 REX, a plain bundle is not
+- On Windows Fabric, check the fixed Metro port and look up the exact package
+  identity from the generated Appx manifest, not the display name. Do not adopt
+  a foreign listener or bypass the registration guard. If the owner explicitly
+  releases a stopped development registration, recheck the location and run
+  the normal supervisor launch. On Win32 REX, a plain bundle is not
   usable with a protected driver. Prefer the documented supervisor-retained
   Storybook host when supported: it builds the agent-bound bundle using the
   supervisor's trusted handoff and owns the exact app. If manual rebundling

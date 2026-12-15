@@ -6,7 +6,7 @@
 | -------------- | --------------- | ---------------- | -------------------------------------------------------- |
 | macOS Fabric   | Alpha candidate | Alpha            | types, coverage, semantics, color, alignment             |
 | macOS Paper    | Alpha candidate | Alpha            | types, coverage, semantics, inputFocus, color, alignment |
-| Windows Fabric | Unassessed      | Below Alpha      | primaryUse                                               |
+| Windows Fabric | Alpha candidate | Alpha            | types, coverage, semantics, inputFocus, color, alignment |
 | Win32 REX      | Alpha candidate | Alpha            | types, coverage, semantics, inputFocus, color, alignment |
 | Office Win32   | Unassessed      | Below Alpha      | primaryUse                                               |
 
@@ -50,11 +50,19 @@ Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Age
 
 ## Windows Fabric
 
-Checked 2026-12-15 at [60ebabffb](https://github.com/microsoft/fluentui-react-native/commit/60ebabffbf153c1f57663a1ccb0954ddc098278b). RN Windows 0.81.38 Storybook. At handoff bb8accc723f5d75b17343afbd0aa87c6d92b0602, native build succeeded after the NuGet retry, but the supervisor refused the package identity registered from another checkout (run ef808bdd-7aae-4cda-b494-f639e32d5ef7). That app and port 8081 were left untouched; no Fabric story was reached. Earlier evidence below is from the 2026-12-11 [accessible job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615321).
+Checked and tested 2026-12-15 at `bb8accc723f5d75b17343afbd0aa87c6d92b0602`. Live RN Windows 0.81.38 Fabric in the registered React Native Test App Storybook, run 7e09e047-5c1c-4278-b6e6-692fc5500fef. After the owner authorized removal of the stopped conflicting development registration, the supervisor registered and launched this checkout's app. Protected MCP and separately delegated WebDriver verified native story markers. Earlier [accessible CI](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615321) at 3fa1ad802541cdd75b7a5097a547144fc70ac195 passed 3 semantic cases; physical cases were excluded.
 
-Native evidence: [3fa1ad802](https://github.com/microsoft/fluentui-react-native/commit/3fa1ad802541cdd75b7a5097a547144fc70ac195). Identical Git tree (3dc321caa).
+- **primaryUse (passed):** FocusManagement reset independently for physical click, Enter and Space: count 0 to 1, one press-out and matching driver input receipts in each. Scoped MCP separately proved click to count 1 (265 ms, 983-byte reply).
+- **semantics (incomplete):** BTN-004: one named Focus and activate button and one disabled stop. The disabled stop rejected activation without dispatch. This run did not repeat the naming matrix or observe Narrator.
+- **inputFocus (incomplete):** Tab skipped Disabled stop and focused Next focus target without activation. At 96 DPI, the surrounding preview showed the Fabric system ring outside the element crop after Tab. The #4373 physical batch cleared pressed state with 0 activations and 1 press-out on all four exact resets. Other focus entry and appearance states were not exhausted.
+- **actions (unsupported):** Named MCP Invoke was not published (41 ms, 852-byte reply). Direct default UIA activation also returned activation-unsupported. Both rejected before dispatch, count remained 0, and direct receipt counts did not change.
+- **color (incomplete):** Overview medium rounded Flex cool Primary rest at 96 DPI sampled #242424/#ffffff fill/ink in light and #ffffff/#242424 in dark, both 15.52:1, matching the dark alpha composited over white. REX dark ink sampled #000000 instead. Secondary light fill matched REX at #e6e6e6. App-selected High was verified and restored; its light Primary PNG equaled Standard. No OS high contrast or hover/pressed/disabled token comparison.
+- **alignment (incomplete):** Primary measured 67x32 DIP (REX 69x32). Fully colored light ink spanned x=12-54 and y=12-24 in the Fabric crop: pixel-center offset 0 DIP horizontally and 2.5 DIP down (REX +0.5 and +1.5). This is not a line box or optical approval; icon samples were captured, not exhaustively measured.
+- **manual (not-run):** No independent design or Narrator signoff.
 
-- **primaryUse (excluded):** Prior CI: all 3 selected callbacks passed (role/enabled, disabled, native names); callback-count and physical focus cases were excluded. No live Invoke, click, Enter, Space, disabled skip, pixels or captures were collected at the handoff.
+**Manual inspection still needed:**
+
+- Review the paired 96 DPI Primary and Secondary samples, icon/text alignment and Tab ring. Evaluate unpictured states and scaling separately, and use Narrator on the interactive and disabled stops.
 
 ## Win32 REX
 

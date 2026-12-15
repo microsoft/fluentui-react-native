@@ -50,11 +50,12 @@ with their own revision, method and input mechanism. Preserve earlier CI evidenc
 leave human signoff open.
 
 On Windows, use a scoped MCP sequence for a published UIA pattern and its callback or state change. A rejected
-`Invoke` is not a physical-click failure; a passing `Expand`/`Collapse` does not prove a trigger-to-popup
-relationship. Use direct WebDriver for independently reset key scenarios, the exact held-key batch, and paired
+`Invoke` is not a physical-click failure. An applied `Expand` can leave the popup closed; a working `Invoke` or
+`Collapse` does not prove a trigger-to-popup relationship. Use direct WebDriver for independently reset key scenarios, the exact held-key batch, and paired
 screen-coordinate rectangles. A REX quarantine still applies to the authored runner even if a direct probe
 passes. For a popup exposed in the owner's UIA tree, an element crop can still be cut from the wrong window.
 Switch to the verified owned popup, inspect the pixels, and keep rejected captures labeled.
+For a focus ring that extends outside the element bounds, capture the surrounding preview as well as the element.
 
 For comparison galleries, pair the same story, variant, theme, state and scale; retain the originals and mark
 missing views. Ask the designer to sign off only the pictured states and alignment, with the tested revision

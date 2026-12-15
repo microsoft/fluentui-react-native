@@ -6,7 +6,7 @@
 | -------------- | --------------- | ---------------- | ----------------------------------------------------------- |
 | macOS Fabric   | Alpha candidate | Alpha            | fidelity, coverage, semantics, inputFocus, color, alignment |
 | macOS Paper    | Alpha candidate | Alpha            | fidelity, coverage, semantics, inputFocus, color, alignment |
-| Windows Fabric | Unassessed      | Below Alpha      | primaryUse                                                  |
+| Windows Fabric | Alpha candidate | Alpha            | fidelity, coverage, semantics, inputFocus, color, alignment |
 | Win32 REX      | Alpha candidate | Alpha            | fidelity, coverage, semantics, inputFocus, color, alignment |
 | Office Win32   | Unassessed      | Below Alpha      | primaryUse                                                  |
 
@@ -50,11 +50,19 @@ Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Age
 
 ## Windows Fabric
 
-Checked 2026-12-15 at [60ebabffb](https://github.com/microsoft/fluentui-react-native/commit/60ebabffbf153c1f57663a1ccb0954ddc098278b). RN Windows 0.81.38 Storybook. At handoff bb8accc723f5d75b17343afbd0aa87c6d92b0602, native build succeeded after the NuGet retry, but the supervisor refused the package identity registered from another checkout (run ef808bdd-7aae-4cda-b494-f639e32d5ef7). No Fabric popup was launched. Earlier evidence below is from the 2026-12-11 [accessible job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615321).
+Checked and tested 2026-12-15 at `bb8accc723f5d75b17343afbd0aa87c6d92b0602`. Live RN Windows 0.81.38 Fabric in the registered React Native Test App Storybook, run 7e09e047-5c1c-4278-b6e6-692fc5500fef. Protected MCP and separately delegated WebDriver marker-verified Default, Placement, StaticContent and Controlled across the run. The earlier [accessible CI](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615321) at 3fa1ad802541cdd75b7a5097a547144fc70ac195 selected no named callbacks, which require physical input.
 
-Native evidence: [3fa1ad802](https://github.com/microsoft/fluentui-react-native/commit/3fa1ad802541cdd75b7a5097a547144fc70ac195). Identical Git tree (3dc321caa).
+- **primaryUse (passed):** POP-002/005: physical opening reported Opened: trigger; outside input and Escape reported Closed: dismiss, and a second trigger press reported Closed: trigger and stayed collapsed. Controlled Save changed the label and reported Closed: saved.
+- **inputFocus (incomplete):** POP-004/005: first content received native focus on open; StaticContent used the surface. WebDriver saw First -> Second -> First on Tab, not exit into the owner. Escape and Save ended with the trigger focused; outside click left focus on the clicked entry. Separate UIA open/close sequences confirmed active Open -> Details.
+- **semantics (incomplete):** POP-006: closed surface lookup returned zero; Default and Placement reported expanded state and a named group File details when open. No verified trigger-to-popup relationship or Narrator announcements.
+- **alignment (incomplete):** POP-003: direct WebDriver screen rectangles at 96 DPI measured a 4 DIP bottom gap and 0 DIP center offset for Default, and a 4 DIP top gap and 0 DIP leading offset for Placement. Both met the 1 DIP tolerance; REX was flush and offset 11 DIP horizontally. No RTL, work-area edge, or scaled qualification.
+- **color (incomplete):** MCP and direct element crops measured 228x116 px but showed owner status/chrome and were rejected. After selecting the additional owned popup window, both originals showed Quarterly report, Open and Share (identical PNG SHA-256 13cd33094864953d58efc91e3b4a9e13dd70c2a93647a2a7fc0f1b5a76c131fd). The Flex cool light interior sampled #ffffff on both hosts. Other themes, shadow and optical review are open.
+- **actions (incomplete):** MCP sent published UIA Expand, but the reason stayed None and no surface appeared (1917 ms, 1039-byte reply). Named Invoke independently opened into First (108 ms, 1262-byte reply); a second Invoke closed with trigger. Named Collapse on an Invoke-opened popup closed with dismiss and focused Details. Each direct open/close sequence delivered two accessibility actions and no pointer or keyboard input.
+- **manual (not-run):** No independent design or Narrator signoff.
 
-- **primaryUse (excluded):** Prior accessible CI selected zero named callbacks because these authored cases require physical input. No live action, dismissal, focus, gap or popup pixels were collected at the handoff.
+**Manual inspection still needed:**
+
+- Review both hosts' light owned-window captures for silhouette, inset and contrast. Investigate Fabric's ineffective Expand separately from working Invoke and Collapse; verify the relation and announcements with Narrator, and test dark, high contrast, RTL and scaled edges separately.
 
 ## Win32 REX
 

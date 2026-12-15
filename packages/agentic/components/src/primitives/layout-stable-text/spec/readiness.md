@@ -6,7 +6,7 @@
 | -------------- | --------------- | ---------------- | -------------------------------------------------------- |
 | macOS Fabric   | Alpha candidate | Alpha            | types, coverage, semantics, inputFocus, color, alignment |
 | macOS Paper    | Alpha candidate | Alpha            | types, coverage, inputFocus, color, alignment            |
-| Windows Fabric | Alpha candidate | Alpha            | types, coverage, semantics, inputFocus, color, alignment |
+| Windows Fabric | Alpha candidate | Alpha            | types, coverage, inputFocus, color, alignment            |
 | Win32 REX      | Alpha candidate | Alpha            | types, coverage, inputFocus, color, alignment            |
 | Office Win32   | Unassessed      | Below Alpha      | primaryUse                                               |
 
@@ -46,12 +46,17 @@ Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Age
 
 ## Windows Fabric
 
-Checked 2026-12-15 at [60ebabffb](https://github.com/microsoft/fluentui-react-native/commit/60ebabffbf153c1f57663a1ccb0954ddc098278b). RN Windows 0.81.38 Storybook. At handoff bb8accc723f5d75b17343afbd0aa87c6d92b0602, native build succeeded after the NuGet retry, but the supervisor refused the package identity registered from another checkout (run ef808bdd-7aae-4cda-b494-f639e32d5ef7). No live Fabric geometry, semantics or pixels were reached. The historical evidence below remains at the revision of the 2026-12-11 [accessible job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615321).
+Checked and tested 2026-12-15 at `bb8accc723f5d75b17343afbd0aa87c6d92b0602`. Live RN Windows 0.81.38 Fabric in the registered React Native Test App Storybook, run 7e09e047-5c1c-4278-b6e6-692fc5500fef. Protected MCP and separately delegated WebDriver marker-verified Overview and Accessibility. The earlier [accessible CI](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615321) at 3fa1ad802541cdd75b7a5097a547144fc70ac195 measured native wrapper and visible Text height and vertical center only.
 
-Native evidence: [3fa1ad802](https://github.com/microsoft/fluentui-react-native/commit/3fa1ad802541cdd75b7a5097a547144fc70ac195). Identical Git tree (3dc321caa).
+- **primaryUse (passed):** Overview reserve large/show small at 96 DPI: the onLayout probes gave reserve 103x28 DIP and visible 103x17 DIP. Leading X and available width matched; the visible line center was 0.5 DIP above reserve center, within 1 DIP. No input was needed for this passive measurement.
+- **alignment (incomplete):** Direct WebDriver exposed the onLayout Text line boxes; scoped MCP and WebDriver UIA rectangles instead reported a rounded 102x27 wrapper and a 103x17 visible frame with equal leading edge and vertical center. The 1 DIP UIA width delta is between unlike nodes, not a difference in the measured Text widths. Dynamic stability, constrained wrapping and scaled/glyph-ink comparisons were not measured.
+- **semantics (passed):** In the same Accessibility preview, complete scoped MCP checks found no Hidden reserve label (5 ms, 352 bytes) and exactly one Accessible label (3 ms, 392 bytes); whole native source via WebDriver corroborated 0 and 1 (133 ms, 15,260 bytes). The visible label was also pictured. UIA inspection is not Narrator speech.
+- **color (not-run):** The pictured text is from an unstyled primitive; no caller-color preservation comparison with a reference Text was performed.
+- **manual (not-run):** No optical or Narrator signoff; input pass-through was not exercised.
 
-- **primaryUse (passed):** Overview used native element rectangles of the reserve group and visible Text. Positive smaller height and vertical centers within one layout unit passed on first attempt.
-- **alignment (incomplete):** Unlike the macOS branch, this callback does not assert leading x or available width. No horizontal, optical or scaled qualification.
+**Manual inspection still needed:**
+
+- Review both hosts' 96 DPI Overview and Accessibility samples for optical alignment. Verify stable neighbor positions and caller color through a state change, and use Narrator to hear the visible label once without the reserve label.
 
 ## Win32 REX
 
