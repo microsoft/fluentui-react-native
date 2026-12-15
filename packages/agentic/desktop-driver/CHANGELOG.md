@@ -1,5 +1,12 @@
 # @fluentui-react-native/desktop-driver
 
+## 0.5.6
+
+### Patch Changes
+
+- 47b6b42: Make desktop Jest runs more reliable by defaulting to one worker and synchronizing race tests with explicit readiness and completion signals.
+- 694aa5d: Keep polling native Storybook and WDIO readiness when Windows UI Automation briefly stops responding. Do not retry story navigation or input.
+
 ## 0.5.5
 
 ### Patch Changes

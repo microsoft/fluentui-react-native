@@ -4,7 +4,7 @@ module.exports = {
   "0.81": {
     "@fluentui-react-native/tester": {
       "name": "@fluentui-react-native/tester",
-      "version": "0.170.65"
+      "version": "0.170.66"
     },
     "@fluentui-react-native/components": {
       "name": "@fluentui-react-native/components",
@@ -16,15 +16,15 @@ module.exports = {
     },
     "@fluentui-react-native/desktop-driver": {
       "name": "@fluentui-react-native/desktop-driver",
-      "version": "0.5.5"
+      "version": "0.5.6"
     },
     "@fluentui-react-native/desktop-mcp": {
       "name": "@fluentui-react-native/desktop-mcp",
-      "version": "0.1.2"
+      "version": "0.1.3"
     },
     "@fluentui-react-native/desktop-test": {
       "name": "@fluentui-react-native/desktop-test",
-      "version": "0.4.1"
+      "version": "0.4.2"
     },
     "@fluentui-react-native/native-core": {
       "name": "@fluentui-react-native/native-core",
@@ -40,7 +40,7 @@ module.exports = {
     },
     "@fluentui-react-native/storybook-desktop": {
       "name": "@fluentui-react-native/storybook-desktop",
-      "version": "0.4.9"
+      "version": "0.4.10"
     },
     "@fluentui-react-native/avatar": {
       "name": "@fluentui-react-native/avatar",
@@ -296,7 +296,7 @@ module.exports = {
     },
     "@fluentui-react-native/desktop-driver-mcp": {
       "name": "@fluentui-react-native/desktop-driver-mcp",
-      "version": "0.1.6"
+      "version": "0.1.7"
     },
     "@fluentui-react-native/android-theme": {
       "name": "@fluentui-react-native/android-theme",
