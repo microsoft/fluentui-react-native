@@ -17,7 +17,9 @@ configuration, driver, and runtime behavior belongs to package-owned guidance:
   against Git, so ignored local build output cannot satisfy it.
 - `desktop.config.mts` owns app name, package discovery, platform story
   exclusions, and native command exceptions. Do not duplicate this
-  configuration in runtime source.
+  configuration in runtime source. Match excluded component directory names
+  exactly; a negated Storybook glob can also drop bundled prefix neighbors
+  that manifest extraction still advertises.
 - `app.json` owns native identity and `storybook.testIDPrefix`.
 - Keep `src/storybook.requires.ts` generated. Change app config and regenerate.
 - Use `yarn storybook <command> --<platform>` or the app's `desktop-driver`

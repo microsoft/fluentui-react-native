@@ -217,7 +217,9 @@ user's press would. Applications then observe its key and code, so key-based
 handlers such as type-ahead match it. Other characters, dead-key characters,
 and letters while Caps Lock is on are injected as Unicode packets. Element
 `sendKeys` uses Unicode packets for ordinary text and virtual keys for WebDriver
-special keys and line feeds (Return).
+special keys and line feeds (Return). It paces short text bursts so the
+application can process each change, without pausing inside surrogate pairs
+or adding an unbounded delay to long requests.
 
 Windows and Win32 share implementation but retain distinct endpoint and
 renderer capabilities. Minimized-window capture remains unsupported rather

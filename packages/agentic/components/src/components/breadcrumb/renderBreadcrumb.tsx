@@ -1,6 +1,6 @@
 /** @jsxImportSource @fluentui-react-native/framework-base */
 import { Fragment } from 'react';
-import { I18nManager, ScrollView } from 'react-native';
+import { I18nManager, ScrollView, View } from 'react-native';
 import { hiddenFromAccessibilityProps } from '../../common/accessibility';
 import { Icon } from '../../primitives/icon/icon';
 import { Text } from '../text/text';
@@ -63,14 +63,16 @@ export function renderBreadcrumb_unstable(state: BreadcrumbState) {
       {state.items.length > 2 && (
         <state.measureRow>
           {state.items.map((item) => (
-            <Text
+            <View
               key={item.key}
-              {...hiddenFromAccessibilityProps}
-              style={[typography, breadcrumbStyles.probeLabel]}
+              collapsable={false}
               onLayout={(event) => state.measure(item.key, item.label, event.nativeEvent.layout.width)}
             >
-              {item.label}
-            </Text>
+              {/* Measure a native box: Paper on Win32 does not reliably report layout on the hidden text. */}
+              <Text {...hiddenFromAccessibilityProps} style={[typography, breadcrumbStyles.probeLabel]}>
+                {item.label}
+              </Text>
+            </View>
           ))}
         </state.measureRow>
       )}

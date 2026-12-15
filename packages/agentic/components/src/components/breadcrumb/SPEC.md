@@ -52,7 +52,8 @@ only to that root; it does not use the tip as a name, description or popup relat
 
 Use native Link semantics for destinations and Button semantics for opening. If first/current cannot both fit in
 full, preserve access to their complete names rather than adding unreachable offscreen links. Gate cross-window
-focus continuation separately.
+focus continuation separately. Hidden labels are measured through their native View boxes so Win32 Paper can
+compute the same overflow partition without relying on Text layout events.
 
 ## Divergences from Flex
 

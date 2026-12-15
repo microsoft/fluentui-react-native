@@ -131,8 +131,9 @@ Both take a live helper-private `elementId` and require `UIA_RangeValuePatternId
 unset value. `setRangeValue` passes a finite numeric `value` to `SetValue`
 with no string conversion, synthetic input, or fallback. A successful write
 acknowledges the provider call, not a subsequent controlled value change.
-Windows snapshots may also include positive `level`, `positionInSet`, and
-`sizeOfSet` values from their UI Automation properties.
+Individual Windows element snapshots may also include positive `level`,
+`positionInSet`, and `sizeOfSet` values from UI Automation. Bulk subtree
+snapshots omit these optional properties to keep the provider cache bounded.
 
 Before dispatching `performActions`, Node requires `x`, `y`, `deltaX`, and
 `deltaY` where applicable to be finite numbers in the inclusive range

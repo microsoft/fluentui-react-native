@@ -521,8 +521,22 @@ void InputController::KeyUp(std::wstring_view value, const CancellationToken& to
 
 void InputController::TypeText(std::wstring_view text, const CancellationToken& token) {
   RequirePhysicalInput();
+  constexpr DWORD kCharacterIntervalMs = 16;
+  constexpr DWORD kMaxPacingMs = 1'000;
+  const bool pace = text.size() <= kMaxPacingMs / kCharacterIntervalMs;
+  bool typed = false;
   for (std::size_t index = 0; index < text.size(); index += 1) {
     token.ThrowIfCancelled();
+    if (text[index] == L'\r') {
+      continue;
+    }
+    // Let the target process short bursts without splitting a surrogate pair or delaying long requests.
+    const bool continuesPair =
+        index != 0 && IS_HIGH_SURROGATE(text[index - 1]) && IS_LOW_SURROGATE(text[index]);
+    if (pace && typed && !continuesPair) {
+      token.Wait(kCharacterIntervalMs);
+    }
+    typed = true;
     const std::wstring_view unit = text.substr(index, 1);
     WORD virtualKey = 0;
     bool extended = false;
@@ -532,9 +546,6 @@ void InputController::TypeText(std::wstring_view text, const CancellationToken& 
     }
     if (text[index] == L'\n') {
       PressAndRelease(L"\uE006", {KeyStroke{false, VK_RETURN, false}}, token);
-      continue;
-    }
-    if (text[index] == L'\r') {
       continue;
     }
     PressAndRelease(std::wstring(unit), {KeyStroke{true, static_cast<WORD>(text[index]), false}}, token);

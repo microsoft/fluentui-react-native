@@ -42,7 +42,15 @@ export const Lesson: Story = {
         await expect(await browser.$('~teaching-surface')).toHaveAttribute('name', 'Find your tools');
         const { recordVisualReview } = await import('../../common/recordVisualReview.wdio.ts');
         await recordVisualReview(context, 'teaching-popover');
-        await (await browser.$('=Next')).click();
+        const candidates = await browser.$$('=Next');
+        const nextButtons = [];
+        let candidateIndex = 0;
+        while (candidateIndex < candidates.length) {
+          const candidate = candidates[candidateIndex++];
+          if ((await candidate.getTagName()) === 'button') nextButtons.push(candidate);
+        }
+        expect(nextButtons).toHaveLength(1);
+        await nextButtons[0].click();
         await expect(await browser.$('~teaching-surface')).toHaveAttribute('name', 'Pin your tools');
       });
     }),

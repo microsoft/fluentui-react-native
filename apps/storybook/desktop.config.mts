@@ -1,3 +1,6 @@
+import { readdirSync } from 'node:fs';
+import { URL as NodeURL } from 'node:url';
+
 import {
   createWindowsSmokeOptions,
   createWin32RunCommand,
@@ -24,6 +27,19 @@ const win32Host = {
   windowTitle: 'Agentic Components Storybook (Win32)',
 } as const;
 
+const componentDirectories = readdirSync(new NodeURL('../../packages/agentic/components/src/components/', import.meta.url), {
+  withFileTypes: true,
+})
+  .filter((entry) => entry.isDirectory())
+  .map(({ name }) => name)
+  .sort();
+
+function desktopComponentStories(excluded: readonly string[]): readonly string[] {
+  // Metro's Storybook matcher treats a negated extglob as a prefix exclusion, unlike manifest extraction.
+  const included = componentDirectories.filter((name) => !excluded.includes(name));
+  return ['src/primitives/**/*.stories.?(ts|tsx)', `src/components/{${included.join(',')}}/**/*.stories.?(ts|tsx)`];
+}
+
 export default defineDesktopConfig({
   schemaVersion: 1,
   projectRoot: new URL('.', import.meta.url),
@@ -47,16 +63,19 @@ export default defineDesktopConfig({
         {
           platformSettings: {
             windows: {
-              storyPatterns: [
-                'src/primitives/**/*.stories.?(ts|tsx)',
-                'src/components/!(accordion|dialog|select|spin-button)/**/*.stories.?(ts|tsx)',
-              ],
+              storyPatterns: desktopComponentStories(['accordion', 'dialog', 'select', 'spin-button']),
             },
             win32: {
-              storyPatterns: [
-                'src/primitives/**/*.stories.?(ts|tsx)',
-                'src/components/!(accordion|dialog|list|list-item|rating|select|slider|spin-button)/**/*.stories.?(ts|tsx)',
-              ],
+              storyPatterns: desktopComponentStories([
+                'accordion',
+                'dialog',
+                'list',
+                'list-item',
+                'rating',
+                'select',
+                'slider',
+                'spin-button',
+              ]),
             },
           },
         },

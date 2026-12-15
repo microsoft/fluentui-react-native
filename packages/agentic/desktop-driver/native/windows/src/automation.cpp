@@ -558,7 +558,8 @@ bool Automation::IsNotSupported(const VARIANT& value) const {
          value.punkVal == notSupportedValue_.get();
 }
 
-winrt::com_ptr<IUIAutomationCacheRequest> Automation::CreateCacheRequest(TreeScope scope, bool controlViewOnly) const {
+winrt::com_ptr<IUIAutomationCacheRequest> Automation::CreateCacheRequest(TreeScope scope, bool controlViewOnly,
+                                                                        bool includeHierarchy) const {
   winrt::com_ptr<IUIAutomationCacheRequest> request;
   CheckHresult(kErrorAutomationFailed, "Creating a UI Automation cache request",
                automation_->CreateCacheRequest(request.put()));
@@ -571,9 +572,6 @@ winrt::com_ptr<IUIAutomationCacheRequest> Automation::CreateCacheRequest(TreeSco
       UIA_BoundingRectanglePropertyId,
       UIA_IsEnabledPropertyId,
       UIA_IsRequiredForFormPropertyId,
-      UIA_LevelPropertyId,
-      UIA_PositionInSetPropertyId,
-      UIA_SizeOfSetPropertyId,
       UIA_HasKeyboardFocusPropertyId,
       UIA_IsKeyboardFocusablePropertyId,
       UIA_IsOffscreenPropertyId,
@@ -599,6 +597,12 @@ winrt::com_ptr<IUIAutomationCacheRequest> Automation::CreateCacheRequest(TreeSco
   };
   for (const PROPERTYID property : properties) {
     CheckHresult(kErrorAutomationFailed, "Adding a cached UI Automation property", request->AddProperty(property));
+  }
+  // Hierarchy metadata is read from individual elements, not requested for thousands of nodes in a subtree.
+  if (includeHierarchy) {
+    for (const PROPERTYID property : {UIA_LevelPropertyId, UIA_PositionInSetPropertyId, UIA_SizeOfSetPropertyId}) {
+      CheckHresult(kErrorAutomationFailed, "Adding a cached UI Automation property", request->AddProperty(property));
+    }
   }
   CheckHresult(kErrorAutomationFailed, "Configuring the cache element mode",
                request->put_AutomationElementMode(AutomationElementMode_Full));
@@ -693,10 +697,11 @@ ElementRecord Automation::RequireRecord(const std::string& elementId) {
 }
 
 ElementRecord Automation::RefreshElement(const std::string& elementId,
-                                         winrt::com_ptr<IUIAutomationElement>& refreshed) {
+                                         winrt::com_ptr<IUIAutomationElement>& refreshed, bool includeHierarchy) {
   ElementRecord record = registry_.Require(elementId);
   const HRESULT result =
-      record.element->BuildUpdatedCache(CreateCacheRequest(TreeScope_Element, true).get(), refreshed.put());
+      record.element->BuildUpdatedCache(CreateCacheRequest(TreeScope_Element, true, includeHierarchy).get(),
+                                        refreshed.put());
   if (result == UIA_E_ELEMENTNOTAVAILABLE || (SUCCEEDED(result) && !refreshed)) {
     Fail(kErrorStaleElement, "Element \"" + elementId + "\" is no longer available.");
   }
@@ -719,7 +724,7 @@ ElementRecord Automation::RefreshElement(const std::string& elementId,
 
 ElementSnapshot Automation::ReadSnapshot(IUIAutomationElement* element, const std::string& windowId,
                                          const std::string& parentId, ElementScope scope,
-                                         const std::string& knownId) {
+                                         const std::string& knownId, bool includeHierarchy) {
   ElementSnapshot snapshot;
   snapshot.id = knownId;
   snapshot.windowId = windowId;
@@ -772,9 +777,11 @@ ElementSnapshot Automation::ReadSnapshot(IUIAutomationElement* element, const st
     }
     return std::nullopt;
   };
-  snapshot.level = readPositiveInt(UIA_LevelPropertyId);
-  snapshot.positionInSet = readPositiveInt(UIA_PositionInSetPropertyId);
-  snapshot.sizeOfSet = readPositiveInt(UIA_SizeOfSetPropertyId);
+  if (includeHierarchy) {
+    snapshot.level = readPositiveInt(UIA_LevelPropertyId);
+    snapshot.positionInSet = readPositiveInt(UIA_PositionInSetPropertyId);
+    snapshot.sizeOfSet = readPositiveInt(UIA_SizeOfSetPropertyId);
+  }
   const SupportedBool focusable =
       readBool(UIA_IsKeyboardFocusablePropertyId, "The provider does not report keyboard focusability.");
   snapshot.keyboardFocusable = focusable.supported && focusable.value;
@@ -1259,7 +1266,7 @@ ElementSnapshot Automation::SnapshotElement(const std::string& elementId, const 
   Initialize();
   token.ThrowIfCancelled();
   winrt::com_ptr<IUIAutomationElement> refreshed;
-  const ElementRecord record = RefreshElement(elementId, refreshed);
+  const ElementRecord record = RefreshElement(elementId, refreshed, true);
   HWND window = record.window;
   if (window == nullptr || IsWindow(window) == FALSE) {
     UIA_HWND nativeWindow = nullptr;
@@ -1267,7 +1274,7 @@ ElementSnapshot Automation::SnapshotElement(const std::string& elementId, const 
       window = static_cast<HWND>(nativeWindow);
     }
   }
-  ElementSnapshot snapshot = ReadSnapshot(refreshed.get(), record.windowId, record.parentId, record.scope, elementId);
+  ElementSnapshot snapshot = ReadSnapshot(refreshed.get(), record.windowId, record.parentId, record.scope, elementId, true);
 
   const WindowMetrics metrics = MeasureWindow(window);
   snapshot.rect = PhysicalRectToClientDips(snapshot.physicalRect, metrics);
