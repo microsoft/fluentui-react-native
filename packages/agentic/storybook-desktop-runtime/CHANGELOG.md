@@ -1,5 +1,14 @@
 # @fluentui-react-native/storybook-desktop-runtime
 
+## 0.3.12
+
+### Patch Changes
+
+- Updated dependencies [cbb2b4b]
+- Updated dependencies [cbb2b4b]
+- Updated dependencies [6a3ac91]
+  - @fluentui-react-native/native-core@0.3.0
+
 ## 0.3.11
 
 ### Patch Changes

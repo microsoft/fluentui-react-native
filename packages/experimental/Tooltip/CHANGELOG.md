@@ -1,5 +1,11 @@
 # Change Log - @fluentui-react-native/tooltip
 
+## 0.5.23
+
+### Patch Changes
+
+- @fluentui-react-native/callout@0.29.15
+
 ## 0.5.22
 
 ### Patch Changes

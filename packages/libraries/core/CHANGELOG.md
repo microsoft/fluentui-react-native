@@ -1,5 +1,16 @@
 # Change Log - @fluentui/react-native
 
+## 0.44.20
+
+### Patch Changes
+
+- @fluentui-react-native/callout@0.29.15
+  - @fluentui-react-native/focus-zone@0.23.15
+  - @fluentui-react-native/contextual-menu@0.25.27
+  - @fluentui-react-native/radio-group@0.22.26
+  - @fluentui-react-native/tablist@0.8.26
+  - @fluentui-react-native/menu-button@0.15.21
+
 ## 0.44.19
 
 ### Patch Changes

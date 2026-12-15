@@ -1,5 +1,33 @@
 # @fluentui-react-native/components
 
+## 0.10.0
+
+### Minor Changes
+
+- cbb2b4b: Add AvatarGroup (spread layout), CompoundButton, DestructiveButton, and RatingDisplay. RatingDisplay shares an
+  internal RatingItem visual. Refine the component authoring guidance for accessibility, localization, layout, and
+  native evidence.
+- cbb2b4b: Add mounted List, Nav, SimpleNav, select-only TagPicker, Tree and TreeItem. Add macOS previews of Dialog, Rating,
+  Select, Slider and SpinButton backed by AppKit window, picker and numeric controls. Do not admit native previews
+  on Windows or Office Win32 without their own providers.
+- cbb2b4b: Add PresenceBadge, Persona, Label, Swatch, InteractionTag, SplitButton, Textarea, MessageBar, TeachingPopover, and
+  inline Drawer. Improve the authoring and native qualification guidance for compound controls, announcements, and focus.
+- cbb2b4b: Add ten desktop Flex components: Breadcrumb, Field, InfoLabel, standalone Link, NavItem, RadioGroup, native-owner Scrollbar, SearchBox, SwatchPicker, and Toolbar.
+  Refine guidance for native popup geometry, responsive focus, and negative accessibility assertions.
+
+### Patch Changes
+
+- cbb2b4b: Keep Slider thumb tab order stable when the active thumb's visual layer moves above the other thumb.
+  Declare Windows Dropdown expand and collapse actions so assistive technology can open and close Dropdown and TagPicker.
+- cbb2b4b: Add a writable Windows Fabric range provider and native UI Automation test transport. Improve Windows Tree disclosure,
+  Win32 Tree rendering, and stable NavItem action selectors. Reuse an exact existing Storybook development registration
+  without reinstalling it.
+- cbb2b4b: Measure Breadcrumb labels through native layout boxes so narrow trails expose their overflow action on Win32 Paper.
+- Updated dependencies [cbb2b4b]
+- Updated dependencies [cbb2b4b]
+- Updated dependencies [6a3ac91]
+  - @fluentui-react-native/native-core@0.3.0
+
 ## 0.9.1
 
 ### Patch Changes

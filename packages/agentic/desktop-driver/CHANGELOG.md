@@ -1,5 +1,15 @@
 # @fluentui-react-native/desktop-driver
 
+## 0.5.7
+
+### Patch Changes
+
+- cbb2b4b: Add a writable Windows Fabric range provider and native UI Automation test transport. Improve Windows Tree disclosure,
+  Win32 Tree rendering, and stable NavItem action selectors. Reuse an exact existing Storybook development registration
+  without reinstalling it.
+- 6a3ac91: Update the repository's macOS hosts to React Native macOS 0.81.12 and remove local patch code for fixes shipped in that release.
+- cbb2b4b: Keep UI Automation hierarchy queries out of bulk tree reads and pace Windows text entry so applications can process consecutive characters reliably.
+
 ## 0.5.6
 
 ### Patch Changes

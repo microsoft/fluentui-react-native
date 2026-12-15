@@ -1,5 +1,14 @@
 # Change Log - @fluentui-react-native/callout
 
+## 0.29.15
+
+### Patch Changes
+
+- Updated dependencies [cbb2b4b]
+- Updated dependencies [cbb2b4b]
+- Updated dependencies [6a3ac91]
+  - @fluentui-react-native/native-core@0.3.0
+
 ## 0.29.14
 
 ### Patch Changes

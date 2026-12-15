@@ -1,5 +1,18 @@
 # @fluentui-react-native/storybook-desktop
 
+## 0.4.11
+
+### Patch Changes
+
+- cbb2b4b: Add a writable Windows Fabric range provider and native UI Automation test transport. Improve Windows Tree disclosure,
+  Win32 Tree rendering, and stable NavItem action selectors. Reuse an exact existing Storybook development registration
+  without reinstalling it.
+- Updated dependencies [cbb2b4b]
+- Updated dependencies [6a3ac91]
+- Updated dependencies [cbb2b4b]
+  - @fluentui-react-native/desktop-driver@0.5.7
+  - @fluentui-react-native/desktop-test@0.4.3
+
 ## 0.4.10
 
 ### Patch Changes
