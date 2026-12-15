@@ -1,5 +1,109 @@
 {
   "schemaVersion": 1,
   "component": "Button",
-  "targets": {}
+  "shared": {
+    "checkedCommit": "f8fbe56bbe7303c33aeb5c1b7c7a1c8ad9c6b132",
+    "checkedAt": "2026-12-15",
+    "context": "Components 0.9.1. The pilot changed assessment tooling, not Button, its dependencies, stories, or shipping build inputs.",
+    "checks": {
+      "implementation": {
+        "outcome": "passed",
+        "evidence": "BTN-001/002/004: useButton.ts sets secondary/medium/rounded defaults, preserves explicit naming, and filters trailing-only content; renderButton.tsx orders only present slots. BTN-003/005/006: button.styles.ts subtracts stroke from insets and useButtonStyles.ts applies root styles, decorative icons and ring geometry."
+      },
+      "build": {
+        "outcome": "passed",
+        "evidence": "Components workspace: yarn build passed (TypeScript project references). This is not a consumer or native renderer test."
+      },
+      "runtime": {
+        "outcome": "passed",
+        "evidence": "yarn test 'src/components/button/' selected 2 of 71 files: 52/52 tests and 5/5 resolved-style snapshots passed in the macOS Jest preset. Includes disabled behavior, native-name inference, slot order, fallback colors and keyboard event cleanup."
+      },
+      "fidelity": {
+        "outcome": "passed",
+        "evidence": "All six BTN requirements map to the reviewed local contract. spec/source.json resolves the selection, single-icon and square-shape divergences and accepts native focus visuals. spec/tokens.json declares no token gaps. This assesses the pinned contract, not a newer upstream tip."
+      },
+      "types": {
+        "outcome": "incomplete",
+        "evidence": "button.types.ts builds but the item has no committed button.types.test.ts covering accepted and rejected public props/slots."
+      },
+      "coverage": {
+        "outcome": "incomplete",
+        "evidence": "Four appearances, three sizes and five visual states have value/style assertions, but the resolved-style snapshots are not native images. The Shape and constrained-content stories render; there is no corresponding native placement assertion for the circular or wrapping case."
+      }
+    },
+    "manualChecks": [
+      "On each claimed host, open NativeNames with VoiceOver (macOS) or Narrator (Windows/Office). Traverse and invoke the ordinary and icon-only buttons; record name, role, disabled state, exactly one action and whether decorative icons make a second stop.",
+      "Open Appearance, Size and WithLongText in light, dark and high contrast. Compare rest/hover/pressed/disabled fill, text, stroke, contrast and focus ring to the resolved theme. At normal and increased scale, measure icon/text insets and vertical centers and inspect the wrapped label and ring for clipping. No native color sample or optical comparison was recorded."
+    ]
+  },
+  "targets": {
+    "macos-fabric": {
+      "checkedAt": "2026-12-15",
+      "checkedCommit": "60ebabffbf153c1f57663a1ccb0954ddc098278b",
+      "testedCommit": "3fa1ad802541cdd75b7a5097a547144fc70ac195",
+      "equivalence": "The CI checkout and the assessed main commit have the same Git tree (3dc321caa).",
+      "context": "RN macOS 0.81.9, repository-patched Storybook, 2026-12-11. [Physical job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345614984): 11/11 Button callbacks passed on first attempt. The separate compatibility job passed 3 and reported 8 unsupported.",
+      "checks": {
+        "primaryUse": {
+          "outcome": "passed",
+          "evidence": "FocusManagement verified callback counts 1/2/3/4 after pointer, Enter, Space, pointer. The case recorded 3 keyboard and 4 physical-click deliveries."
+        },
+        "semantics": {
+          "outcome": "incomplete",
+          "evidence": "NativeNames verified all five expected names and role; default and disabled state assertions passed. No native decorative-icon tree or speech observation."
+        },
+        "inputFocus": {
+          "outcome": "passed",
+          "evidence": "FocusManagement and FocusRequests checked actual Tab navigation, disabled skipping, same-target modality, key repeats and request rejection. This does not prove ring appearance."
+        },
+        "color": { "outcome": "not-run", "evidence": "The pointer case checked a PNG header, not expected pixel colors or contrast." },
+        "alignment": { "outcome": "not-run", "evidence": "No measured native inset, icon/label center or glyph baseline comparison." }
+      }
+    },
+    "macos-paper": {
+      "checkedAt": "2026-12-15",
+      "checkedCommit": "60ebabffbf153c1f57663a1ccb0954ddc098278b",
+      "testedCommit": "3fa1ad802541cdd75b7a5097a547144fc70ac195",
+      "equivalence": "Identical Git tree (3dc321caa).",
+      "context": "RN macOS 0.81.9, patched Storybook Paper, 2026-12-11 [compatibility job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615404).",
+      "checks": {
+        "primaryUse": {
+          "outcome": "unsupported",
+          "evidence": "3 Button callbacks passed (role/enabled, disabled, native names); all 8 physical cases lacked physical-click, including the callback-count scenario. Rendering 11 stories did not exercise activation."
+        }
+      }
+    },
+    "windows-fabric": {
+      "checkedAt": "2026-12-15",
+      "checkedCommit": "60ebabffbf153c1f57663a1ccb0954ddc098278b",
+      "testedCommit": "3fa1ad802541cdd75b7a5097a547144fc70ac195",
+      "equivalence": "Identical Git tree (3dc321caa).",
+      "context": "RN Windows 0.81.38 Storybook, 2026-12-11 [accessible job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615321).",
+      "checks": {
+        "primaryUse": {
+          "outcome": "excluded",
+          "evidence": "All 3 selected Button callbacks passed: role/enabled, disabled, and native names. The lane excluded the callback-count and physical focus cases; neither native Invoke nor a physical activation was established."
+        }
+      }
+    },
+    "win32-rex": {
+      "checkedAt": "2026-12-15",
+      "checkedCommit": "60ebabffbf153c1f57663a1ccb0954ddc098278b",
+      "testedCommit": "3fa1ad802541cdd75b7a5097a547144fc70ac195",
+      "equivalence": "Identical Git tree (3dc321caa).",
+      "context": "Win32 0.81.9 REX Paper, 2026-12-11 [physical job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615562): 10 passed, 1 quarantined/unsupported. The accessible job passed the three semantic cases.",
+      "checks": {
+        "primaryUse": {
+          "outcome": "passed",
+          "evidence": "FocusManagement verified exactly one callback per ordinary pointer, Enter and Space activation; 3 keyboard and 4 physical-click deliveries recorded."
+        },
+        "inputFocus": {
+          "outcome": "quarantined",
+          "evidence": "The intervening-key pressed-feedback case is quarantined on Win32 (#4373). Ordinary activation passing does not prove onPressOut and cleanup on that path."
+        },
+        "color": { "outcome": "not-run", "evidence": "No native high-contrast or custom-ring pixel comparison." },
+        "alignment": { "outcome": "not-run", "evidence": "Renderability does not measure alignment." }
+      }
+    }
+  }
 }

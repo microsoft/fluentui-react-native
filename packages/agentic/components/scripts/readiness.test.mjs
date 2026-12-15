@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { validate, verdict } from './readiness.mjs';
+import { selectCases } from './readiness-cases.mjs';
 
 const pass = { outcome: 'passed', evidence: 'Observed the expected result in the named case.' };
 const scope = { checkedCommit: 'a'.repeat(40), checkedAt: '2026-12-01', context: 'Fixture' };
@@ -33,4 +34,29 @@ test('missing provenance, skipped lanes and unreviewed exemptions cannot qualify
   assert.equal(verdict(changed, 'macos-fabric').ceiling, undefined);
   target.checks.inputFocus = { ...pass, outcome: 'not-applicable' };
   assert.throws(() => validate(changed, 'Control'), /contract review/);
+});
+
+test('projects exact-family callbacks, not render traversal or similarly named stories', () => {
+  const run = {
+    schemaVersion: 1,
+    kind: 'tests',
+    terminal: true,
+    status: 'passed',
+    tests: [
+      { attempts: [{ context: { story: 'components-button--default' } }] },
+      { attempts: [{ context: { story: 'components-button-group--default', test: 'opens' } }] },
+      {
+        status: 'unsupported',
+        flaky: false,
+        attempts: [{ context: { story: 'components-button--default', test: 'activates' }, skipReason: 'No input' }],
+      },
+    ],
+  };
+  const { cases } = selectCases('components-button', run);
+  assert.deepEqual(
+    cases.map(({ name, status, reason }) => [name, status, reason]),
+    [['activates', 'unsupported', 'No input']],
+  );
+  assert.equal(selectCases('components-tag', run).cases.length, 0);
+  assert.throws(() => selectCases('components-button', { ...run, terminal: false }), /finalized/);
 });

@@ -55,6 +55,7 @@
     "build": "tsc -b",
     "check:spec-contracts": "node ./scripts/spec-contracts/check-spec-contracts.cjs",
     "check:readiness": "node ./scripts/readiness.mjs --check",
+    "readiness:cases": "node ./scripts/readiness-cases.mjs",
     "readiness:update": "node ./scripts/readiness.mjs --write",
     "clean": "fluentui-scripts clean",
     "format": "fluentui-scripts format",

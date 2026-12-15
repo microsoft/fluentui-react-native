@@ -61,3 +61,11 @@ with `{ "schemaVersion": 1, "component": "Name", "targets": {} }`. `shared` and 
 From the components workspace use `yarn readiness:update` to initialize new exports and regenerate Markdown;
 `yarn check:readiness` verifies the records, inventory and generated views without writing. Review the report
 and README diff together. See [tests and stories](tests-and-stories.md) for test scopes and native evidence limits.
+
+For existing desktop CI artifacts, select the terminal `kind: tests` aggregate `run.json` under the run ID, not
+the lifecycle summary or the nested single-story result. Run `yarn readiness:cases <story-family> <run.json>`
+(for example, family `components-button`). This read-only projection returns exact-family **callbacks**, attempts,
+flakiness, input receipts and run-wide exclusions. Empty `cases` is no callback evidence. Read the assertions
+behind decisive cases; an image signature, for example, proves neither color nor alignment. The result file
+does not identify the checked-out Git SHA: bind it to the producing job's checkout (which can be a synthetic
+merge, not the PR head), job renderer, host, and patch set before using it. Preserve the job permalink.
