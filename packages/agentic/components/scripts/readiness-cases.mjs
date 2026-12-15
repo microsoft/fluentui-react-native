@@ -18,7 +18,8 @@ export function selectCases(family, run) {
       flaky: test.flaky,
       attempts: test.attempts.length,
       receipts: attempt.input?.receipts,
-      reason: attempt.skipReason ?? attempt.gap?.reason,
+      gap: attempt.gap,
+      reason: attempt.reason,
     });
   }
   return {

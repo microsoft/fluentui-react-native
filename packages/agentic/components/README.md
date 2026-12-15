@@ -58,7 +58,7 @@ See the [readiness policy](references/readiness.md) for thresholds and approval.
 | [Nav](src/components/nav/spec/readiness.md)                              | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
 | [NavItem](src/components/nav-item/spec/readiness.md)                     | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
 | [Persona](src/components/persona/spec/readiness.md)                      | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
-| [Popover](src/components/popover/spec/readiness.md)                      | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
+| [Popover](src/components/popover/spec/readiness.md)                      | Alpha candidate | Unassessed  | Unassessed     | Alpha candidate | Unassessed   |
 | [PresenceBadge](src/components/presence-badge/spec/readiness.md)         | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
 | [ProgressBar](src/components/progress-bar/spec/readiness.md)             | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |
 | [Radio](src/components/radio/spec/readiness.md)                          | Unassessed      | Unassessed  | Unassessed     | Unassessed      | Unassessed   |

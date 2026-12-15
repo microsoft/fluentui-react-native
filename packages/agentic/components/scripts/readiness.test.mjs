@@ -48,7 +48,7 @@ test('projects exact-family callbacks, not render traversal or similarly named s
       {
         status: 'unsupported',
         flaky: false,
-        attempts: [{ context: { story: 'components-button--default', test: 'activates' }, skipReason: 'No input' }],
+        attempts: [{ context: { story: 'components-button--default', test: 'activates' }, gap: 'quarantine', reason: 'No input' }],
       },
     ],
   };

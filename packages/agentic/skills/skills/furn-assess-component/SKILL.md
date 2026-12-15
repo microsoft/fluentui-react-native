@@ -25,9 +25,13 @@ For another library, use its owner's policy. Without a policy, report evidence a
    native accessibility action invocation, physical keyboard and pointer delivery, focus entry/order/exit/restoration,
    and what a screen reader actually announced. Do not equate any two. Follow
    [desktop testing](../furn-desktop-testing/SKILL.md) only when a desktop run is needed.
+   For an empty selection, reconcile the story descriptors with the chosen lane before calling it excluded;
+   aggregate exclusion counts belong to the run, not the item. For composites, verify the whole user action
+   and its postcondition across slots/windows. Record which dismissal restored focus and which left it elsewhere.
 4. Compare the expected colors, contrast, horizontal inset or alignment, and vertical center or baseline with the
    rendered result across applicable themes, sizes, states and scaling. Record units, reference, tolerances,
-   and what the observation measures. A resolved style is not a native pixel; a view's bounds are not glyph ink.
+   and what the observation measures. Distinguish a default placement pass from untested sides, RTL or scaling.
+   A resolved style is not a native pixel; a view's bounds are not glyph ink.
 5. For each missing human observation give the target, setup, action, and expected result, including AT speech,
    optical alignment, or host-specific behavior as applicable. Never invent signoffs, private artifacts, or
    permission grants. Preserve non-passing outcomes, input-lane exclusions, and the original evidence revision.

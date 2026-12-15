@@ -12,7 +12,7 @@
 
 ## Shared evidence (not native qualification)
 
-Checked 2026-12-15 at [f8fbe56bb](https://github.com/microsoft/fluentui-react-native/commit/f8fbe56bbe7303c33aeb5c1b7c7a1c8ad9c6b132). Components 0.9.1. The pilot changed assessment tooling, not Button, its dependencies, stories, or shipping build inputs.
+Checked 2026-12-15 at `f8fbe56bbe7303c33aeb5c1b7c7a1c8ad9c6b132`. Components 0.9.1. The pilot changed assessment tooling, not Button, its dependencies, stories, or shipping build inputs.
 
 - **implementation (passed):** BTN-001/002/004: useButton.ts sets secondary/medium/rounded defaults, preserves explicit naming, and filters trailing-only content; renderButton.tsx orders only present slots. BTN-003/005/006: button.styles.ts subtracts stroke from insets and useButtonStyles.ts applies root styles, decorative icons and ring geometry.
 - **build (passed):** Components workspace: yarn build passed (TypeScript project references). This is not a consumer or native renderer test.

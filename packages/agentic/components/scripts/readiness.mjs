@@ -120,7 +120,9 @@ function table(head, rows) {
 const commitLink = (hash) => `[${hash.slice(0, 9)}](https://github.com/microsoft/fluentui-react-native/commit/${hash})`;
 
 function details(title, scope) {
-  const lines = [`## ${title}`, '', `Checked ${scope.checkedAt} at ${commitLink(scope.checkedCommit)}. ${scope.context}`];
+  // A local assessment commit need not exist on GitHub (and may later be squash-merged).
+  const revision = scope.testedCommit ? commitLink(scope.checkedCommit) : `\`${scope.checkedCommit}\``;
+  const lines = [`## ${title}`, '', `Checked ${scope.checkedAt} at ${revision}. ${scope.context}`];
   if (scope.testedCommit)
     lines.push('', `Native evidence: ${commitLink(scope.testedCommit)}.${scope.equivalence ? ` ${scope.equivalence}` : ''}`);
   lines.push('');
