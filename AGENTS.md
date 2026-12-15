@@ -35,6 +35,8 @@ These apply to every task.
   changeset for published packages (R-REPO-003); never copy private source bodies into this public repository
   (R-REPO-004). Keep regular expressions linear-time and never splice values into code that runs, tests included
   (R-SCAN-001, R-SCAN-002; see [code scanning](references/agents/repository/code-scanning.md)).
+- **Yarn patches:** check and update the [Yarn patch report](references/agents/repository/yarn-patch-report.md)
+  when changing a local patch or upgrading a patched dependency (R-REPO-005).
 - **Component generations:** v0 and v1 are maintenance-only; new components use the agentic workflow (R-V0-001,
   R-V1-001). Classify code by imports and structure, not by path (R-CLASSIFY-001).
 - **Native boundary:** before changing Swift, Objective-C, C++, headers, podspecs, Windows projects, codegen specs,

@@ -111,9 +111,10 @@ Do not add a broad catch, audit exclusion, or warning suppression in place of a 
 
 ## Evaluate and retire carried security patches
 
-On every security refresh, inventory `.yarn/patches/` and all `patch:` references.
-Use patch history to distinguish security backports from unrelated compatibility
-patches, which are outside the refresh. For each security patch:
+On every security refresh, reconcile the [Yarn patch report](yarn-patch-report.md)
+with `.yarn/patches/` and all `patch:` references. Use patch history to distinguish
+security backports from unrelated compatibility patches, which are outside the
+refresh. Update the report in the same change (R-REPO-005). For each security patch:
 
 1. Map every hunk to its advisory, upstream fix, and regression. Check for
    revised or withdrawn advisories and additional findings in the same package.
@@ -275,20 +276,10 @@ alert, exclude it from audits, or describe the recursive audit as clean.
 
 ## Carried security backports
 
-The root resolutions carry the following focused Yarn patches. Run
+Track current security backports and their removal gates in the
+[Yarn patch report](yarn-patch-report.md#active-patches). Run
 `yarn workspace @fluentui-react-native/scripts test` to exercise the installed
 CommonJS and ESM entry points, not just the patch text.
-
-- `deepmerge` 4.3.1: retain the existing target-copy and source-merge hardening
-  from [upstream issue 273](https://github.com/TehShrike/deepmerge/issues/273).
-  GHSA-gcqx-w48m-w2h4 was withdrawn and is not an active finding. No published
-  release supersedes the hardening.
-- `glob` 14.0.6: the published release fixes GHSA-3g3m-2fjr-6pw4 and
-  GHSA-qxr8-q827-836c, so the 13.0.6 traversal backport is retired. A small
-  patch still routes CommonJS and ESM to `glob/raw`: the release's default
-  bundles embed minimatch 11.0.5, which the Yarn resolution cannot replace.
-  Remove the routing patch once an eligible compatible glob release ships a
-  safe bundle or uses the unbundled entry points by default.
 
 Published `minimatch` 11.0.9 supersedes both 9.0.9 and 10.2.6 backports.
 The 3.x consumers retain the unaffected callable API. The `joi` 17.13.9
