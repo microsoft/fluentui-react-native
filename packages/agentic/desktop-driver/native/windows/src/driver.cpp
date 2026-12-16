@@ -327,6 +327,9 @@ json::Value Driver::ProbeResult(const json::Value& params) {
   const bool physical = input_.Availability().available;
   const bool screenshot = capture_.Available();
   json::Value features = json::Value::Object();
+  auto readers = json::Value::Array();
+  readers.Append(json::Value::String("nvda"));
+  features.Set("announcementProviders", std::move(readers));
   features.Set("accessibilityActions", json::Value::Bool(true));
   features.Set("performAccessibilityAction", json::Value::Bool(true));
   features.Set("rangeValue", json::Value::Bool(true));
@@ -552,6 +555,7 @@ json::Value Driver::AdoptWindowForTesting(HWND window, const std::wstring& title
 void Driver::ForgetRetiredWindows() noexcept {
   try {
     for (const std::string& windowId : applications_.TakeRetiredWindowIds()) {
+      announcements_.CloseWindow(windowId);
       automation_.ForgetWindow(windowId);
     }
   } catch (...) {
@@ -588,6 +592,7 @@ CommandResult Driver::Execute(const std::string& command, const json::Value& par
     journal_.Finish(entry, error.code(), EffectDetail(*error.effect()));
     throw;
   } catch (CancelledError& cancelled) {
+    if (command == "announcementMark" || command == "announcementRead") announcements_.Cancel(params);
     ForgetRetiredWindows();
     if (!tracked) {
       journal_.Finish(entry, "cancelled");
@@ -638,6 +643,10 @@ CommandResult Driver::ExecuteCommand(const std::string& command, const json::Val
     result.result = ProbeResult(params);
     return result;
   }
+  if (WindowsAnnouncements::Handles(command)) {
+    result.result = announcements_.Execute(command, params, applications_, token);
+    return result;
+  }
   if (command == "launch" || command == "attach") {
     const ApplicationLease& lease =
         command == "launch" ? applications_.Launch(params, token) : applications_.Attach(params, token);
@@ -655,6 +664,7 @@ CommandResult Driver::ExecuteCommand(const std::string& command, const json::Val
       Fail(kErrorInvalidParams, "The closeApplication request is missing its lease.");
     }
     const std::string leaseId = lease->StringField("id");
+    announcements_.CloseLease(leaseId);
     for (const std::string& windowId : applications_.WindowIdsForLease(leaseId)) {
       automation_.ForgetWindow(windowId);
     }
@@ -698,6 +708,7 @@ CommandResult Driver::ExecuteCommand(const std::string& command, const json::Val
     const std::string windowId = RequireString(params, "windowId");
     HWND window = nullptr;
     ContextForWindow(windowId, window);
+    announcements_.CloseWindow(windowId);
     automation_.ForgetWindow(windowId);
     applications_.ForgetWindow(windowId);
     if (PostMessageW(window, WM_CLOSE, 0, 0) != FALSE) {
@@ -1016,6 +1027,7 @@ CommandResult Driver::ExecuteCommand(const std::string& command, const json::Val
     return result;
   }
   if (command == "dispose") {
+    announcements_.Close();
     ReleaseInput();
     if (input_.HasDepressedInput()) {
       Fail(kErrorInputFailed, "The helper could not release all held physical input during disposal.");

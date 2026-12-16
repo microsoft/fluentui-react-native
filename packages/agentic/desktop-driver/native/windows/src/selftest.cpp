@@ -18,6 +18,7 @@
 #include <thread>
 #include <vector>
 
+#include "announcements.h"
 #include "authoritytests.h"
 #include "observationtests.h"
 #include "automation.h"
@@ -4234,6 +4235,7 @@ int RunSelfTest() {
   TestLeaseIdentity();
   TestExactApplicationOwnership();
   TestHello();
+  RunAnnouncementSelfTests(Check);
   RunAuthoritySelfTests(Check);
   RunObservationSelfTests(Check);
   std::cout << (failures == 0 ? "self-test passed: " : "self-test failed: ") << (checks - failures) << '/' << checks

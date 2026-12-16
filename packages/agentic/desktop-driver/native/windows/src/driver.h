@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "announcements.h"
 #include "application.h"
 #include "automation.h"
 #include "capture.h"
@@ -157,6 +158,7 @@ class Driver {
   CommandResult EncodeCapture(HWND window, const RECT& cropScreen, bool cropToElement, const CancellationToken& token);
 
   ApplicationManager applications_;
+  WindowsAnnouncements announcements_;
   Automation automation_;
   InputController input_;
   CaptureEngine capture_;

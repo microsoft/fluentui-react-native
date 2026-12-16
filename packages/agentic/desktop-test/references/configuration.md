@@ -60,8 +60,8 @@ Speech capture is disabled unless a target declares `screenReader`.
 Choose another trusted target/profile before a run to switch providers:
 
 ```ts
-screenReader: { locale: 'en-US', profile: 'fixture' } // Windows/Win32: NVDA (primary), macOS: VoiceOver
-screenReader: { provider: 'narrator', locale: 'en-US', profile: 'fixture' } // Windows/Win32: beta
+screenReader: { locale: 'en-US', profile: 'furn-fixture-speech-viewer-v1' } // Windows/Win32: NVDA
+screenReader: { provider: 'voiceover', locale: 'en-US', profile: 'furn-fixture-voice-v1' } // macOS
 ```
 
 `profile` names operator-provisioned settings and must be a lowercase ASCII name
@@ -69,6 +69,11 @@ of 1 to 48 characters. `locale` must be a BCP 47 tag. `provider`, when set, must
 match the endpoint. No renderer, provider or profile may silently fall back.
 This changes which reader is observed, not which reader is started. The trusted
 operator provisions the selected reader on a dedicated test desktop.
+Windows NVDA sampling is `latest`-only and requires the tagged fixture
+described under “Screen-reader fixture sampling” in the desktop-driver
+Windows provider guide.
+The Narrator selector does not imply a native backend is available; capture
+remains unsupported when the helper does not advertise it.
 
 Run speech specs through the [protected attached runner](wdio-suites.md#reuse-an-attached-agent-service)
 with an attach-only application target. Unprotected WDIO cannot collect speech.

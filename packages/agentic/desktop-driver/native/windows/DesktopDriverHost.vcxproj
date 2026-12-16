@@ -78,6 +78,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\announcements.cpp" />
     <ClCompile Include="src\application.cpp" />
     <ClCompile Include="src\applicationincarnation.cpp" />
     <ClCompile Include="src\authoritytests.cpp" />
@@ -104,6 +105,7 @@
     <ClCompile Include="src\winsecurity.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\announcements.h" />
     <ClInclude Include="src\application.h" />
     <ClInclude Include="src\applicationincarnation.h" />
     <ClInclude Include="src\authoritytests.h" />

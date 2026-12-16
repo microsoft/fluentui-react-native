@@ -5,6 +5,7 @@
 // about a second each); the others keep it off every monitor, and none of them steals the foreground. A runner that
 // disables input through the host policy skips the capture scenario (see windowsContractTest).
 import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -21,6 +22,7 @@ jest.setTimeout(240_000);
 
 const windowsTest = windowsContractTest();
 const captureTest = windowsContractTest('capture');
+const nvdaTest = process.env.FURN_NATIVE_DRIVER_NVDA_TEST === '1' ? windowsTest : test.skip;
 
 const megabyte = 1024 * 1024;
 
@@ -141,6 +143,52 @@ class FixtureSession {
 }
 
 describe('Windows helper against a plain Win32 application', () => {
+  nvdaTest('samples only a fresh NVDA announcement from the foreground fixture', async () => {
+    if (!/^[0-9a-f]{32}$/.test(process.env.FURN_DESKTOP_WINDOWS_FIXTURE_TOKEN ?? '')) {
+      throw new Error('Provide a fresh fixture token in the environment before launching Jest.');
+    }
+    const session = await FixtureSession.start('nvda-announcement', { args: ['--announcements', '1'], onscreen: true });
+    try {
+      await session.call('activate', { windowId: session.main.id });
+      const context = {
+        leaseId: session.lease.id,
+        screenReader: { provider: 'nvda', locale: 'en-US', profile: 'furn-fixture-speech-viewer-v1' },
+      };
+      expect(await session.call('announcementProbe', context)).toEqual({ available: true, modes: ['latest'] });
+      expect(
+        await session.call('announcementProbe', { ...context, screenReader: { ...context.screenReader, provider: 'narrator' } }),
+      ).toEqual({ available: false, reason: 'announcements-unsupported' });
+      const capture = { ...context, captureId: randomUUID(), mode: 'latest', windowId: session.main.id };
+      const announcement = required(await session.control(session.main.id, '1014'), 'announcement button');
+      const mark = async (fixture: FixtureSession) => {
+        const marked = await fixture.call<{ available: boolean; cursor?: string }>('announcementMark', capture);
+        expect(marked).toMatchObject({ available: true });
+        return required(marked.cursor, 'announcement cursor');
+      };
+      const read = (fixture: FixtureSession, cursor: string, waitMs: number) =>
+        fixture.call('announcementRead', { ...capture, cursor, maxEntries: 4, maxBytes: 128, waitMs });
+
+      const cursor = await mark(session);
+      await session.press(announcement);
+      await waitFor('the fixture to focus its tagged control', async () => (await session.status()) === 'Announcement requested');
+      expect(await read(session, cursor, 4000)).toEqual({
+        available: true,
+        complete: false,
+        phrases: [expect.stringMatching(/^Fixture ready!(?: {2}button)?$/)],
+        truncation: 'sampled',
+      });
+      expect(await read(session, cursor, 0)).toEqual({ available: false, reason: 'announcement-mark-expired' });
+      expect(await read(session, await mark(session), 100)).toEqual({
+        available: true,
+        complete: false,
+        phrases: [],
+        truncation: 'deadline',
+      });
+    } finally {
+      await session.dispose();
+    }
+  });
+
   windowsTest('observes, drives, and hit tests a plain Win32 window', async () => {
     const session = await FixtureSession.start('basic', { onscreen: true });
     try {
