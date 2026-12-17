@@ -1,5 +1,12 @@
 # Change Log - @fluentui-react-native/menu
 
+## 1.16.21
+
+### Patch Changes
+
+- @fluentui-react-native/callout@0.29.15
+  - @fluentui-react-native/focus-zone@0.23.15
+
 ## 1.16.20
 
 ### Patch Changes

@@ -1,5 +1,15 @@
 # Change Log - @fluentui-react-native/tester
 
+## 0.170.67
+
+### Patch Changes
+
+- 6a3ac91: Update the repository's macOS hosts to React Native macOS 0.81.12 and remove local patch code for fixes shipped in that release.
+- Updated dependencies [cbb2b4b]
+- Updated dependencies [cbb2b4b]
+- Updated dependencies [6a3ac91]
+  - @fluentui-react-native/native-core@0.3.0
+
 ## 0.170.66
 
 ### Patch Changes

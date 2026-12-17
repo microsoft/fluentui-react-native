@@ -1,5 +1,11 @@
 # Change Log - @fluentui-react-native/experimental-menu-button
 
+## 0.11.27
+
+### Patch Changes
+
+- @fluentui-react-native/contextual-menu@0.25.27
+
 ## 0.11.26
 
 ### Patch Changes

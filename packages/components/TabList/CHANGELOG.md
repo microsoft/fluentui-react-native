@@ -1,5 +1,11 @@
 # Change Log - @fluentui-react-native/tablist
 
+## 0.8.26
+
+### Patch Changes
+
+- @fluentui-react-native/focus-zone@0.23.15
+
 ## 0.8.25
 
 ### Patch Changes

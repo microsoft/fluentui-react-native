@@ -1,5 +1,11 @@
 # Change Log - @fluentui-react-native/dropdown
 
+## 0.11.27
+
+### Patch Changes
+
+- @fluentui-react-native/callout@0.29.15
+
 ## 0.11.26
 
 ### Patch Changes

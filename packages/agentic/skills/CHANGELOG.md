@@ -1,5 +1,17 @@
 # @fluentui-react-native/skills
 
+## 0.1.4
+
+### Patch Changes
+
+- cbb2b4b: Add AvatarGroup (spread layout), CompoundButton, DestructiveButton, and RatingDisplay. RatingDisplay shares an
+  internal RatingItem visual. Refine the component authoring guidance for accessibility, localization, layout, and
+  native evidence.
+- cbb2b4b: Add PresenceBadge, Persona, Label, Swatch, InteractionTag, SplitButton, Textarea, MessageBar, TeachingPopover, and
+  inline Drawer. Improve the authoring and native qualification guidance for compound controls, announcements, and focus.
+- cbb2b4b: Add ten desktop Flex components: Breadcrumb, Field, InfoLabel, standalone Link, NavItem, RadioGroup, native-owner Scrollbar, SearchBox, SwatchPicker, and Toolbar.
+  Refine guidance for native popup geometry, responsive focus, and negative accessibility assertions.
+
 ## 0.1.3
 
 ### Patch Changes

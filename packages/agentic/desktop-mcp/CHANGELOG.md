@@ -1,5 +1,15 @@
 # @fluentui-react-native/desktop-mcp
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [cbb2b4b]
+- Updated dependencies [6a3ac91]
+- Updated dependencies [cbb2b4b]
+  - @fluentui-react-native/desktop-driver@0.5.7
+  - @fluentui-react-native/desktop-test@0.4.3
+
 ## 0.1.3
 
 ### Patch Changes

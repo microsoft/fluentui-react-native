@@ -1,5 +1,14 @@
 # Change Log - @fluentui-react-native/focus-zone
 
+## 0.23.15
+
+### Patch Changes
+
+- Updated dependencies [cbb2b4b]
+- Updated dependencies [cbb2b4b]
+- Updated dependencies [6a3ac91]
+  - @fluentui-react-native/native-core@0.3.0
+
 ## 0.23.14
 
 ### Patch Changes
