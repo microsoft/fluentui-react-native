@@ -14,6 +14,11 @@ Windows Fabric, and Win32 Paper. [Current status](references/current-status.md) 
 implemented capabilities from incomplete ownership/recovery guarantees and
 links the latest per-endpoint qualification results.
 
+**Screen-reader capture is a work in progress.** Use it only with an opt-in
+reader profile and a protected attached runner on an isolated test desktop.
+Only complete ordered captures support [exact speech snapshots](references/wdio-suites.md#snapshot-screen-reader-announcements);
+latest-only samples do not qualify. Narrator is unsupported.
+
 ## Quick start
 
 Use Node.js `^22.19.0 || ^24.0.0 || >=26.0.0`.

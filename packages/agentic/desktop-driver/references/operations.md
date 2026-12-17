@@ -455,9 +455,12 @@ opted-in target with a verified reader, a protected session whose grant allows
 `readAnnouncements`, and `operations.content` not denied. The shared route and
 FDR1 bridge are implemented; desktop helpers without a provider still report
 `announcements-unsupported`. A different provider is never substituted.
-The [macOS fixture voice](../native/macos/README.md#voiceover-fixture-voice)
-is an opt-in ordered source for tagged synthetic fixtures, not stock
-VoiceOver or general application capture.
+Screen-reader capture is a work in progress. The
+[macOS fixture voice](../native/macos/README.md#voiceover-fixture-voice)
+supports ordered capture for tagged synthetic fixtures, and the
+[Windows NVDA fixture profile](../native/windows/README.md#screen-reader-fixture-sampling)
+supports latest-phrase sampling only. Narrator, stock VoiceOver output, and
+general application capture are not supported by these fixture profiles.
 
 `{ action: "mark", mode: "ordered" | "latest" }` returns a session-local `mark`
 and the selected `endpoint`, `provider`, `locale`, `profile`, `maturity` and `mode`. After

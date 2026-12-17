@@ -201,6 +201,9 @@ The helper provides:
 
 ### Screen-reader fixture sampling
 
+**Work in progress:** This opt-in NVDA profile has been tested with a plain
+Win32 fixture, not React Native Windows Fabric. Narrator is unsupported.
+
 On an isolated, unlocked Windows test desktop, run the installed NVDA with a
 disposable English-language configuration and open **Tools > Speech Viewer**.
 Keep the viewer visible, out of the way of the fixture, and clear of the mouse
@@ -218,9 +221,9 @@ the synthetic speech `furnfixture <token> phrase <text>` (for example, by
 focusing a control with a tagged accessible name).
 Only the content following the matching token of a newly appended, complete
 Speech Viewer line can be returned. Pre-mark text is excluded, untagged and
-foreign text is never returned, and a reset, replaced reader or lost desktop
-context invalidates the mark. Reopen Speech Viewer before the test if its
-transcript exceeds the helper's bounded read window.
+foreign text is never returned, and a reset, replaced reader or detected
+desktop-context loss invalidates the mark. Reopen Speech Viewer before the
+test if its transcript exceeds the helper's bounded read window.
 
 This profile samples **latest** text from the reader's own viewer; it does not
 prove ordered, complete delivery, measure audio, or attribute untagged speech

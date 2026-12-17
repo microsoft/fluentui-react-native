@@ -97,6 +97,9 @@ participate in source identity or staging.
 
 ### VoiceOver fixture voice
 
+**Work in progress:** This is an opt-in signed AppKit fixture path. It does
+not capture stock VoiceOver output or qualify React Native macOS Fabric/Paper.
+
 The optional `FURN Silent Fixture Voice` is a first-party
 `AVSpeechSynthesisProviderAudioUnit`. It records the text VoiceOver submits
 to this voice, not stock-voice output or audio playback. It is intentionally

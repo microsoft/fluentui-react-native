@@ -54,6 +54,15 @@ This is the canonical open-work plan under R-PKGDOC-009. Each milestone states
 its outcome and completion condition. As implementation lands, move durable
 contracts into the owning references and remove completed work here.
 
+## Screen-reader announcement capture
+
+[Infrastructure #4549](https://github.com/microsoft/fluentui-react-native/issues/4549)
+tracks the remaining work for [announcement capture](operations.md#announcements):
+invalidate NVDA marks across foreground loss and return, requalify the signed
+VoiceOver fixture, establish a verified Narrator source, and qualify protected
+WDIO and MCP consumers on real desktop endpoints. The current tagged fixtures
+do not establish renderer parity or general application capture.
+
 ## 1. Architecture decision
 
 ### macOS activation and popup polling
