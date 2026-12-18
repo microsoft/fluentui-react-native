@@ -178,7 +178,7 @@ async function pack(runId) {
     const target = targets[i];
     assert(row.testID === target.testID && row.id === target.id && row.story === target.story);
     const result = { ...target, status: row.status };
-    if (row.status === 'clipped') {
+    if (row.status === 'clipped' || row.status === 'unstable') {
       const { frame, rect, width, height, scaleFactor } = row;
       Object.assign(result, { frame, rect, width, height, scaleFactor });
     }

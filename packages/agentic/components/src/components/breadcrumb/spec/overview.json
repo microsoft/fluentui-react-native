@@ -1,5 +1,5 @@
 [
-  { "id": "compact", "caption": "Compact", "requirements": ["BRC-001"] },
-  { "id": "trail", "caption": "Trail", "requirements": ["BRC-001"] },
+  { "id": "compact", "caption": "Compact", "requirements": ["BRC-001"], "width": 132 },
+  { "id": "trail", "caption": "Trail", "requirements": ["BRC-001"], "width": 220 },
   { "id": "narrow", "caption": "Narrow", "requirements": ["BRC-001", "BRC-003"] }
 ]

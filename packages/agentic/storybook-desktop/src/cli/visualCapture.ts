@@ -73,13 +73,39 @@ async function readElement(session: Session, target: CaptureTarget, options: Opt
       throw new CaptureFailure('clipped', { frame, rect });
     return rect;
   };
-  const rect = await measure();
-  await delay(80, undefined, call);
-  if (JSON.stringify(await measure()) !== JSON.stringify(rect)) throw new CaptureFailure('unstable');
-  const { result: image } = await session.capture({ ref: subject.ref, image: true }, call);
+  const stableCapture = async () => {
+    // Intrinsic content can reflow its neighbours after the first native layout.
+    // Retry geometry only, never a changed story, window, or element identity.
+    let rect = await measure();
+    for (let attempt = 0; attempt < 6; attempt++) {
+      await delay(80, undefined, call);
+      const before = await measure();
+      if (JSON.stringify(before) !== JSON.stringify(rect)) {
+        rect = before;
+        continue;
+      }
+      const { result: image } = await session.capture({ ref: subject.ref, image: true }, call);
+      const after = await session.getCurrentStory(call);
+      if (
+        image.scope !== 'element' ||
+        image.ref !== subject.ref ||
+        image.window !== root.window ||
+        subject.window !== root.window ||
+        !after ||
+        after.storyId !== marker.storyId ||
+        after.runId !== marker.runId ||
+        after.previewGeneration !== marker.previewGeneration ||
+        after.connectionEpoch !== marker.connectionEpoch
+      )
+        throw new CaptureFailure('stale');
+      const current = await measure();
+      if (JSON.stringify(current) === JSON.stringify(rect)) return { rect, image };
+      rect = current;
+    }
+    throw new CaptureFailure('unstable', { rect });
+  };
+  const { rect, image } = await stableCapture();
   const { scaleFactor, width, height, sha256, capturedAt } = image;
-  if (image.scope !== 'element' || image.ref !== subject.ref || image.window !== root.window || subject.window !== root.window)
-    throw new CaptureFailure('stale');
   // Observation rounds to logical units. Native crops round outwards to integral pixel boundaries.
   const tolerance = Math.ceil(scaleFactor / 2) + 1;
   if (
@@ -88,16 +114,6 @@ async function readElement(session: Session, target: CaptureTarget, options: Opt
     Math.abs(height - rect.height * scaleFactor) > tolerance
   )
     throw new CaptureFailure('clipped', { rect, width, height, scaleFactor });
-  const after = await session.getCurrentStory(call);
-  if (
-    !after ||
-    after.storyId !== marker.storyId ||
-    after.runId !== marker.runId ||
-    after.previewGeneration !== marker.previewGeneration ||
-    after.connectionEpoch !== marker.connectionEpoch ||
-    JSON.stringify(await measure()) !== JSON.stringify(rect)
-  )
-    throw new CaptureFailure('stale');
   const chunks: Buffer[] = [];
   if (image.image) chunks.push(Buffer.from(image.image, 'base64'));
   else {

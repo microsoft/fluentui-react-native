@@ -63,7 +63,9 @@ for focused smoke cases.
 For selective native image capture use `smoke --<platform> --capture-plan <file>` instead of a full smoke gate.
 The file is a nonempty JSON array of `{ "story": "components-button--overview", "id": "primary", "testID": "visual-button-primary" }`
 records. Use exact platform manifest IDs. Only selected stories render; no authored tests run. The capture
-preview omits the sidebar and addon panel after startup, but still rejects clipped elements. This option cannot
+preview omits the sidebar and addon panel after startup. When layout moves during capture, the runner
+discards the frame and waits for stable bounds within the same selection. Clipped elements, stale references
+and persistent motion still fail. This option cannot
 be combined with `--input` or `--mode stories-and-tests`. The same owned native session checks story identity,
 element visibility and geometry and captures only the specified element. Keep each target inside the preview.
 `capture.json` under the report root records per-target results and relative PNG paths. An incomplete capture
