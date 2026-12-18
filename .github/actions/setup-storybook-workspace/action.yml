@@ -1,0 +1,19 @@
+name: Prepare Storybook workspace
+description: Set up the desktop toolchain and build workspace dependencies after checkout.
+inputs:
+  platform:
+    description: Desktop endpoint (macos, windows or win32)
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: microsoft/react-native-test-app/.github/actions/setup-toolchain@e37c92cfb1fa88eede391cd04a0073658841af33 # 5.4.17
+      with:
+        platform: ${{ inputs.platform == 'win32' && 'windows' || inputs.platform }}
+        node-version: 22
+    - name: Install dependencies
+      shell: bash
+      run: yarn
+    - name: Build packages
+      shell: bash
+      run: yarn build

@@ -49,6 +49,8 @@ Metro, bundle, or CocoaPods work follows `apps/storybook/AGENTS.md`.
   localized visible and spoken output, and the distinction between configured styles and measured layout.
 - Use [native visual review](references/tests-and-stories.md#visual-review-of-native-stories) to inspect edge variants
   separately from automated behavior and accessibility results.
+- Give every implemented component a spec-linked `Overview` and `spec/overview.json` inventory. Review each important
+  appearance as an individual native capture, not a screenshot of the page.
 - When composing a command, verify [naming](references/state-and-accessibility.md#merge-accessibility-deliberately)
   and native activation independently, and export only [supported slots](references/types-and-slots.md#exports).
 - For controlled transitions that can move focus, test [rejected intent](references/state-and-accessibility.md#merge-accessibility-deliberately)

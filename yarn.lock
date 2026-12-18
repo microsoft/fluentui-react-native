@@ -3206,6 +3206,7 @@ __metadata:
     react-native-svg: "npm:^15.12.1"
     react-native-test-app: "catalog:"
     react-native-windows: "npm:^0.81.0"
+    sharp: "npm:^0.35.5"
     storybook: "npm:^10.6.5"
   languageName: unknown
   linkType: soft

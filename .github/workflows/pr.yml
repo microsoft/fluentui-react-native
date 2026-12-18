@@ -198,17 +198,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up toolchain
-        uses: microsoft/react-native-test-app/.github/actions/setup-toolchain@e37c92cfb1fa88eede391cd04a0073658841af33 # 5.4.17
+      - uses: ./.github/actions/setup-storybook-workspace
         with:
           platform: macos
-          node-version: 22
-
-      - name: Install dependencies
-        run: yarn
-
-      - name: Build packages
-        run: yarn build
 
       - name: Set up macOS Desktop Driver
         id: desktop-driver
@@ -217,15 +209,10 @@ jobs:
           platform: macos
           disabled-input-features: physicalClick
 
-      - name: Bundle macOS
-        run: |
-          set -eox pipefail
-          yarn storybook bundle --macos
-        working-directory: apps/storybook
-
-      - name: Pod install
-        run: yarn storybook prep --macos
-        working-directory: apps/storybook
+      - uses: ./.github/actions/prepare-storybook
+        with:
+          platform: macos
+          renderer: fabric
 
       - name: Run through storybook smoke tests
         run: yarn storybook smoke --macos --mode stories-and-tests
@@ -233,15 +220,13 @@ jobs:
         env:
           CCACHE_DISABLE: 1
 
-      - name: Upload macOS Storybook artifacts
+      - uses: ./.github/actions/upload-storybook-diagnostics
         if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Storybook_macos_fabric_${{ github.run_id }}_${{ github.run_attempt }}
-          path: |
-            apps/storybook/artifacts/macos
-            apps/storybook/artifacts/desktop
-            ${{ steps.desktop-driver.outputs.doctor-path }}
+          name: macos_fabric
+          platform: macos
+          doctor-path: ${{ steps.desktop-driver.outputs.doctor-path }}
+          cache-root: ${{ steps.desktop-driver.outputs.cache-root }}
 
   # An advisory pilot outside the aggregate PR check: hosted physical input is not yet qualified (#4441).
   macos-storybook-physical:
@@ -252,17 +237,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up toolchain
-        uses: microsoft/react-native-test-app/.github/actions/setup-toolchain@e37c92cfb1fa88eede391cd04a0073658841af33 # 5.4.17
+      - uses: ./.github/actions/setup-storybook-workspace
         with:
           platform: macos
-          node-version: 22
-
-      - name: Install dependencies
-        run: yarn
-
-      - name: Build packages
-        run: yarn build
 
       - name: Set up macOS Desktop Driver
         id: desktop-driver
@@ -270,13 +247,10 @@ jobs:
         with:
           platform: macos
 
-      - name: Bundle macOS
-        run: yarn storybook bundle --macos
-        working-directory: apps/storybook
-
-      - name: Pod install
-        run: yarn storybook prep --macos
-        working-directory: apps/storybook
+      - uses: ./.github/actions/prepare-storybook
+        with:
+          platform: macos
+          renderer: fabric
 
       - name: Smoke test macOS Storybook physical input
         run: yarn storybook smoke --macos --mode stories-and-tests --input physical
@@ -284,16 +258,13 @@ jobs:
         env:
           CCACHE_DISABLE: 1
 
-      - name: Upload macOS Storybook physical artifacts
+      - uses: ./.github/actions/upload-storybook-diagnostics
         if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Storybook_macos_fabric_physical_${{ github.run_id }}_${{ github.run_attempt }}
-          path: |
-            apps/storybook/artifacts/macos
-            apps/storybook/artifacts/desktop
-            ${{ steps.desktop-driver.outputs.doctor-path }}
-          if-no-files-found: warn
+          name: macos_fabric_physical
+          platform: macos
+          doctor-path: ${{ steps.desktop-driver.outputs.doctor-path }}
+          cache-root: ${{ steps.desktop-driver.outputs.cache-root }}
 
   macos-paper-storybook:
     name: macOS Paper Storybook PR
@@ -303,17 +274,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up toolchain
-        uses: microsoft/react-native-test-app/.github/actions/setup-toolchain@e37c92cfb1fa88eede391cd04a0073658841af33 # 5.4.17
+      - uses: ./.github/actions/setup-storybook-workspace
         with:
           platform: macos
-          node-version: 22
-
-      - name: Install dependencies
-        run: yarn
-
-      - name: Build packages
-        run: yarn build
 
       - name: Set up macOS Desktop Driver
         id: desktop-driver
@@ -322,13 +285,10 @@ jobs:
           platform: macos
           disabled-input-features: physicalClick
 
-      - name: Bundle macOS Paper
-        run: yarn storybook bundle --macos --paper
-        working-directory: apps/storybook
-
-      - name: Pod install (Paper)
-        run: yarn storybook prep --macos --paper
-        working-directory: apps/storybook
+      - uses: ./.github/actions/prepare-storybook
+        with:
+          platform: macos
+          renderer: paper
 
       - name: Run through Paper storybook smoke tests
         run: yarn storybook smoke --macos --paper --mode stories-and-tests
@@ -336,15 +296,13 @@ jobs:
         env:
           CCACHE_DISABLE: 1
 
-      - name: Upload macOS Paper Storybook artifacts
+      - uses: ./.github/actions/upload-storybook-diagnostics
         if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Storybook_macos_paper_${{ github.run_id }}_${{ github.run_attempt }}
-          path: |
-            apps/storybook/artifacts/macos
-            apps/storybook/artifacts/desktop
-            ${{ steps.desktop-driver.outputs.doctor-path }}
+          name: macos_paper
+          platform: macos
+          doctor-path: ${{ steps.desktop-driver.outputs.doctor-path }}
+          cache-root: ${{ steps.desktop-driver.outputs.cache-root }}
 
   ios:
     name: iOS PR
@@ -413,20 +371,7 @@ jobs:
         with:
           platform: windows
 
-      - name: Install Windows App Runtime 1.8
-        shell: pwsh
-        run: |
-          $installer = Join-Path $env:RUNNER_TEMP 'WindowsAppRuntimeInstall-x64.exe'
-          Invoke-WebRequest 'https://aka.ms/windowsappsdk/1.8/1.8.260804001/windowsappruntimeinstall-x64.exe' -OutFile $installer
-          & $installer --quiet
-          if ($LASTEXITCODE -ne 0) {
-            throw "Windows App Runtime installer exited with code $LASTEXITCODE."
-          }
-
-          $runtime = Get-AppxPackage -Name 'Microsoft.WindowsAppRuntime.1.8'
-          if (-not $runtime) {
-            throw 'Microsoft.WindowsAppRuntime.1.8 was not registered for the runner user.'
-          }
+      - uses: ./.github/actions/install-windows-app-runtime
 
       # Register before launch so first-launch crashes are captured.
       - name: Enable crash dumps
@@ -469,17 +414,9 @@ jobs:
         with:
           fetch-depth: 5
 
-      - name: Set up toolchain
-        uses: microsoft/react-native-test-app/.github/actions/setup-toolchain@e37c92cfb1fa88eede391cd04a0073658841af33 # 5.4.17
+      - uses: ./.github/actions/setup-storybook-workspace
         with:
           platform: windows
-          node-version: 22
-
-      - name: Install dependencies
-        run: yarn
-
-      - name: Build packages
-        run: yarn build
 
       - name: Set up Windows Desktop Driver
         id: desktop-driver
@@ -490,45 +427,22 @@ jobs:
           run-native-runner-contract: 'true'
           disabled-input-features: keyboard,physicalClick,wheel
 
-      - name: Prep Windows Storybook
-        run: yarn storybook prep --windows
-        working-directory: apps/storybook
-
-      - name: Install Windows App Runtime 1.8
-        shell: pwsh
-        run: |
-          $installer = Join-Path $env:RUNNER_TEMP 'WindowsAppRuntimeInstall-x64.exe'
-          Invoke-WebRequest 'https://aka.ms/windowsappsdk/1.8/1.8.260804001/windowsappruntimeinstall-x64.exe' -OutFile $installer
-          & $installer --quiet
-          if ($LASTEXITCODE -ne 0) {
-            throw "Windows App Runtime installer exited with code $LASTEXITCODE."
-          }
-
-          $runtime = Get-AppxPackage -Name 'Microsoft.WindowsAppRuntime.1.8'
-          if (-not $runtime) {
-            throw 'Microsoft.WindowsAppRuntime.1.8 was not registered for the runner user.'
-          }
+      - uses: ./.github/actions/prepare-storybook
+        with:
+          platform: windows
+          renderer: fabric
 
       - name: Smoke test Windows Storybook
         run: yarn storybook smoke --windows --mode stories-and-tests --input accessible
         working-directory: apps/storybook
 
-      - name: Upload Windows Storybook artifacts
+      - uses: ./.github/actions/upload-storybook-diagnostics
         if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Storybook_windows_fabric_${{ github.run_id }}_${{ github.run_attempt }}
-          path: |
-            apps/storybook/artifacts/windows
-            apps/storybook/artifacts/desktop
-            artifacts/desktop/f11/native-runner-jest.json
-            artifacts/desktop/f11/native-*/evidence.json
-            artifacts/desktop/f11/native-*/*/run.json
-            artifacts/desktop/f11/native-*/*/events.jsonl
-            ${{ steps.desktop-driver.outputs.doctor-path }}
-            ${{ steps.desktop-driver.outputs.cache-root }}/v1/artifacts/**/build.log
-            ${{ steps.desktop-driver.outputs.cache-root }}/v1/diagnostics/**
-          if-no-files-found: warn
+          name: windows_fabric
+          platform: windows
+          doctor-path: ${{ steps.desktop-driver.outputs.doctor-path }}
+          cache-root: ${{ steps.desktop-driver.outputs.cache-root }}
 
   win32:
     name: Win32 PR
@@ -586,17 +500,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up toolchain
-        uses: microsoft/react-native-test-app/.github/actions/setup-toolchain@e37c92cfb1fa88eede391cd04a0073658841af33 # 5.4.17
+      - uses: ./.github/actions/setup-storybook-workspace
         with:
-          platform: windows
-          node-version: 22
-
-      - name: Install dependencies
-        run: yarn
-
-      - name: Build packages
-        run: yarn build
+          platform: win32
 
       - name: Set up Win32 Desktop Driver
         id: desktop-driver
@@ -606,26 +512,22 @@ jobs:
           run-native-runner-contract: 'true'
           disabled-input-features: keyboard,physicalClick,wheel
 
+      - uses: ./.github/actions/prepare-storybook
+        with:
+          platform: win32
+          renderer: paper
+
       - name: Smoke test Win32 Storybook
         run: yarn storybook smoke --win32 --mode stories-and-tests --input accessible
         working-directory: apps/storybook
 
-      - name: Upload Win32 Storybook artifacts
+      - uses: ./.github/actions/upload-storybook-diagnostics
         if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Storybook_win32_paper_accessible_${{ github.run_id }}_${{ github.run_attempt }}
-          path: |
-            apps/storybook/artifacts/win32
-            apps/storybook/artifacts/desktop
-            artifacts/desktop/f11/native-runner-jest.json
-            artifacts/desktop/f11/native-*/evidence.json
-            artifacts/desktop/f11/native-*/*/run.json
-            artifacts/desktop/f11/native-*/*/events.jsonl
-            ${{ steps.desktop-driver.outputs.doctor-path }}
-            ${{ steps.desktop-driver.outputs.cache-root }}/v1/artifacts/**/build.log
-            ${{ steps.desktop-driver.outputs.cache-root }}/v1/diagnostics/**
-          if-no-files-found: warn
+          name: win32_paper_accessible
+          platform: win32
+          doctor-path: ${{ steps.desktop-driver.outputs.doctor-path }}
+          cache-root: ${{ steps.desktop-driver.outputs.cache-root }}
 
   # An advisory pilot outside the aggregate PR check: hosted physical input is not yet qualified (#4349).
   win32-storybook-physical:
@@ -636,17 +538,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up toolchain
-        uses: microsoft/react-native-test-app/.github/actions/setup-toolchain@e37c92cfb1fa88eede391cd04a0073658841af33 # 5.4.17
+      - uses: ./.github/actions/setup-storybook-workspace
         with:
-          platform: windows
-          node-version: 22
-
-      - name: Install dependencies
-        run: yarn
-
-      - name: Build packages
-        run: yarn build
+          platform: win32
 
       - name: Set up Win32 Desktop Driver
         id: desktop-driver
@@ -654,22 +548,22 @@ jobs:
         with:
           platform: win32
 
+      - uses: ./.github/actions/prepare-storybook
+        with:
+          platform: win32
+          renderer: paper
+
       - name: Smoke test Win32 Storybook
         run: yarn storybook smoke --win32 --mode stories-and-tests --input physical
         working-directory: apps/storybook
 
-      - name: Upload Win32 Storybook artifacts
+      - uses: ./.github/actions/upload-storybook-diagnostics
         if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Storybook_win32_paper_physical_${{ github.run_id }}_${{ github.run_attempt }}
-          path: |
-            apps/storybook/artifacts/win32
-            apps/storybook/artifacts/desktop
-            ${{ steps.desktop-driver.outputs.doctor-path }}
-            ${{ steps.desktop-driver.outputs.cache-root }}/v1/artifacts/**/build.log
-            ${{ steps.desktop-driver.outputs.cache-root }}/v1/diagnostics/**
-          if-no-files-found: warn
+          name: win32_paper_physical
+          platform: win32
+          doctor-path: ${{ steps.desktop-driver.outputs.doctor-path }}
+          cache-root: ${{ steps.desktop-driver.outputs.cache-root }}
 
   check-changesets:
     name: Check for Changesets

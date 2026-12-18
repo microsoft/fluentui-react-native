@@ -44,6 +44,9 @@ Package agents should start from [AGENTS.md](AGENTS.md).
 
 ## Responsibilities
 
+Use [selective native capture](references/commands.md) to collect individual named story elements without running
+the full catalog or authored behavior tests.
+
 - This package owns Storybook-specific configuration, story extraction,
   authenticated channel orchestration, isolated callback execution, and
   platform-specific Storybook lifecycles.

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 
-import { createDesktopDriverClient } from '@fluentui-react-native/desktop-driver/client';
+import { createDesktopDriverClient, type DesktopSessionClient } from '@fluentui-react-native/desktop-driver/client';
 
 import { preparePhysicalWindow, type readMacOSVisibleScreenFrames } from './physicalWindow.js';
 
@@ -12,6 +12,7 @@ export async function connectStoryTraversal(options: {
   signal: AbortSignal;
   fetch?: typeof globalThis.fetch;
   input?: 'accessible' | 'physical';
+  capture?: boolean;
   visibleScreenFrames?: typeof readMacOSVisibleScreenFrames;
 }) {
   const client = createDesktopDriverClient({
@@ -38,6 +39,9 @@ export async function connectStoryTraversal(options: {
       AbortSignal.timeout(30_000),
     );
   try {
+    if (options.capture) {
+      await session.command('POST', '/window/rect', { width: 1120, height: 840 }, options.signal);
+    }
     if (options.platform === 'macos' && options.input === 'physical') {
       await preparePhysicalWindow(session, AbortSignal.any([options.signal, AbortSignal.timeout(10_000)]), options.visibleScreenFrames);
     }
@@ -70,13 +74,13 @@ export async function connectStoryTraversal(options: {
       const windows = await session.command<string[]>('GET', '/window/handles', undefined, options.signal);
       if (!windows.length) throw new Error('The native smoke application has no live windows.');
     },
-    select: async (storyId: string, timeoutMs: number) => {
+    select: async (storyId: string, timeoutMs: number, onSelected?: (session: DesktopSessionClient) => Promise<void>) => {
       const signal = AbortSignal.any([options.signal, AbortSignal.timeout(timeoutMs)]);
       do {
         signal.throwIfAborted();
         try {
           await session.command('POST', '/furn/story', { storyId, requestId: randomUUID(), runId: randomUUID() }, signal);
-          return;
+          break;
         } catch (error) {
           // Only initial bridge absence proves that nothing was dispatched. Never retry uncertain navigation.
           if (
@@ -93,6 +97,7 @@ export async function connectStoryTraversal(options: {
         }
       } while (!signal.aborted);
       signal.throwIfAborted();
+      await onSelected?.(session);
     },
   };
 }

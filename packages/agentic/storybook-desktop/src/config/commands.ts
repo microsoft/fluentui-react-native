@@ -24,6 +24,8 @@ export type DesktopSmokeRunOptions = {
    * @default "stories"
    */
   mode?: DesktopSmokeMode;
+  /** Native render-only selection. Does not qualify full catalog traversal. */
+  capturePlan?: string;
   input?: 'accessible' | 'physical';
 };
 

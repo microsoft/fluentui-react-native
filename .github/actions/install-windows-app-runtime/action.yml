@@ -1,0 +1,17 @@
+name: Install Windows App Runtime
+description: Install and verify the Windows Fabric runtime for the runner user.
+runs:
+  using: composite
+  steps:
+    - name: Install Windows App Runtime 1.8
+      shell: pwsh
+      run: |
+        $installer = Join-Path $env:RUNNER_TEMP 'WindowsAppRuntimeInstall-x64.exe'
+        Invoke-WebRequest 'https://aka.ms/windowsappsdk/1.8/1.8.260804001/windowsappruntimeinstall-x64.exe' -OutFile $installer
+        & $installer --quiet
+        if ($LASTEXITCODE -ne 0) {
+          throw "Windows App Runtime installer exited with code $LASTEXITCODE."
+        }
+        if (-not (Get-AppxPackage -Name 'Microsoft.WindowsAppRuntime.1.8')) {
+          throw 'Microsoft.WindowsAppRuntime.1.8 was not registered for the runner user.'
+        }

@@ -16,6 +16,7 @@
     "storybook-server": "storybook-desktop server",
     "desktop-driver": "desktop-driver",
     "desktop-test": "desktop-test",
+    "visuals": "node scripts/visuals.mjs",
     "prebuild": "sb-rn-get-stories --config-path src",
     "lint": "fluentui-scripts lint",
     "format": "fluentui-scripts format"
@@ -53,6 +54,7 @@
     "cross-env": "catalog:",
     "metro": "^0.83.8",
     "react-native-test-app": "catalog:",
+    "sharp": "^0.35.5",
     "storybook": "^10.6.5"
   },
   "furn": {

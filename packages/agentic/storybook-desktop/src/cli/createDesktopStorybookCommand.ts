@@ -50,7 +50,7 @@ type DriverFlags = ServerFlags & {
   input?: 'accessible' | 'physical';
 };
 type ManifestFlags = PlatformFlags & { out?: string };
-type SmokeFlags = PlatformFlags & { mode: DesktopSmokeMode; input?: 'accessible' | 'physical' };
+type SmokeFlags = PlatformFlags & { mode: DesktopSmokeMode; input?: 'accessible' | 'physical'; capturePlan?: string };
 type BuildDriverFlags = PlatformFlags & DesktopStorybookBuildDriverOptions;
 type PrepFlags = PlatformFlags & { driver: DesktopStorybookPrepOptions['driver'] };
 type GetApi = (flags: PlatformFlags) => Promise<DesktopStorybookCli>;
@@ -502,6 +502,7 @@ function addActionCommand(
 function addSmokeCommand(program: Command, getApi: GetApi, executeAction: ExecuteAction): void {
   const command = program
     .command('smoke')
+    .option('--capture-plan <file>', 'render only the native stories in a JSON element capture plan')
     .description('Launch the app, traverse every story, optionally run authored tests, and shut the app down.')
     .addOption(
       new Option('--mode <mode>', 'coverage mode: traverse stories only, or traverse stories and run authored tests')
@@ -515,7 +516,9 @@ function addSmokeCommand(program: Command, getApi: GetApi, executeAction: Execut
       throw new InvalidArgumentError('--input requires --mode stories-and-tests.');
     }
     const api = await getApi(flags);
-    await executeAction(() => api.smoke(resolvePlatform(flags, api), { mode: flags.mode, input: flags.input }));
+    await executeAction(() =>
+      api.smoke(resolvePlatform(flags, api), { mode: flags.mode, input: flags.input, capturePlan: flags.capturePlan }),
+    );
   });
 }
 
