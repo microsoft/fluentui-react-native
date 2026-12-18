@@ -68,18 +68,22 @@ private final class FixtureVoice: AVSpeechSynthesisProviderAudioUnit {
 }
 
 /// One stream per voice instance. The audio render callback never performs IPC or retains text.
-private final class FixtureSpeechPublisher {
+final class FixtureSpeechPublisher {
   let render: UnsafeMutablePointer<FurnFixtureRenderState>
   private let lock = NSLock()
+  private let connect: () -> Int32?
   private var socket: Int32 = -1
   private var sequence: UInt64 = 0
+  private var pendingEnd: (tag: VoiceCaptureChannel.Tag, timer: DispatchSourceTimer, deadline: DispatchTime)?
 
-  init?() {
+  init?(connect: @escaping () -> Int32? = FixtureSpeechPublisher.connectToHelper) {
     guard let render = FurnFixtureRenderCreate() else { return nil }
     self.render = render
+    self.connect = connect
   }
 
   deinit {
+    finishEnd()
     disconnect()
     FurnFixtureRenderDestroy(render)
   }
@@ -87,21 +91,55 @@ private final class FixtureSpeechPublisher {
   func publish(_ tagged: VoiceCaptureChannel.Tag?) {
     lock.lock()
     defer { lock.unlock() }
+    finishEnd()
     FurnFixtureRenderBegin(render)
     if let tagged, tagged.kind == .begin {
       disconnect()
-      guard connect() else { return }
+      guard let fd = connect() else { return }
+      socket = fd
+      sequence = 0
+    }
+    if let tagged, tagged.kind == .end {
+      guard socket >= 0 else { return }
+      // Observe the atomic render state off the audio thread, even if VoiceOver never calls cancel.
+      let timer = DispatchSource.makeTimerSource(queue: .global())
+      pendingEnd = (tagged, timer, .now() + .seconds(15))
+      timer.setEventHandler { [weak self] in self?.checkEnd() }
+      timer.schedule(deadline: .now(), repeating: .milliseconds(5))
+      timer.resume()
+      return
     }
     send(kind: tagged?.kind ?? .foreign, token: tagged?.token, ordinal: tagged?.ordinal, phrase: tagged?.phrase)
-    if tagged?.kind == .end { disconnect() }
   }
 
   func cancel() {
     lock.lock()
     defer { lock.unlock() }
-    if FurnFixtureRenderCancel(render) {
+    if pendingEnd != nil {
+      finishEnd()
+    } else if FurnFixtureRenderCancel(render) {
       send(kind: .cancelled, token: nil, ordinal: nil, phrase: nil)
     }
+  }
+
+  private func checkEnd() {
+    lock.lock()
+    defer { lock.unlock() }
+    guard let pendingEnd, FurnFixtureRenderIsDone(render) || .now() >= pendingEnd.deadline else { return }
+    finishEnd()
+  }
+
+  private func finishEnd() {
+    guard let pendingEnd else { return }
+    self.pendingEnd = nil
+    pendingEnd.timer.cancel()
+    // Cancellation and the last render compete for the same pending generation.
+    if FurnFixtureRenderCancel(render) {
+      send(kind: .cancelled, token: nil, ordinal: nil, phrase: nil)
+    } else {
+      send(kind: .end, token: pendingEnd.tag.token, ordinal: pendingEnd.tag.ordinal, phrase: nil)
+    }
+    disconnect()
   }
 
   private func send(kind: VoiceCaptureChannel.Kind, token: String?, ordinal: Int?, phrase: String?) {
@@ -118,23 +156,21 @@ private final class FixtureSpeechPublisher {
     if written != data.count { disconnect() }
   }
 
-  private func connect() -> Bool {
+  private static func connectToHelper() -> Int32? {
     let bundle = Bundle(for: FixtureVoiceFactory.self)
     guard let directory = VoiceCaptureChannel.directory(bundle: bundle),
       var address = VoiceCaptureChannel.socketAddress(directory.appendingPathComponent(VoiceCaptureChannel.socketName).path)
-    else { return false }
+    else { return nil }
     let fd = Darwin.socket(AF_UNIX, SOCK_STREAM, 0)
-    guard fd >= 0 else { return false }
+    guard fd >= 0 else { return nil }
     guard VoiceCaptureChannel.setSocketFlags(fd),
       VoiceCaptureChannel.withAddress(&address, { Darwin.connect(fd, $0, $1) }) == 0,
       VoiceCaptureChannel.isHelperPeer(fd, voice: bundle)
     else {
       Darwin.close(fd)
-      return false
+      return nil
     }
-    socket = fd
-    sequence = 0
-    return true
+    return fd
   }
 
   private func disconnect() {

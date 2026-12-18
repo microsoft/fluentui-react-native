@@ -4,4 +4,4 @@
 '@fluentui-react-native/desktop-mcp': patch
 ---
 
-Add the shared screen reader capture contract, protected WDIO and MCP reads, and per-endpoint and per-reader speech snapshots. Native providers must be implemented and qualified separately.
+Add the shared screen reader capture contract, protected WDIO and MCP reads, and per-endpoint and per-reader speech snapshots. Release interrupted captures without requiring session deletion. Native providers must be implemented and qualified separately.

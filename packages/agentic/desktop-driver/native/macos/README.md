@@ -181,9 +181,10 @@ No socket is opened until a mark; it is released after reading, on close or
 helper exit, or at expiry. The helper checks the exact application/window and
 VoiceOver incarnation. The stream exports a complete result only when the
 authenticated begin/end boundaries and all ordinals arrive without a sequence
-gap, interrupted render or overflow. VoiceOver may call cancel after a render
-has already completed; that cleanup does not interrupt the capture. Untagged
-or foreign content is withheld.
+gap, interrupted render or overflow. The voice sends the end boundary only
+after the final render completes. Cancellation before that point reports a
+gap; cancellation afterward is normal cleanup. Untagged or foreign content
+is withheld.
 This profile does not infer general app attribution, capture a user's stock
 VoiceOver output, or claim support for macOS Fabric or Paper story snapshots.
 

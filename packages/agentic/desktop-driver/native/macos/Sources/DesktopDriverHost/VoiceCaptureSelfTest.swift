@@ -27,6 +27,13 @@ extension SelfTestRunner {
     check(transcript.result?["complete"] as? Bool == true, "VoiceOver completes only at the authenticated end boundary")
     check(transcript.result?["phrases"] as? [String] == [phrase, phrase], "VoiceOver preserves identical repeated requests")
 
+    var interrupted = VoiceCaptureTranscript(fixtureToken: token, maxEntries: 2, maxBytes: 32)
+    interrupted.record(event(1, .begin))
+    interrupted.record(event(2, .cancelled))
+    interrupted.record(event(3, .end, 0))
+    check(interrupted.result?["truncation"] as? String == "gap" && interrupted.result?["complete"] as? Bool == false,
+      "VoiceOver cannot complete an interrupted final render")
+
     var foreign = VoiceCaptureTranscript(fixtureToken: token, maxEntries: 2, maxBytes: 32)
     foreign.record(event(1, .begin))
     foreign.record(event(2, .phrase, 1, phrase))
@@ -110,6 +117,10 @@ extension SelfTestRunner {
       let next = try VoiceCaptureListener.open(root)
       defer { next.close() }
       check(!first.active && next.active, "VoiceOver capture expiry releases the desktop lease without another command")
+      next.close()
+      let replacement = try VoiceCaptureListener.open(root)
+      defer { replacement.close() }
+      check(!next.active && replacement.active, "VoiceOver capture close releases the desktop lease immediately")
     } catch {
       check(false, "VoiceOver capture socket ownership and expiry")
     }

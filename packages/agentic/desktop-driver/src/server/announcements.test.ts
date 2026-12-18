@@ -10,13 +10,13 @@ const phrase = 'Fixture checkbox, checked.';
 async function fixture({ beta = false, authorized = true, protectedService = true, content = 'allow' as 'allow' | 'deny' } = {}) {
   const capture = {
     modes: ['latest', 'ordered'],
-    mark: jest.fn(async (_window, mode) => ({ available: true as const, cursor: mode })),
+    mark: jest.fn(async (_window, mode, _signal: AbortSignal) => ({ available: true as const, cursor: mode })),
     read: jest.fn(async (_window, _cursor, mode) =>
       mode === 'ordered'
         ? { available: true as const, phrases: [phrase, phrase], complete: true, truncation: null }
         : { available: true as const, phrases: [phrase], complete: false, truncation: 'sampled' as const },
     ),
-    close: jest.fn(async () => undefined),
+    close: jest.fn(async (_signal: AbortSignal) => undefined),
   } satisfies DesktopAnnouncementCapture;
   const openAnnouncements = jest.fn(async () => ({ available: true as const, capture }));
   const host = Object.assign(new FakeDesktopHost({ endpoint: 'windows' }), { openAnnouncements });
@@ -128,6 +128,55 @@ describe('shared screen reader capture', () => {
       });
     } finally {
       await server.close();
+    }
+  });
+
+  test('a disconnected mark drains its late acquisition before another helper marks, without deleting the session', async () => {
+    const first = await fixture();
+    const second = await fixture();
+    const caller = new AbortController();
+    const acquired = Promise.withResolvers<void>();
+    const aborted = Promise.withResolvers<void>();
+    const settle = Promise.withResolvers<void>();
+    let held = false;
+    first.capture.mark.mockImplementationOnce(async (_window, mode, signal) => {
+      held = true;
+      signal.addEventListener('abort', () => aborted.resolve(), { once: true });
+      acquired.resolve();
+      await settle.promise;
+      return { available: true, cursor: mode };
+    });
+    first.capture.close.mockImplementationOnce(async (signal) => {
+      signal.throwIfAborted();
+      held = false;
+      return undefined;
+    });
+    second.capture.mark.mockImplementationOnce(async (_window, mode) => {
+      if (held) throw new Error('The desktop is still held by the first helper.');
+      return { available: true, cursor: mode };
+    });
+    try {
+      const session = await first.open();
+      const other = await second.open();
+      const mark = { action: 'mark', mode: 'ordered' };
+      const pending = session.operation('announcements', mark, { signal: caller.signal });
+      try {
+        await Promise.race([acquired.promise, pending]);
+        caller.abort();
+        await expect(pending).rejects.toThrow();
+        await aborted.promise;
+        expect(first.capture.close).not.toHaveBeenCalled();
+      } finally {
+        caller.abort();
+        settle.resolve();
+        await pending.catch(() => undefined);
+      }
+      await expect(session.journal()).resolves.toMatchObject({
+        result: { entries: [{ operation: 'announcements', error: { reason: 'cancelled' } }] },
+      });
+      await expect(other.operation('announcements', mark)).resolves.toMatchObject({ result: { complete: true } });
+    } finally {
+      await Promise.all([first.server.close(), second.server.close()]);
     }
   });
 

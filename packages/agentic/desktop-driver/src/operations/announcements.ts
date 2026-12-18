@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 
 import { announcementLimits } from '../host/announcements.js';
-import type { AnnouncementMode, AnnouncementReadBudget, AnnouncementSample } from '../host/announcements.js';
+import type { AnnouncementMode, AnnouncementReadBudget, AnnouncementSample, DesktopAnnouncementCapture } from '../host/announcements.js';
 import {
   announcementIdentityFields,
   announcementModeSchema,
@@ -63,7 +63,7 @@ export const announcementsOperation = registerOperation({
       state.announcementMark = undefined;
       const expiresAt = performance.now() + announcementLimits.markAgeMs;
       const result = announcementProviderMarkSchema.safeParse(
-        await captureCommand(runtime, (signal) => source.capture.mark(windowId, request.mode, signal)),
+        await captureCommand(runtime, source.capture, (signal) => source.capture.mark(windowId, request.mode, signal)),
       );
       if (!result.success) throw invalidProviderResult();
       if (result.data.available === false) throw unavailable(result.data.reason);
@@ -93,7 +93,7 @@ export const announcementsOperation = registerOperation({
     const { maxEntries, maxBytes, waitMs } = request;
     const budget = { maxEntries, maxBytes, waitMs };
     const result = announcementProviderReadSchema.safeParse(
-      await captureCommand(runtime, (signal) => source.capture.read(windowId, mark.cursor, mark.mode, budget, signal)),
+      await captureCommand(runtime, source.capture, (signal) => source.capture.read(windowId, mark.cursor, mark.mode, budget, signal)),
     );
     if (!result.success) throw invalidProviderResult();
     if (result.data.available === false) throw unavailable(result.data.reason);
@@ -112,10 +112,20 @@ function invalidProviderResult() {
   return operationError('unknown error', 'invalid-announcement-result', 'The screen reader provider returned an invalid result.');
 }
 
-async function captureCommand<T>(runtime: OperationRuntime, read: (signal: AbortSignal) => Promise<T>): Promise<T> {
+async function captureCommand<T>(
+  runtime: OperationRuntime,
+  capture: DesktopAnnouncementCapture,
+  run: (signal: AbortSignal) => Promise<T>,
+): Promise<T> {
   try {
-    return await runtime.command('Capturing screen reader announcements', read);
+    return await runtime.command('Capturing screen reader announcements', run);
   } catch {
+    // A cancelled command can settle after the helper acquired the desktop, without returning its cursor.
+    try {
+      await runtime.cleanup('Closing screen reader capture', (signal) => capture.close(signal));
+    } catch {
+      throw operationError('unknown error', 'announcement-cleanup-failed', 'Screen reader capture cleanup did not settle.');
+    }
     if (runtime.signal.aborted) {
       throw operationError('unknown error', 'cancelled', 'The screen reader capture was cancelled.');
     }

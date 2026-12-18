@@ -82,6 +82,34 @@ test('rejects a cached fixture with the host and voice profiles exchanged', () =
   }
 });
 
+bundleTest('distinguishes cancellation before the final render from cleanup after it', () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'furn-voice-render-'));
+  try {
+    const executable = path.join(directory, 'FixtureVoiceTest');
+    const build = spawnSync(
+      'xcrun',
+      [
+        'swiftc',
+        '-target',
+        'arm64-apple-macos14.0',
+        '-import-objc-header',
+        'native/macos/SpeechVoice/FixtureRenderState.h',
+        'native/macos/SpeechVoice/FixtureVoice.swift',
+        'native/macos/Sources/DesktopDriverHost/VoiceCaptureChannel.swift',
+        'native/macos/fixtures/FixtureVoiceTest.swift',
+        '-o',
+        executable,
+      ],
+      { encoding: 'utf8', timeout: 120_000 },
+    );
+    if (build.status !== 0) throw build.error ?? new Error(build.stderr);
+    const run = spawnSync(executable, [], { encoding: 'utf8', timeout: 10_000 });
+    if (run.status !== 0) throw run.error ?? new Error(run.stderr);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 bundleTest('builds and resolves the optional signed VoiceOver companion without registering it', async () => {
   const cacheRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'furn-voiceover-artifact-'));
   try {

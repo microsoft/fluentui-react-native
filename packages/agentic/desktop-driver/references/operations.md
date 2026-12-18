@@ -470,6 +470,9 @@ fields and `phrases`, `complete` and `truncation`. `maxEntries` (default 32),
 set within their ranges. A mark expires after 15 seconds at most, is consumed by
 a read, and is invalid after another mark, a window or preview replacement,
 handoff, or session close. A read does not open a reader or replay an interaction.
+If a client disconnects during a mark or read, the driver waits for the command
+to settle and closes that capture before the session's next command. The client
+does not need to delete the session to release the desktop.
 
 Only a complete `ordered` result supports exact snapshots or silence assertions.
 `latest` is a one-phrase sample, never a complete transcript. No unknown or

@@ -38,6 +38,10 @@ static inline unsigned long long FurnFixtureRenderSnapshot(FurnFixtureRenderStat
   return atomic_load_explicit(&state->value, memory_order_relaxed);
 }
 
+static inline bool FurnFixtureRenderIsDone(FurnFixtureRenderState *state) {
+  return (FurnFixtureRenderSnapshot(state) & FurnFixtureRenderPhaseMask) == FurnFixtureRenderDone;
+}
+
 static inline void FurnFixtureRenderComplete(FurnFixtureRenderState *state, unsigned long long snapshot) {
   if ((snapshot & FurnFixtureRenderPhaseMask) == FurnFixtureRenderPending) {
     unsigned long long done = (snapshot & ~(unsigned long long)FurnFixtureRenderPhaseMask) | FurnFixtureRenderDone;
