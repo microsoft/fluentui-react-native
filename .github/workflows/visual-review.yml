@@ -3,33 +3,30 @@ on:
   workflow_run:
     workflows: [Visual capture]
     types: [completed]
-  workflow_dispatch:
-    inputs:
-      run:
-        description: Capture run ID from the reviewed report
-        required: true
-      digest:
-        description: Approved change digest from the PR comment
-        required: true
 
 permissions:
   actions: read
   contents: read
   pull-requests: write
 
+concurrency:
+  group: visual-review-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
 jobs:
   review:
     if: >-
+      github.repository == 'microsoft/fluentui-react-native' &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
-      (github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled'))
+      github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled'
     runs-on: ubuntu-latest
     env:
-      CAPTURE_RUN: ${{ inputs.run || github.event.workflow_run.id }}
+      CAPTURE_RUN: ${{ github.event.workflow_run.id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
         with:
@@ -45,7 +42,6 @@ jobs:
         id: review
         env:
           GH_TOKEN: ${{ github.token }}
-          APPROVED_DIGEST: ${{ inputs.digest }}
         run: node .github/scripts/visual-review.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.review.outputs.ready == 'true'
@@ -53,8 +49,8 @@ jobs:
           name: visual-review-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/review
           retention-days: 14
-      - name: Authorize approved baseline changes
-        if: github.event_name == 'workflow_dispatch' && steps.review.outputs.ready == 'true'
+      - name: Authorize the verified same-repository branch update
+        if: steps.review.outputs.publish == 'true' && github.event.workflow_run.head_repository.full_name == github.repository
         id: app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -63,7 +59,12 @@ jobs:
           permission-contents: write
           permission-pull-requests: read
       - name: Update screenshots
-        if: github.event_name == 'workflow_dispatch' && steps.review.outputs.ready == 'true'
+        if: steps.app.outcome == 'success'
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: node .github/scripts/visual-review.mjs push
+      - name: Report visual changes against the PR base
+        if: steps.review.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/visual-review.mjs comment

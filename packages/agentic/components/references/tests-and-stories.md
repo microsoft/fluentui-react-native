@@ -334,10 +334,12 @@ In this repository run `yarn visuals plan macos` in `apps/storybook` after gener
 Inspect `artifacts/visual/plan.json` before running `yarn storybook smoke --macos --capture-plan artifacts/visual/plan.json`
 on a prepared host. Use the matching endpoint and renderer throughout. The independent Visual capture workflow
 selects affected families and their consumers. Shared changes and manual dispatch select all inventories.
-Only approved PNGs belong in `spec/visuals/<endpoint>-<renderer>/<arch>/light/<scale>x/<id>.png`, outside npm
-contents. Review the gallery before dispatching Review visual captures with the reported run and digest.
-Fork contributors can apply the downloaded binary patch with `git apply --check` then `git apply`.
-Do not replace a baseline just because the pipeline produced a different image.
+Static baseline PNGs live in `spec/visuals/<endpoint>-<renderer>/<arch>/light/<scale>x/<id>.png`, outside npm
+contents. After a successful capture the trusted default-branch workflow commits changed static images to the
+same-repository PR branch, not to the base. Its screenshot-only commit does not trigger another capture.
+Inspect the expandable before/after sections against the PR base before approving the PR. A bot commit is not
+design sign-off. Missing captures are not deletions. Fork contributors can apply the downloaded binary patch
+with `git apply --check` then `git apply`.
 
 Reuse the behavior fixture for visual review when it shows the required variants at a usable size. Include the
 edge cases that a default preview would miss: the smallest and largest density, wrapped text, disabled chrome,

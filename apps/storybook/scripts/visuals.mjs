@@ -90,7 +90,7 @@ function selection(families, base, head) {
   assert(/^[0-9a-f]{40}$/.test(base) && /^[0-9a-f]{40}$/.test(head));
   const files = git('diff', '--no-renames', '--name-only', '-z', `${base}...${head}`, '--').split('\0').filter(Boolean);
   if (
-    git('log', '-1', '--format=%s', head) === 'Update reviewed component screenshots' &&
+    git('log', '-1', '--format=%s', head) === 'Update component screenshots' &&
     git('diff', '--name-only', '-z', `${head}^`, head, '--')
       .split('\0')
       .filter(Boolean)
