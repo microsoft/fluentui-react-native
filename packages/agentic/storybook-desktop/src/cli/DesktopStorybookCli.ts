@@ -79,6 +79,7 @@ import { decideWdioSelection, describeWdioExclusions, listWdioSelection } from '
 import type { WdioSelectionContext } from '../testing/selection.js';
 import { resolveWdioOptions, type DesktopStorybookWdioOptions } from '../config/wdio.js';
 import { connectStoryTraversal } from './storyTraversal.js';
+import { readCapturePlan, captureVariations, type CaptureTarget } from './visualCapture.js';
 import { preparePhysicalWindow } from './physicalWindow.js';
 
 type ResolvedDesktopStorybookInstance = DesktopStorybookInstance & {
@@ -837,6 +838,9 @@ export class DesktopStorybookCli {
   async smoke(platform: Platforms, options: DesktopSmokeRunOptions = {}): Promise<void> {
     const mode = resolveSmokeMode(options.mode);
     const smoke = this.config.getSmokeOptions(platform);
+    if (options.capturePlan !== undefined && (mode !== 'stories' || !smoke || !smoke.native || !this.reporter || options.input)) {
+      throw new Error('A capture plan requires native render-only smoke with a run reporter.');
+    }
     if (smoke === false) {
       throw unsupportedAction('smoke', platform);
     }
@@ -844,8 +848,9 @@ export class DesktopStorybookCli {
       if (smoke.native.kind !== platform || smoke.command || smoke.stop) {
         throw new Error('Native smoke requires a matching endpoint and cannot delegate lifecycle commands.');
       }
+      const captures = options.capturePlan === undefined ? undefined : readCapturePlan(options.capturePlan);
       const instance = await this.resolveSmokeInstance(platform, smoke, 'stories-and-tests', options.input);
-      await this.runNativeSmokeLifecycle(platform, smoke, instance, mode, options.input);
+      await this.runNativeSmokeLifecycle(platform, smoke, instance, mode, options.input, captures);
       return;
     }
     if (smoke?.command) {
@@ -1033,6 +1038,7 @@ export class DesktopStorybookCli {
     instance: ResolvedDesktopStorybookInstance,
     mode: DesktopSmokeMode,
     input?: 'accessible' | 'physical',
+    captures?: CaptureTarget[],
   ): Promise<void> {
     const native = smoke.native!;
     const failures: unknown[] = [];
@@ -1147,6 +1153,7 @@ export class DesktopStorybookCli {
           fetch: this.fetch,
           signal: this.services.controller.signal,
           input,
+          ...(captures ? { capture: true } : {}),
         });
         let failure: unknown;
         try {
@@ -1181,18 +1188,41 @@ export class DesktopStorybookCli {
             ),
           );
         }
-        await this.operation('Render stories', (operation) =>
+        const selected = captures && new Set(captures.map(({ story }) => story));
+        if (captures && selected) {
+          for (const id of selected) {
+            if (!index.entries.some((entry) => entry.id === id)) throw new Error(`Unknown capture story: ${id}`);
+          }
+        }
+        const capture =
+          captures &&
+          this.reporter &&
+          captureVariations(captures, this.reporter, {
+            platform,
+            renderer: this.renderer(platform),
+            prefix: this.config.testIDPrefix,
+            signal: this.services.controller.signal,
+          });
+        await this.operation(capture ? 'Capture variations' : 'Render stories', (operation) =>
           this.renderEveryStory(
             operation,
             serverUrl,
             smoke.settleMs ?? 0,
             smoke.initialRenderTimeoutMs ?? smoke.startupTimeoutMs,
-            traversal.select,
+            capture
+              ? (id, timeout) =>
+                  traversal.select(id, timeout, async (session) => {
+                    if (smoke.settleMs) await delay(smoke.settleMs, this.services.controller.signal);
+                    await capture.collect(id, session);
+                  })
+              : traversal.select,
             native.kind === 'win32' ? native.requiredStoryIds : undefined,
             native.kind === 'win32',
+            selected,
           ),
         );
         await traversal.assertRunning();
+        capture?.finish();
       });
       if (mode === 'stories-and-tests') {
         if (native.kind === 'windows') {
@@ -1605,16 +1635,18 @@ export class DesktopStorybookCli {
     select = (storyId: string, timeoutMs: number) => this.selectStory(serverUrl, storyId, timeoutMs),
     requiredStoryIds: readonly string[] = [],
     failFast = false,
+    selected?: ReadonlySet<string>,
   ): Promise<void> {
     const storyIndex = await this.getJson(new URL('/index.json', serverUrl));
-    const entries = Object.values((storyIndex.entries ?? {}) as Record<string, { id?: string; type?: string }>).filter(
+    const catalog = Object.values((storyIndex.entries ?? {}) as Record<string, { id?: string; type?: string }>).filter(
       (entry) => entry.type === 'story' && entry.id,
     );
+    const entries = selected ? catalog.filter(({ id }) => id && selected.has(id)) : catalog;
     if (entries.length === 0) {
       throw new Error('The Storybook index did not contain any stories.');
     }
-    for (const id of requiredStoryIds)
-      if (!entries.some((entry) => entry.id === id)) throw new Error(`The Storybook index is missing required story "${id}".`);
+    for (const id of [...requiredStoryIds, ...(selected ?? [])])
+      if (!catalog.some((entry) => entry.id === id)) throw new Error(`The Storybook index is missing required story "${id}".`);
 
     const failures: Error[] = [];
     for (const { id } of entries)
@@ -1631,7 +1663,7 @@ export class DesktopStorybookCli {
       try {
         await select(id!, entryIndex === 0 ? initialRenderTimeoutMs : DEFAULT_STORYBOOK_STORY_RENDER_TIMEOUT_MS);
         consecutiveFailures = 0;
-        if (settleMs > 0) {
+        if (!selected && settleMs > 0) {
           await delay(settleMs);
         }
         operation.log(`rendered ${id}`);

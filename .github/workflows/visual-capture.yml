@@ -1,0 +1,105 @@
+name: Visual capture
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: visual-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+  HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  PR_NUMBER: ${{ github.event.pull_request.number }}
+  VisualStudioVersion: '18.0'
+  WindowsTargetPlatformVersion: 10.0.26100.0
+
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      count: ${{ steps.select.outputs.count }}
+      families: ${{ steps.select.outputs.families }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
+        with:
+          node-version: 22
+      - run: node --test apps/storybook/scripts/visuals.test.mjs
+      - id: select
+        run: node apps/storybook/scripts/visuals.mjs select
+
+  capture:
+    needs: select
+    if: needs.select.outputs.count > 0
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: macos, renderer: fabric, runner: macos-26 }
+          - { platform: macos, renderer: paper, runner: macos-26 }
+          - { platform: windows, renderer: fabric, runner: windows-latest }
+          - { platform: win32, renderer: paper, runner: windows-latest }
+    runs-on: ${{ matrix.runner }}
+    env:
+      ENDPOINT: ${{ matrix.platform }}
+      RENDERER: ${{ matrix.renderer }}
+      VISUAL_FAMILIES: ${{ needs.select.outputs.families }}
+      CCACHE_DISABLE: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-storybook-workspace
+        with:
+          platform: ${{ matrix.platform }}
+      - name: Resolve exact capture IDs
+        id: plan
+        working-directory: apps/storybook
+        shell: bash
+        run: |
+          yarn storybook manifest "--$ENDPOINT"
+          yarn visuals plan "$ENDPOINT"
+      - uses: ./.github/actions/setup-desktop-driver
+        if: steps.plan.outputs.count != '0'
+        with:
+          platform: ${{ matrix.platform }}
+          disabled-input-features: keyboard,physicalClick,wheel
+      - uses: ./.github/actions/prepare-storybook
+        if: steps.plan.outputs.count != '0'
+        with:
+          platform: ${{ matrix.platform }}
+          renderer: ${{ matrix.renderer }}
+      - name: Capture selected variations
+        id: capture
+        if: steps.plan.outputs.count != '0'
+        shell: bash
+        working-directory: apps/storybook
+        run: |
+          flags=("--$ENDPOINT")
+          if [[ "$ENDPOINT:$RENDERER" == macos:paper ]]; then flags+=(--paper); fi
+          yarn storybook smoke "${flags[@]}" --capture-plan artifacts/visual/plan.json
+      - name: Normalize images and omit unchanged baselines
+        if: always() && !cancelled() && steps.capture.outcome != 'skipped'
+        working-directory: apps/storybook
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: yarn visuals pack
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && !cancelled() && steps.plan.outcome == 'success'
+        with:
+          name: visual-${{ matrix.platform }}-${{ matrix.renderer }}-${{ github.run_attempt }}
+          path: |
+            apps/storybook/artifacts/visual/receipt.json
+            apps/storybook/artifacts/visual/selection.json
+            apps/storybook/artifacts/visual/*.png
+          retention-days: 14
+          if-no-files-found: error

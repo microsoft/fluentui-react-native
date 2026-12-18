@@ -60,6 +60,14 @@ legacy plans and selected callbacks grouped by story. Explicit selectors that
 match no tests fail. Use `STORYBOOK_SMOKE_STORY` and `STORYBOOK_SMOKE_TAG`
 for focused smoke cases.
 
+For selective native image capture use `smoke --<platform> --capture-plan <file>` instead of a full smoke gate.
+The file is a nonempty JSON array of `{ "story": "components-button--overview", "id": "primary", "testID": "visual-button-primary" }`
+records. Use exact platform manifest IDs. Only selected stories render; no authored tests run. This option cannot
+be combined with `--input` or `--mode stories-and-tests`. The same owned native session checks story identity,
+element visibility and geometry and captures only the specified element. Keep each target inside the preview.
+`capture.json` under the report root records per-target results and relative PNG paths. An incomplete capture
+fails the operation. A successful capture proves neither full traversal nor design approval.
+
 `test` runs callbacks against an already running app and driver; `smoke` owns
 the complete app lifecycle. Default macOS RN Test App smoke builds the
 instance-specific product and retains its exact native application lease in the

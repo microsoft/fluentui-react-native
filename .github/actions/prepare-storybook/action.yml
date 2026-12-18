@@ -1,0 +1,31 @@
+name: Prepare desktop Storybook
+description: Prepare the native project. Win32 uses the prebuilt REX host.
+inputs:
+  platform:
+    description: Desktop endpoint
+    required: true
+  renderer:
+    description: fabric or paper
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      working-directory: apps/storybook
+      env:
+        ENDPOINT: ${{ inputs.platform }}
+        RENDERER: ${{ inputs.renderer }}
+      run: |
+        case "$ENDPOINT:$RENDERER" in
+          macos:fabric|macos:paper)
+            flags=(--macos)
+            if [[ "$RENDERER" == paper ]]; then flags+=(--paper); fi
+            yarn storybook bundle "${flags[@]}"
+            yarn storybook prep "${flags[@]}"
+            ;;
+          windows:fabric) yarn storybook prep --windows ;;
+          win32:paper) ;;
+          *) echo 'Invalid desktop renderer' >&2; exit 1 ;;
+        esac
+    - if: inputs.platform == 'windows'
+      uses: ./.github/actions/install-windows-app-runtime

@@ -156,7 +156,7 @@ Each story module should provide:
 - controls for finite or numeric public props
 - a short component description
 - an args-driven `Default`
-- a grouped `Overview` when the contract has several axes
+- a grouped `Overview` for every implemented component and meaningful primitive composition
 - focused named stories that compare all values of one axis in one canvas
 - an interactive story for each stateful axis: `default<State>` for a self-driving control, or a story owning the value
   with `React.useState` and `onPress` for externally driven selection
@@ -165,8 +165,7 @@ Each story module should provide:
 Stories included in native agent validation also need a stable root `testID`.
 Use selectors that describe the component or scenario rather than visible text,
 layout order, or native class names. Keep the initial args deterministic and
-add identifiers only to the small smoke set that agents and CI actively
-validate.
+add identifiers only to the smoke set and declared visual targets.
 
 Prefer executable WebdriverIO tests under `wdio`, typed with
 `WdioStory<StoryObj<typeof Component>>` from
@@ -315,6 +314,28 @@ Keep stories accessible. Icon-only controls need action-oriented labels. Standal
 labels. Decorative icon slots inside a labeled control should be inaccessible.
 
 ### Visual review of native stories
+
+Read the reviewed `SPEC.md` and companions (or primitive `CONTRACT.md`). Map the default, every appearance,
+size extremes, shape, slot arrangements, wrapping, availability, selection and other materially different states
+to representative examples. Cover interacting axes where they change the result, not the full Cartesian product.
+Use consistent sample content. Keep focused behavior stories. Exercise transient focus, pressed, popup and motion
+states with real input in those stories, not invented props or restyled controls.
+
+Declare an ordered `spec/overview.json` array of `{ "id": "primary", "caption": "Primary", "requirements": ["BTN-003"] }`
+records, using `CONTRACT` for a primitive. Use the story-only `VisualOverview` helper with the directory slug,
+inventory and examples keyed by stable ID. Split oversized groups into named `OverviewDetails`-style exports with
+the matching optional `story` field on those records. Keep the caption outside the padded native group, give
+controls real accessible names and check the frame neither masks children nor adds a tab stop. Never accept a
+missing, clipped or animated sample as a static baseline. Review omissions against the contract, not just ID counts.
+
+In this repository run `yarn visuals plan macos` in `apps/storybook` after generating the endpoint manifest.
+Inspect `artifacts/visual/plan.json` before running `yarn storybook smoke --macos --capture-plan artifacts/visual/plan.json`
+on a prepared host. Use the matching endpoint and renderer throughout. The independent Visual capture workflow
+selects affected families and their consumers. Shared changes and manual dispatch select all inventories.
+Only approved PNGs belong in `spec/visuals/<endpoint>-<renderer>/<arch>/light/<scale>x/<id>.png`, outside npm
+contents. Review the gallery before dispatching Review visual captures with the reported run and digest.
+Fork contributors can apply the downloaded binary patch with `git apply --check` then `git apply`.
+Do not replace a baseline just because the pipeline produced a different image.
 
 Reuse the behavior fixture for visual review when it shows the required variants at a usable size. Include the
 edge cases that a default preview would miss: the smallest and largest density, wrapped text, disabled chrome,

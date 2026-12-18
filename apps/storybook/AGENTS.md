@@ -55,6 +55,10 @@ diagnostics. Use the platform agent map for additional commands. Prefer
 target-scoped capture through `desktop-driver`; screenshots do not replace
 accessibility lookup.
 
+For the separate visual workflow use `yarn visuals plan <platform>` after manifest discovery and review the selected
+IDs before `smoke --capture-plan`. Follow the [Overview inventory and approval rules](../../packages/agentic/components/references/tests-and-stories.md#visual-review-of-native-stories).
+Keep desktop capture out of the existing full-catalog PR smoke lanes.
+
 If owned macOS smoke launches an app but cannot establish its exact lease,
 follow the desktop-test lifecycle recovery guidance before retrying. Once
 settled, use `storybook driver`, `storybook run`, and `storybook test` for a

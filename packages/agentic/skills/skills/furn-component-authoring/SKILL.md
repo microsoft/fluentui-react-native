@@ -86,6 +86,10 @@ Do not edit files or start native workloads.
    rendered layers using the host's test-query guidance; an accessible parent
    can conceal a leak in a decorative child. For wrapping or text
    scaling, distinguish assertions on configured styles from measured layout.
+   Give every implemented component an Overview showing the important
+   appearances in its reviewed contract. Map representative variants to
+   requirements and stable, individually capturable targets. Follow the
+   host's inventory convention; keep captions outside each crop.
    Inspect native visual evidence for the variants most likely to regress,
    not just the default preview. For compact anchors and scrollable popup
    content, check that the viewport fits complete, operable destinations.
