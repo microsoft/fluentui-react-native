@@ -329,6 +329,7 @@ json::Value Driver::ProbeResult(const json::Value& params) {
   json::Value features = json::Value::Object();
   auto readers = json::Value::Array();
   readers.Append(json::Value::String("nvda"));
+  readers.Append(json::Value::String("narrator"));
   features.Set("announcementProviders", std::move(readers));
   features.Set("accessibilityActions", json::Value::Bool(true));
   features.Set("performAccessibilityAction", json::Value::Bool(true));

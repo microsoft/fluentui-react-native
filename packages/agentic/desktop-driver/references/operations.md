@@ -458,8 +458,8 @@ FDR1 bridge are implemented; desktop helpers without a provider still report
 Screen-reader capture is a work in progress. The
 [macOS fixture voice](../native/macos/README.md#voiceover-fixture-voice)
 supports ordered capture for tagged synthetic fixtures, and the
-[Windows NVDA fixture profile](../native/windows/README.md#screen-reader-fixture-sampling)
-supports latest-phrase sampling only. Narrator, stock VoiceOver output, and
+[Windows NVDA and beta Narrator fixture profiles](../native/windows/README.md#screen-reader-fixture-sampling)
+support latest-phrase sampling only. Stock VoiceOver output and
 general application capture are not supported by these fixture profiles.
 
 `{ action: "mark", mode: "ordered" | "latest" }` returns a session-local `mark`

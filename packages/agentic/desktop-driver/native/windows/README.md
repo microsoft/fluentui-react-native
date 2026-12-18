@@ -21,7 +21,8 @@ third-party native dependency.
 | `src/inputauthority.*`           | Desktop-session and integrity checks that gate physical input             |
 | `src/inputlock.*`                | Session-local cross-process physical-input mutex                          |
 | `src/capture.*`                  | HWND Windows Graphics Capture, D3D11, WIC PNG output                      |
-| `src/announcements.*`            | Scoped, latest-only NVDA fixture speech sampling                          |
+| `src/announcements.*`            | Scoped, latest-only NVDA and Narrator fixture speech sampling             |
+| `src/speechrecap.*`              | Verified, bounded UI Automation read of Narrator's Speech Recap           |
 | `src/framing.*` and `src/json.*` | Bounded FDR1 framing and JSON                                             |
 | `src/driver.*`                   | Command surface and normalized provider results                           |
 | `src/privatestorage.*`           | Owner-only record storage behind the `--private-storage` mode             |
@@ -201,38 +202,38 @@ The helper provides:
 
 ### Screen-reader fixture sampling
 
-**Work in progress:** This opt-in NVDA profile has been tested with a plain
-Win32 fixture, not React Native Windows Fabric. Narrator is unsupported.
+**Work in progress:** These opt-in NVDA and beta Narrator profiles have been
+tested with a plain Win32 fixture, not React Native Windows Fabric. Each samples
+the **latest** text from the reader's own transcript; neither proves ordered,
+complete delivery, measures audio, or attributes untagged speech to an app.
 
-On an isolated, unlocked Windows test desktop, run the installed NVDA with a
-disposable English-language configuration and open **Tools > Speech Viewer**.
-Keep the viewer visible, out of the way of the fixture, and clear of the mouse
-pointer. Put a neutral test window in the foreground before starting NVDA so
-it doesn't fill the viewer with unrelated speech. The helper does not start
-the reader, open or focus its window, or modify the reader's settings. It accepts the standard Program Files
-installation, not portable copies or differently named viewer windows.
-
-Use the protected runner with
-`screenReader: { provider: 'nvda', locale: 'en-US', profile: 'furn-fixture-speech-viewer-v1' }`.
 The fixture operator gives a fresh random 32-character lowercase hex
 `FURN_DESKTOP_WINDOWS_FIXTURE_TOKEN` to the helper's supervisor and the exact
 fixture app only. Inside a mark/read window, the foreground fixture produces
 the synthetic speech `furnfixture <token> phrase <text>` (for example, by
 focusing a control with a tagged accessible name).
 Only the content following the matching token of a newly appended, complete
-Speech Viewer line can be returned. Pre-mark text is excluded, untagged and
+transcript entry can be returned. Pre-mark text is excluded, untagged and
 foreign text is never returned, and a reset, replaced reader or detected
-desktop-context loss invalidates the mark. Reopen Speech Viewer before the
-test if its transcript exceeds the helper's bounded read window.
+desktop-context loss invalidates the mark. The helper does not start the
+reader, open or focus its window, send it shortcuts, use the clipboard or
+loopback audio, or modify the reader's settings. Captures from either reader
+share one desktop-wide reservation.
 
-This profile samples **latest** text from the reader's own viewer; it does not
-prove ordered, complete delivery, measure audio, or attribute untagged speech
-to an app. Narrator is not advertised: the Speech Recap window on the tested
-Windows build did not expose a passive text control to the helper. The helper
-does not use Narrator shortcuts, the clipboard, or loopback audio as a
-substitute for a verified native provider. Even the operator-assisted copy
-shortcut did not identify Narrator as the clipboard owner in the tested
-remote desktop session.
+#### NVDA Speech Viewer
+
+On an isolated, unlocked Windows test desktop, run the installed NVDA with a
+disposable English-language configuration and open **Tools > Speech Viewer**.
+Keep the viewer visible, out of the way of the fixture, and clear of the mouse
+pointer. Put a neutral test window in the foreground before starting NVDA so
+it doesn't fill the viewer with unrelated speech. The helper accepts the
+standard Program Files installation, not portable copies or differently named
+viewer windows.
+
+Use the protected runner with
+`screenReader: { provider: 'nvda', locale: 'en-US', profile: 'furn-fixture-speech-viewer-v1' }`.
+A complete Speech Viewer line must begin with the tag. Reopen Speech Viewer
+before the test if its transcript exceeds the helper's bounded read window.
 
 With that desktop and NVDA provisioned, run the separately opted-in live
 contract:
@@ -243,6 +244,42 @@ $env:FURN_NATIVE_DRIVER_NVDA_TEST = '1'
 $env:FURN_DESKTOP_WINDOWS_FIXTURE_TOKEN = node -p "require('node:crypto').randomBytes(16).toString('hex')"
 try {
   yarn workspace @fluentui-react-native/desktop-driver test win32Fixture.contract --runInBand -t 'fresh NVDA announcement'
+} finally {
+  Remove-Item Env:\FURN_DESKTOP_WINDOWS_FIXTURE_TOKEN
+}
+```
+
+#### Narrator Speech Recap
+
+**Beta.** On an isolated, unlocked Windows console session, start the system
+Narrator with English (United States) speech, then open **Speech recap**
+(Narrator key + Alt + X). Keep the Recap window open and restored, not
+minimized, for the whole run and out of the way of the fixture. The fixture
+must be in the foreground during capture. Remote desktop sessions are not
+qualified.
+
+Use the protected runner with
+`screenReader: { provider: 'narrator', locale: 'en-US', profile: 'furn-fixture-speech-recap-v1' }`.
+The helper reads the read-only `SpeechHistoryTextBox` of the single
+`NarratorSpeechRecapDialog` window through UI Automation, after verifying that
+`%SystemRoot%\System32\Narrator.exe` owns it in this session as the same user.
+While open, Recap appends each utterance in Narrator's speech order, which can
+differ from interaction order. An entry counts once the next one begins or the
+transcript stops growing. It must begin with the tag, optionally after the
+exact context Narrator speaks when focus enters the target window
+(`<window title> window, `). Reopening Recap (which restores only its last 500
+entries) or restarting Narrator invalidates a mark. Reopen Recap before the
+test if its transcript exceeds 262,144 characters.
+
+With that desktop and Narrator provisioned, run the separately opted-in live
+contract:
+
+```powershell
+$env:FURN_NATIVE_DRIVER_TEST = '1'
+$env:FURN_NATIVE_DRIVER_NARRATOR_TEST = '1'
+$env:FURN_DESKTOP_WINDOWS_FIXTURE_TOKEN = node -p "require('node:crypto').randomBytes(16).toString('hex')"
+try {
+  yarn workspace @fluentui-react-native/desktop-driver test win32Fixture.contract --runInBand -t 'Narrator Speech Recap'
 } finally {
   Remove-Item Env:\FURN_DESKTOP_WINDOWS_FIXTURE_TOKEN
 }

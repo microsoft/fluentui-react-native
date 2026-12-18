@@ -165,10 +165,11 @@ unknown. For other unavailable states, probe, mark and read return `{ available:
 `screen-reader-context-lost`, `screen-reader-profile-mismatch`, or `announcement-mark-expired`. Do not send text
 when attribution is uncertain. Phrases go only in the requested result, never in events, stderr, or error data.
 
-The [Windows NVDA fixture profile](windows/README.md#screen-reader-fixture-sampling) only
-supports `latest`. It passively samples a matching tagged line appended to the
-verified reader's Speech Viewer after the mark. It never uses the reader's
-unscoped transcript or advertises Narrator based on UI Automation events.
+The [Windows NVDA and Narrator fixture profiles](windows/README.md#screen-reader-fixture-sampling)
+only support `latest`. They passively sample a matching tagged entry appended
+to the verified reader's own transcript (NVDA Speech Viewer or Narrator Speech
+Recap) after the mark. Neither infers speech from the target application's UI
+Automation events.
 
 ### Action values
 
