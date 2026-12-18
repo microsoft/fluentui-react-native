@@ -1,0 +1,8 @@
+[
+  { "id": "leaf", "caption": "Leaf", "requirements": ["TRI-001"], "width": 190 },
+  { "id": "branch", "caption": "Branch", "requirements": ["TRI-001"], "width": 190 },
+  { "id": "expanded", "caption": "Expanded", "requirements": ["TRI-001"], "width": 190 },
+  { "id": "nested", "caption": "Nested", "requirements": ["TRI-003"], "width": 190 },
+  { "id": "checkbox", "caption": "Checkbox", "requirements": ["TRI-003"], "width": 190 },
+  { "id": "avatar", "caption": "Avatar", "requirements": ["TRI-003"], "width": 190 }
+]

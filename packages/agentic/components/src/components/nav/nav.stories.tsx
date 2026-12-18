@@ -6,6 +6,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { Nav } from './nav';
 import type { NavEntry } from './nav.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const items: readonly NavEntry[] = [
   { key: 'home', label: 'Home', testID: 'nav-home' },
@@ -46,4 +48,29 @@ export const Default: Story = {
       await recordVisualReview(context, 'nav');
     }),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="nav"
+      inventory={overview}
+      examples={{
+        inline: (
+          <Nav items={items} accessibilityLabel="Workspace" currentValue="home" currentDescription="Current" onNavigate={() => undefined} />
+        ),
+        expanded: (
+          <Nav
+            items={items}
+            accessibilityLabel="Workspace"
+            defaultExpandedKeys={['projects']}
+            currentValue="finance"
+            currentDescription="Current"
+            onNavigate={() => undefined}
+          />
+        ),
+        compact: <Nav items={items} accessibilityLabel="Workspace" density="compact" onNavigate={() => undefined} />,
+      }}
+    />
+  ),
 };

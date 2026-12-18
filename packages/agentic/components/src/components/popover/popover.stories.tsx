@@ -12,6 +12,8 @@ import { Input } from '../input/input';
 import { Text } from '../text/text';
 import { Popover } from './popover';
 import type { PopoverAlign, PopoverOpenChangeData, PopoverPlacement } from './popover.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type SceneProps = { placement?: PopoverPlacement; align?: PopoverAlign };
 
@@ -270,3 +272,24 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
 });
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="popover"
+      inventory={overview}
+      examples={{
+        trigger: (
+          <Popover trigger={{ content: 'Details' }} surface={{ accessibilityLabel: 'File details' }}>
+            <Text>Project notes</Text>
+          </Popover>
+        ),
+        'side-placement': (
+          <Popover placement="end" trigger={{ content: 'About' }} surface={{ accessibilityLabel: 'About' }}>
+            <Text>File information</Text>
+          </Popover>
+        ),
+      }}
+    />
+  ),
+};

@@ -5,6 +5,8 @@ import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { Swatch } from './swatch';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const meta: Meta<typeof Swatch> = {
   title: 'Components/Swatch',
@@ -64,4 +66,20 @@ export const Samples: Story = {
       await expect(await browser.$('~swatch-selection')).toHaveAttribute('name', 'Selected: blue');
     }),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="swatch"
+      inventory={overview}
+      examples={{
+        color: <Swatch value="blue" accessibilityLabel="Blue" sample={{ kind: 'color', color: '#163a7a' }} />,
+        selected: <Swatch value="blue" accessibilityLabel="Blue" sample={{ kind: 'color', color: '#163a7a' }} selected />,
+        square: <Swatch value="blue" accessibilityLabel="Blue" sample={{ kind: 'color', color: '#163a7a' }} shape="square" size="large" />,
+        transparent: <Swatch value="clear" accessibilityLabel="Clear" sample={{ kind: 'color', color: 'transparent' }} />,
+        disabled: <Swatch value="blue" accessibilityLabel="Blue" sample={{ kind: 'color', color: '#163a7a' }} size="small" disabled />,
+      }}
+    />
+  ),
 };

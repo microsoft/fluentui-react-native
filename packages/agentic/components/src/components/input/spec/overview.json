@@ -1,0 +1,10 @@
+[
+  { "id": "outline", "caption": "Outline", "requirements": ["INP-001", "INP-003"], "width": 170 },
+  { "id": "underline", "caption": "Underline", "requirements": ["INP-003"], "width": 170 },
+  { "id": "small", "caption": "Small", "requirements": ["INP-001"], "width": 170 },
+  { "id": "large", "caption": "Large", "requirements": ["INP-001"], "width": 170 },
+  { "id": "icons", "caption": "Icons", "requirements": ["INP-004"], "width": 170 },
+  { "id": "error", "caption": "Error", "requirements": ["INP-003"], "width": 170 },
+  { "id": "read-only", "caption": "Read only", "requirements": ["INP-003"], "width": 170 },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["INP-003"], "width": 170 }
+]

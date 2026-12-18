@@ -1,0 +1,8 @@
+[
+  { "id": "primary", "caption": "Primary", "requirements": ["SPB-001", "SPB-003"] },
+  { "id": "secondary", "caption": "Secondary", "requirements": ["SPB-001", "SPB-003"] },
+  { "id": "outline", "caption": "Outline", "requirements": ["SPB-001", "SPB-003"] },
+  { "id": "small", "caption": "Small", "requirements": ["SPB-003"] },
+  { "id": "circular", "caption": "Circular", "requirements": ["SPB-003"] },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["SPB-003"] }
+]

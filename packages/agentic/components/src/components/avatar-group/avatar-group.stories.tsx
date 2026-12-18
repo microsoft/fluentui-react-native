@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react-native';
 import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
 import { AvatarGroup } from './avatar-group';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const members = ['Ada', 'Bo', 'Cara', 'Di', 'Eli', 'Flo', 'Gus'].map((name) => ({
   key: name,
@@ -83,4 +85,20 @@ export const Overflow: Story = {
       await recordVisualReview(context, 'avatar-group-overflow');
     }),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="avatar-group"
+      inventory={overview}
+      examples={{
+        two: <AvatarGroup members={members.slice(0, 2)} size={40} />,
+        five: <AvatarGroup members={members.slice(0, 5)} size={24} />,
+        overflow: <AvatarGroup members={members} />,
+        compact: <AvatarGroup members={members} size={16} />,
+        large: <AvatarGroup members={members.slice(0, 2)} size={120} />,
+      }}
+    />
+  ),
 };

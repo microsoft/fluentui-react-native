@@ -1,0 +1,8 @@
+[
+  { "id": "center", "caption": "Center", "requirements": ["DIV-003"] },
+  { "id": "start", "caption": "Start", "requirements": ["DIV-003"] },
+  { "id": "end", "caption": "End", "requirements": ["DIV-003"] },
+  { "id": "line", "caption": "Line", "requirements": ["DIV-002"] },
+  { "id": "icon", "caption": "Icon", "requirements": ["DIV-002"] },
+  { "id": "vertical", "caption": "Vertical", "requirements": ["DIV-004"] }
+]

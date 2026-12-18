@@ -5,6 +5,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 import { Input } from '../input/input';
 import { Tree } from './tree';
 import type { TreeNode } from './tree.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const items: readonly TreeNode[] = [
   {
@@ -91,4 +93,27 @@ export const FolderExplorer: Story = {
       },
     ),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="tree"
+      inventory={overview}
+      examples={{
+        collapsed: <Tree items={items} accessibilityLabel="Workspace" />,
+        expanded: <Tree items={items} accessibilityLabel="Workspace" defaultOpenItems={['design']} />,
+        single: <Tree items={items} accessibilityLabel="Workspace" selectionMode="single" defaultSelectedKeys={['tests']} />,
+        multiple: (
+          <Tree
+            items={items}
+            accessibilityLabel="Workspace"
+            selectionMode="multiple"
+            defaultOpenItems={['design']}
+            defaultSelectedKeys={['icons']}
+          />
+        ),
+      }}
+    />
+  ),
 };

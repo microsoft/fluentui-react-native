@@ -1,0 +1,11 @@
+[
+  { "id": "available", "caption": "Available", "requirements": ["PRS-001"] },
+  { "id": "busy", "caption": "Busy", "requirements": ["PRS-001"] },
+  { "id": "do-not-disturb", "caption": "Do not disturb", "requirements": ["PRS-001"] },
+  { "id": "away", "caption": "Away", "requirements": ["PRS-001"] },
+  { "id": "offline", "caption": "Offline", "requirements": ["PRS-001"] },
+  { "id": "out-of-office", "caption": "Out of office", "requirements": ["PRS-001"] },
+  { "id": "extra-small", "caption": "Extra small", "requirements": ["PRS-003"] },
+  { "id": "small", "caption": "Small", "requirements": ["PRS-003"] },
+  { "id": "large", "caption": "Large", "requirements": ["PRS-003"] }
+]

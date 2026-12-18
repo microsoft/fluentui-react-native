@@ -1,0 +1,5 @@
+[
+  { "id": "inline", "caption": "Inline", "requirements": ["NVC-001"], "width": 215 },
+  { "id": "expanded", "caption": "Expanded", "requirements": ["NVC-001", "NVC-004"], "width": 215 },
+  { "id": "compact", "caption": "Compact", "requirements": ["NVC-004"], "width": 215 }
+]

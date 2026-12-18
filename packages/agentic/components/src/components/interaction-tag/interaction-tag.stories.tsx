@@ -5,6 +5,8 @@ import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { InteractionTag } from './interaction-tag';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const meta: Meta<typeof InteractionTag> = {
   title: 'Components/InteractionTag',
@@ -59,4 +61,45 @@ export const IndependentActions: Story = {
       await expect(status).toHaveAttribute('name', 'Opened: 1; Removed: 1');
     }),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="interaction-tag"
+      inventory={overview}
+      examples={{
+        secondary: <InteractionTag content="Lin" dismissLabel="Remove Lin" onPress={() => undefined} onDismiss={() => undefined} />,
+        primary: (
+          <InteractionTag
+            content="Lin"
+            appearance="primary"
+            dismissLabel="Remove Lin"
+            onPress={() => undefined}
+            onDismiss={() => undefined}
+          />
+        ),
+        avatar: (
+          <InteractionTag
+            content="Lin"
+            avatar={{ initials: 'L' }}
+            dismissLabel="Remove Lin"
+            onPress={() => undefined}
+            onDismiss={() => undefined}
+          />
+        ),
+        compact: (
+          <InteractionTag
+            content="Lin"
+            shape="circular"
+            size="small"
+            dismissLabel="Remove Lin"
+            onPress={() => undefined}
+            onDismiss={() => undefined}
+          />
+        ),
+        disabled: <InteractionTag content="Lin" disabled dismissLabel="Remove Lin" onPress={() => undefined} onDismiss={() => undefined} />,
+      }}
+    />
+  ),
 };

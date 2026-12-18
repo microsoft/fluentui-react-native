@@ -1,0 +1,5 @@
+[
+  { "id": "horizontal", "caption": "Horizontal", "requirements": ["TBL-001", "TBL-003"] },
+  { "id": "vertical", "caption": "Vertical", "requirements": ["TBL-003", "TBL-005"] },
+  { "id": "disabled-tab", "caption": "Disabled tab", "requirements": ["TBL-004"] }
+]

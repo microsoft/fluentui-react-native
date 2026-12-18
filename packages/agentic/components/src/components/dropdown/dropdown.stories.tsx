@@ -12,6 +12,8 @@ import { Input } from '../input/input';
 import { ListboxItem } from '../listbox-item/listbox-item';
 import { Dropdown } from './dropdown';
 import type { DropdownOpenChangeData, DropdownSize, DropdownVariant } from './dropdown.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type SceneProps = {
   variant?: DropdownVariant;
@@ -451,3 +453,50 @@ const styles = StyleSheet.create({
     width: 240,
   },
 });
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="dropdown"
+      inventory={overview}
+      examples={{
+        outline: (
+          <Dropdown accessibilityLabel="Fruit" placeholder="Choose fruit">
+            <ListboxItem value="apple" content="Apple" />
+          </Dropdown>
+        ),
+        underline: (
+          <Dropdown accessibilityLabel="Fruit" placeholder="Choose fruit" variant="underline">
+            <ListboxItem value="apple" content="Apple" />
+          </Dropdown>
+        ),
+        small: (
+          <Dropdown accessibilityLabel="Fruit" size="small" defaultSelectedOptions={['apple']}>
+            <ListboxItem value="apple" content="Apple" />
+          </Dropdown>
+        ),
+        large: (
+          <Dropdown accessibilityLabel="Fruit" size="large" placeholder="Choose fruit">
+            <ListboxItem value="apple" content="Apple" />
+          </Dropdown>
+        ),
+        multiple: (
+          <Dropdown accessibilityLabel="Fruit" selectionMode="multiple" defaultSelectedOptions={['apple', 'pear']}>
+            <ListboxItem value="apple" content="Apple" />
+            <ListboxItem value="pear" content="Pear" />
+          </Dropdown>
+        ),
+        error: (
+          <Dropdown accessibilityLabel="Fruit" error placeholder="Choose fruit">
+            <ListboxItem value="apple" content="Apple" />
+          </Dropdown>
+        ),
+        disabled: (
+          <Dropdown accessibilityLabel="Fruit" disabled placeholder="Choose fruit">
+            <ListboxItem value="apple" content="Apple" />
+          </Dropdown>
+        ),
+      }}
+    />
+  ),
+};

@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react-native';
 import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
 import { Persona } from './persona';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const meta: Meta<typeof Persona> = {
   title: 'Components/Persona',
@@ -48,4 +50,27 @@ export const Identities: Story = {
       await recordVisualReview(context, 'persona');
     }),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="persona"
+      inventory={overview}
+      examples={{
+        'after-avatar': <Persona name="Ana Patel" secondaryText="Engineering" />,
+        'before-avatar': <Persona name="Ana Patel" secondaryText="Engineering" layout="beforeAvatar" />,
+        'below-avatar': <Persona name="Ana Patel" secondaryText="Engineering" layout="belowAvatar" />,
+        presence: (
+          <Persona
+            name="Ana Patel"
+            secondaryText="Engineering"
+            tertiaryText="Dublin"
+            quaternaryText="Office 200"
+            presence={{ status: 'away', label: 'Away' }}
+          />
+        ),
+      }}
+    />
+  ),
 };

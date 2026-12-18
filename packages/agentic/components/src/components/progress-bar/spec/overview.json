@@ -1,0 +1,8 @@
+[
+  { "id": "determinate", "caption": "Determinate", "requirements": ["PGB-001", "PGB-004"], "width": 180 },
+  { "id": "value-text", "caption": "Value text", "requirements": ["PGB-003"], "width": 180 },
+  { "id": "static", "caption": "Static", "requirements": ["PGB-001"], "width": 180 },
+  { "id": "error", "caption": "Error", "requirements": ["PGB-002"], "width": 180 },
+  { "id": "success", "caption": "Success", "requirements": ["PGB-002"], "width": 180 },
+  { "id": "indeterminate", "motion": true, "caption": "Indeterminate", "requirements": ["PGB-005"], "width": 180 }
+]

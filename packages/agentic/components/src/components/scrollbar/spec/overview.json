@@ -1,0 +1,5 @@
+[
+  { "id": "vertical", "caption": "Vertical", "requirements": ["SCB-001", "SCB-002"] },
+  { "id": "horizontal", "caption": "Horizontal", "requirements": ["SCB-001", "SCB-002"] },
+  { "id": "no-overflow", "caption": "No overflow", "requirements": ["SCB-002"] }
+]

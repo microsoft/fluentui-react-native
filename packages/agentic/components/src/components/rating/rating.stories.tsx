@@ -4,6 +4,8 @@ import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
 import { Input } from '../input/input';
 import { Rating } from './rating';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const formatValue = (value: number | null, max: number): string => (value == null ? 'No rating' : `${value} of ${max}`);
 const meta: Meta<typeof Rating> = { title: 'Components/Rating', component: Rating, args: { accessibilityLabel: 'Quality' } };
@@ -77,4 +79,19 @@ export const Qualities: Story = {
       },
     ),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="rating"
+      inventory={overview}
+      examples={{
+        unset: <Rating accessibilityLabel="Quality" formatValue={formatValue} />,
+        whole: <Rating accessibilityLabel="Quality" formatValue={formatValue} defaultValue={3} size="small" />,
+        half: <Rating accessibilityLabel="Quality" formatValue={formatValue} step={0.5} defaultValue={3.5} size="large" />,
+        disabled: <Rating accessibilityLabel="Quality" formatValue={formatValue} defaultValue={3} disabled />,
+      }}
+    />
+  ),
 };

@@ -1,0 +1,4 @@
+[
+  { "id": "wrapped-trigger", "caption": "Wrapped trigger", "requirements": ["TIP-001"] },
+  { "id": "direct-trigger", "caption": "Direct trigger", "requirements": ["TIP-007"] }
+]

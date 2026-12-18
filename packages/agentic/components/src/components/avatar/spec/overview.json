@@ -1,0 +1,8 @@
+[
+  { "id": "fallback", "caption": "Fallback", "requirements": ["AVT-001"] },
+  { "id": "initials", "caption": "Initials", "requirements": ["AVT-001", "AVT-003"] },
+  { "id": "photo", "caption": "Photo", "requirements": ["AVT-002"] },
+  { "id": "small", "caption": "Small", "requirements": ["AVT-001"] },
+  { "id": "activity-ring", "caption": "Activity ring", "requirements": ["AVT-006"] },
+  { "id": "large", "caption": "Large", "requirements": ["AVT-001"] }
+]

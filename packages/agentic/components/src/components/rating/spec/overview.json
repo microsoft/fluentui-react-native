@@ -1,0 +1,6 @@
+[
+  { "id": "unset", "caption": "Unset", "requirements": ["RTG-001"] },
+  { "id": "whole", "caption": "Whole", "requirements": ["RTG-001"] },
+  { "id": "half", "caption": "Half", "requirements": ["RTG-001", "RTG-003"] },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["RTG-004"] }
+]

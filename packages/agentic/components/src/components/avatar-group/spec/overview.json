@@ -1,0 +1,7 @@
+[
+  { "id": "two", "caption": "Two", "requirements": ["AVG-001"] },
+  { "id": "five", "caption": "Five", "requirements": ["AVG-001"] },
+  { "id": "overflow", "caption": "Overflow", "requirements": ["AVG-001", "AVG-002"] },
+  { "id": "compact", "caption": "Compact", "requirements": ["AVG-002"] },
+  { "id": "large", "caption": "Large", "requirements": ["AVG-002"] }
+]

@@ -12,6 +12,8 @@ import type { AccordionLayout } from './accordion.types';
 import { Input } from '../input/input';
 import { Button } from '../button/button';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryGroupProps = {
   children: ReactNode;
@@ -149,24 +151,16 @@ export const Default: Story = {
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.story}>
-      <StoryGroup label="Layout">
-        <Accordion layout="chevronStart" />
-        <Accordion layout="chevronEnd" />
-      </StoryGroup>
-      <StoryGroup label="State">
-        <Accordion defaultExpanded={false} />
-        <Accordion defaultExpanded />
-      </StoryGroup>
-    </View>
+    <VisualOverview
+      component="accordion"
+      inventory={overview}
+      examples={{
+        start: <Accordion title="Details" />,
+        end: <Accordion title="Details" layout="chevronEnd" />,
+        expanded: <Accordion title="Details" defaultExpanded bodyContent={{ children: <Text>Project notes</Text> }} />,
+      }}
+    />
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'A grouped scan of the main layout and expanded-state variants.',
-      },
-    },
-  },
 };
 
 export const Layout: Story = {

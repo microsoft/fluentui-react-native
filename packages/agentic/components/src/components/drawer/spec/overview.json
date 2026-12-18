@@ -1,0 +1,5 @@
+[
+  { "id": "start", "caption": "Start", "requirements": ["DWR-001", "DWR-004"] },
+  { "id": "end", "caption": "End", "requirements": ["DWR-001", "DWR-004"] },
+  { "id": "bottom", "caption": "Bottom", "requirements": ["DWR-004"] }
+]

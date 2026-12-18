@@ -13,6 +13,8 @@ import { MenuItem } from './menu-item';
 import { Input } from '../input/input';
 import { Button } from '../button/button';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryGroupProps = {
   children: ReactNode;
@@ -151,23 +153,20 @@ export const NativeIndicatorSemantics: Story = {
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.story}>
-      <StoryGroup label="Style">
-        <MenuItem content="List item" />
-        <MenuItem content="Command with trailing icon" trailingIcon={{ fontSource: { codepoint: 0x2606 } }} />
-        <MenuItem content="Section header" menuStyle="section-header" />
-      </StoryGroup>
-      <StoryGroup label="Selection">
-        <MenuItem content="Not selected" />
-        <MenuItem content="Selected" selected />
-        <MenuItem selectionMode="single" content="Checked" selected />
-        <MenuItem content="Multi-select" selectionMode="multiple" selected />
-      </StoryGroup>
-      <StoryGroup label="Secondary content">
-        <MenuItem content="Right" secondaryContent="Meta" secondaryContentPosition="right" />
-        <MenuItem content="Under" secondaryContent="Description" secondaryContentPosition="under" />
-      </StoryGroup>
-    </View>
+    <VisualOverview
+      component="menu-item"
+      inventory={overview}
+      examples={{
+        command: <MenuItem content="Copy" />,
+        shortcut: <MenuItem content="Copy" secondaryContent="Ctrl+C" />,
+        supporting: <MenuItem content="Copy" secondaryContent="To clipboard" secondaryContentPosition="under" />,
+        header: <MenuItem content="Edit" menuStyle="section-header" />,
+        selected: <MenuItem content="Copy" selected />,
+        checked: <MenuItem content="Copy" secondaryContent={null} selectionMode="single" selected />,
+        multiple: <MenuItem content="Copy" secondaryContent={null} selectionMode="multiple" selected />,
+        disabled: <MenuItem content="Copy" disabled />,
+      }}
+    />
   ),
 };
 

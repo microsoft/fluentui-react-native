@@ -4,6 +4,8 @@ import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
 import { Tree } from '../tree/tree';
 import { TreeItem } from './tree-item';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const meta: Meta<typeof TreeItem> = { title: 'Components/TreeItem', component: TreeItem };
 export default meta;
@@ -45,4 +47,47 @@ export const BranchAndLeaf: Story = {
       await recordVisualReview(context, 'tree-item');
     }),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="tree-item"
+      inventory={overview}
+      examples={{
+        leaf: <TreeItem value="file" label="Project" level={1} position={1} setSize={1} />,
+        branch: (
+          <TreeItem value="folder" label="Project" level={1} position={1} setSize={1} expanded={false} onExpandedChange={() => undefined} />
+        ),
+        expanded: (
+          <TreeItem value="folder" label="Project" level={1} position={1} setSize={1} expanded onExpandedChange={() => undefined} />
+        ),
+        nested: <TreeItem value="file" label="Notes" level={2} position={1} setSize={1} size="small" description="Draft" selected />,
+        checkbox: (
+          <TreeItem
+            value="file"
+            label="Notes"
+            level={1}
+            position={1}
+            setSize={1}
+            layout="checkbox"
+            checked="mixed"
+            appearance="transparent"
+          />
+        ),
+        avatar: (
+          <TreeItem
+            value="user"
+            label="Ada"
+            level={1}
+            position={1}
+            setSize={1}
+            layout="avatar"
+            avatar={{ initials: 'A' }}
+            appearance="subtleAlpha"
+          />
+        ),
+      }}
+    />
+  ),
 };

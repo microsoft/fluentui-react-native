@@ -16,6 +16,8 @@ import { renderButton_unstable } from './renderButton';
 import type { ButtonAppearance, ButtonShape, ButtonSize } from './button.types';
 import { Input } from '../input/input';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryGroupProps = {
   children: ReactNode;
@@ -402,35 +404,25 @@ export const FocusRequests: Story = {
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.story}>
-      <StoryGroup label="Appearance">
-        {appearances.map(({ label, value }) => (
-          <Button key={value} appearance={value} content={label} testID={`agentic-storybook-button-overview-${value}`} />
-        ))}
-      </StoryGroup>
-      <StoryGroup label="Size">
-        {sizes.map(({ label, value }) => (
-          <Button key={value} content={label} size={value} />
-        ))}
-      </StoryGroup>
-      <StoryGroup label="Content">
-        <Button content="Text only" />
-        <Button content="Icon and text" leadingIcon={addIcon} />
-        <Button accessibilityLabel="Add item" leadingIcon={addIcon} />
-      </StoryGroup>
-      <StoryGroup label="Availability">
-        <Button content="Enabled" />
-        <Button content="Disabled" disabled />
-      </StoryGroup>
-    </View>
+    <VisualOverview
+      component="button"
+      inventory={overview}
+      examples={{
+        primary: <Button content="Save" appearance="primary" testID="agentic-storybook-button-overview-primary" />,
+        secondary: <Button content="Save" testID="agentic-storybook-button-overview-secondary" />,
+        outline: <Button content="Save" appearance="outline" testID="agentic-storybook-button-overview-outline" />,
+        subtle: <Button content="Save" appearance="subtle" testID="agentic-storybook-button-overview-subtle" />,
+        small: <Button content="Save" size="small" />,
+        large: <Button content="Save" size="large" />,
+        circular: <Button content="Save" shape="circular" />,
+        leading: <Button content="Add" leadingIcon={addIcon} />,
+        trailing: <Button content="Add" trailingIcon={addIcon} />,
+        'icon-only': <Button accessibilityLabel="Add item" leadingIcon={addIcon} shape="circular" />,
+        wrapped: <Button content="Save a new copy" style={{ width: 90 }} />,
+        disabled: <Button content="Save" disabled />,
+      }}
+    />
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'A grouped scan of the main appearance, size, content, and availability variants.',
-      },
-    },
-  },
 };
 
 export const Appearance: Story = {

@@ -10,6 +10,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 
 import { LayoutStableText } from './layout-stable-text';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryItemProps = {
   children: ReactNode;
@@ -134,31 +136,34 @@ function AlignmentMeasurement() {
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.story}>
-      <StoryItem label="Reserve semibold, show regular">
-        <LayoutStableText
-          reserve={<Text style={styles.semibold}>Stable label</Text>}
-          visible={<Text style={styles.regular}>Stable label</Text>}
-        />
-      </StoryItem>
-      <StoryItem label="Reserve large, show small">
-        <AlignmentMeasurement />
-      </StoryItem>
-      <StoryItem label="Matching metrics">
-        <LayoutStableText
-          reserve={<Text style={styles.regular}>Stable label</Text>}
-          visible={<Text style={styles.regular}>Stable label</Text>}
-        />
-      </StoryItem>
+    <View>
+      <VisualOverview
+        component="layout-stable-text"
+        inventory={overview}
+        examples={{
+          regular: (
+            <LayoutStableText
+              reserve={<Text style={styles.semibold}>Stable label</Text>}
+              visible={<Text style={styles.regular}>Stable label</Text>}
+            />
+          ),
+          'large-reserve': (
+            <LayoutStableText
+              reserve={<Text style={styles.large}>Stable label</Text>}
+              visible={<Text style={styles.small}>Stable label</Text>}
+            />
+          ),
+          matching: (
+            <LayoutStableText
+              reserve={<Text style={styles.regular}>Stable label</Text>}
+              visible={<Text style={styles.regular}>Stable label</Text>}
+            />
+          ),
+        }}
+      />
+      <AlignmentMeasurement />
     </View>
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'The hidden reserve element determines bounds while the visible element supplies the rendered state.',
-      },
-    },
-  },
   wdio: [
     desktopIt('centers the intrinsic smaller line inside its larger reserve', async ({ browser, expect, platform }) => {
       const assert: typeof import('node:assert') = (await import('node:assert')).default;

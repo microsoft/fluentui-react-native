@@ -9,6 +9,8 @@ import { Button } from '../button/button';
 import { commandPressProps } from '../button/commandPress';
 import { Text } from '../text/text';
 import { Drawer } from './drawer';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const meta: Meta<typeof Drawer> = { title: 'Components/Drawer', component: Drawer, args: { title: 'Inspector', defaultOpen: true } };
 export default meta;
@@ -80,4 +82,36 @@ export const InlineInspector: Story = {
       },
     ),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="drawer"
+      inventory={overview}
+      examples={{
+        start: (
+          <View style={{ width: 190, height: 115 }}>
+            <Drawer title="Details" defaultOpen position="start" availableExtent={190}>
+              <Text>Project notes</Text>
+            </Drawer>
+          </View>
+        ),
+        end: (
+          <View style={{ width: 190, height: 115 }}>
+            <Drawer title="Details" defaultOpen position="end" size="custom" customSize={160} availableExtent={190} closeLabel="Close">
+              <Text>Project notes</Text>
+            </Drawer>
+          </View>
+        ),
+        bottom: (
+          <View style={{ width: 225, height: 145 }}>
+            <Drawer title="Details" defaultOpen position="bottom" availableExtent={145} footer={<Text>Saved</Text>}>
+              <Text>Project notes</Text>
+            </Drawer>
+          </View>
+        ),
+      }}
+    />
+  ),
 };

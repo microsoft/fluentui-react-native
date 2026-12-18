@@ -7,6 +7,8 @@ import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
 
 import { ProgressBar } from './progress-bar';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryGroupProps = {
   children: ReactNode;
@@ -91,26 +93,19 @@ export const Default: Story = {};
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.story}>
-      <StoryGroup label="Type">
-        <ProgressBar label="Determinate" progress={72} type="determinate" />
-        <ProgressBar label="Indeterminate" type="indeterminate" />
-        <ProgressBar label="Static" progress={66} type="static" valueText="240 GB of 500 GB used" />
-      </StoryGroup>
-      <StoryGroup label="Status">
-        <ProgressBar label="Neutral" progress={42} status="neutral" />
-        <ProgressBar label="Error" progress={80} showValidationIcon status="error" valueText="Upload failed" />
-        <ProgressBar label="Success" progress={100} showValidationIcon status="success" valueText="Complete" />
-      </StoryGroup>
-    </View>
+    <VisualOverview
+      component="progress-bar"
+      inventory={overview}
+      examples={{
+        determinate: <ProgressBar progress={42} label="Uploading" />,
+        'value-text': <ProgressBar progress={42} label="Uploading" valueText="42 of 100" showValueText />,
+        static: <ProgressBar progress={66} type="static" label="Storage" />,
+        error: <ProgressBar progress={42} status="error" label="Upload failed" showValidationIcon />,
+        success: <ProgressBar progress={100} status="success" label="Complete" showValidationIcon />,
+        indeterminate: <ProgressBar type="indeterminate" label="Uploading" />,
+      }}
+    />
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'A grouped scan of the main type and status variants.',
-      },
-    },
-  },
 };
 
 export const ValueText: Story = {

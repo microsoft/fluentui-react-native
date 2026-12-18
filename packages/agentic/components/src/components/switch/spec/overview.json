@@ -1,0 +1,8 @@
+[
+  { "id": "off", "caption": "Off", "requirements": ["SWCH-001"] },
+  { "id": "on", "caption": "On", "requirements": ["SWCH-001", "SWCH-004"] },
+  { "id": "after", "caption": "After", "requirements": ["SWCH-003"] },
+  { "id": "vertical", "caption": "Vertical", "requirements": ["SWCH-003"] },
+  { "id": "standalone", "caption": "Standalone", "requirements": ["SWCH-003"] },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["SWCH-004"] }
+]

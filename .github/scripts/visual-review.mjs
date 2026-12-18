@@ -164,7 +164,8 @@ function review() {
       const inventory = file.split('/visuals/')[0] + '/overview.json';
       assert(entries.get(inventory)?.startsWith('100644 blob '));
       const items = JSON.parse(git('show', `${head}:${inventory}`).toString());
-      assert(items.some((item) => item.id === row.id));
+      const item = items.find((entry) => entry.id === row.id);
+      assert(item);
       if (status === 'unchanged') continue;
       if (receipt.status !== 'passed') continue;
       assert(!entries.has(file) || entries.get(file).startsWith('100644 blob '));
@@ -192,10 +193,14 @@ function review() {
       const bytes = fs.readFileSync(image);
       validatePng(bytes, row.sha);
       assert(!before || sha(before) !== row.sha);
+      const img = (data) => `<img src="data:image/png;base64,${data.toString('base64')}">`;
+      if (item.motion) {
+        gallery.push(`<h3>${file} (motion sample only, not a baseline)</h3>${img(bytes)}`);
+        continue;
+      }
       changes.set(file, bytes);
       const blob = execFileSync('git', ['hash-object', '-w', '--stdin'], { input: bytes, encoding: 'utf8' }).trim();
       git('update-index', '--add', '--cacheinfo', `100644,${blob},${file}`);
-      const img = (data) => `<img src="data:image/png;base64,${data.toString('base64')}">`;
       gallery.push(`<h3>${file}</h3>${before ? img(before) : 'New'} &rarr; ${img(bytes)}`);
     }
     summary.push(

@@ -6,6 +6,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { Input } from '../input/input';
 import { List } from './list';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const styles = StyleSheet.create({ scene: { width: 280, gap: 8 } });
 const entries = [
@@ -47,4 +49,26 @@ export const ChoosingDocuments: Story = {
       },
     ),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="list"
+      inventory={overview}
+      examples={{
+        reading: <List items={entries} accessibilityLabel="Files" />,
+        single: <List items={entries} accessibilityLabel="Files" selectionMode="single" defaultSelectedKeys={['notes']} size="small" />,
+        multiple: (
+          <List
+            items={entries}
+            accessibilityLabel="Files"
+            selectionMode="multiple"
+            defaultSelectedKeys={['notes', 'report']}
+            size="large"
+          />
+        ),
+      }}
+    />
+  ),
 };

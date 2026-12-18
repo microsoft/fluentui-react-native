@@ -10,6 +10,8 @@ import { Divider } from '../divider/divider';
 import { Input } from '../input/input';
 import { ToggleButton } from '../toggle-button/toggle-button';
 import { Toolbar } from './toolbar';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const styles = StyleSheet.create({ scene: { width: 300, gap: 8 } });
 const meta: Meta<typeof Toolbar> = {
@@ -73,4 +75,35 @@ export const Formatting: Story = {
       },
     ),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="toolbar"
+      inventory={overview}
+      examples={{
+        large: (
+          <Toolbar accessibilityLabel="Formatting" size="large">
+            <ToggleButton key="bold" content="Bold" />
+            <Divider />
+            <Button key="link" content="Link" />
+          </Toolbar>
+        ),
+        small: (
+          <Toolbar accessibilityLabel="Formatting" size="small">
+            <ToggleButton key="bold" content="Bold" defaultSelected />
+            <Divider />
+            <Button key="link" content="Link" />
+          </Toolbar>
+        ),
+        'disabled-command': (
+          <Toolbar accessibilityLabel="Formatting">
+            <ToggleButton key="bold" content="Bold" />
+            <Button key="link" content="Link" disabled />
+          </Toolbar>
+        ),
+      }}
+    />
+  ),
 };

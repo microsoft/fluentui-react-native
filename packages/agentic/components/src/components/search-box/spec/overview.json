@@ -1,0 +1,8 @@
+[
+  { "id": "empty", "caption": "Empty", "requirements": ["SRB-001"], "width": 180 },
+  { "id": "query", "caption": "Query", "requirements": ["SRB-001", "SRB-002"], "width": 180 },
+  { "id": "underline", "caption": "Underline", "requirements": ["SRB-003"], "width": 180 },
+  { "id": "small", "caption": "Small", "requirements": ["SRB-003"], "width": 180 },
+  { "id": "large", "caption": "Large", "requirements": ["SRB-003"], "width": 180 },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["SRB-003"], "width": 180 }
+]

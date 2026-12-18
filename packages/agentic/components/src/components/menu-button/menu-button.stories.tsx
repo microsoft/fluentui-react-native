@@ -15,6 +15,8 @@ import { MenuItem } from '../menu-item/menu-item';
 import type { MenuItemProps } from '../menu-item/menu-item.types';
 import type { MenuOpenChangeData } from '../menu/menu.types';
 import { MenuButton } from './menu-button';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type SceneProps = { appearance?: ButtonAppearance; size?: ButtonSize; disabled?: boolean };
 
@@ -301,3 +303,49 @@ const styles = StyleSheet.create({
     gap: 8,
   },
 });
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="menu-button"
+      inventory={overview}
+      examples={{
+        primary: (
+          <MenuButton content="New" appearance="primary">
+            <MenuItem content="File" />
+          </MenuButton>
+        ),
+        secondary: (
+          <MenuButton content="New">
+            <MenuItem content="File" />
+          </MenuButton>
+        ),
+        outline: (
+          <MenuButton content="New" appearance="outline">
+            <MenuItem content="File" />
+          </MenuButton>
+        ),
+        subtle: (
+          <MenuButton content="New" appearance="subtle">
+            <MenuItem content="File" />
+          </MenuButton>
+        ),
+        small: (
+          <MenuButton content="New" size="small">
+            <MenuItem content="File" />
+          </MenuButton>
+        ),
+        large: (
+          <MenuButton content="New" size="large">
+            <MenuItem content="File" />
+          </MenuButton>
+        ),
+        disabled: (
+          <MenuButton content="New" disabled>
+            <MenuItem content="File" />
+          </MenuButton>
+        ),
+      }}
+    />
+  ),
+};

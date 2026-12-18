@@ -6,6 +6,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { Input } from '../input/input';
 import { DestructiveButton } from './destructive-button';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const meta: Meta<typeof DestructiveButton> = {
   title: 'Components/DestructiveButton',
@@ -80,4 +82,20 @@ export const Appearances: Story = {
       },
     ),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="destructive-button"
+      inventory={overview}
+      examples={{
+        subtle: <DestructiveButton content="Delete" />,
+        primary: <DestructiveButton content="Delete" appearance="primary" />,
+        small: <DestructiveButton content="Delete" size="small" />,
+        large: <DestructiveButton content="Delete" size="large" shape="circular" />,
+        disabled: <DestructiveButton content="Delete" appearance="primary" disabled />,
+      }}
+    />
+  ),
 };

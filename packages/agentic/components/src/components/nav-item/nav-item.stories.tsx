@@ -5,6 +5,8 @@ import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { NavItem } from './nav-item';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const styles = StyleSheet.create({ scene: { width: 265, gap: 5 } });
 const meta: Meta<typeof NavItem> = {
@@ -78,4 +80,23 @@ export const ProjectRoutes: Story = {
       await expect(await browser.$('~nav-result')).toHaveAttribute('name', 'settings; expanded; pins: 1');
     }),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="nav-item"
+      inventory={overview}
+      examples={{
+        destination: <NavItem value="files" label="Files" onNavigate={() => undefined} />,
+        current: <NavItem value="files" label="Files" current currentDescription="Current" onNavigate={() => undefined} />,
+        compact: <NavItem value="files" label="Files" density="compact" onNavigate={() => undefined} />,
+        category: (
+          <NavItem value="files" label="Files" type="category" expanded={false} carriedCurrent onExpandedChange={() => undefined} />
+        ),
+        expanded: <NavItem value="files" label="Files" type="category" expanded onExpandedChange={() => undefined} />,
+        disabled: <NavItem value="files" label="Files" disabled onNavigate={() => undefined} />,
+      }}
+    />
+  ),
 };

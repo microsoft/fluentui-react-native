@@ -1,0 +1,6 @@
+[
+  { "id": "collapsed", "caption": "Collapsed", "requirements": ["TRE-001"], "width": 194 },
+  { "id": "expanded", "caption": "Expanded", "requirements": ["TRE-001"], "width": 194 },
+  { "id": "single", "caption": "Single", "requirements": ["TRE-001"], "width": 194 },
+  { "id": "multiple", "caption": "Multiple", "requirements": ["TRE-001"], "width": 194 }
+]

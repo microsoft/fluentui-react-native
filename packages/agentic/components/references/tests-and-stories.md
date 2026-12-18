@@ -324,7 +324,9 @@ states with real input in those stories, not invented props or restyled controls
 Declare an ordered `spec/overview.json` array of `{ "id": "primary", "caption": "Primary", "requirements": ["BTN-003"] }`
 records, using `CONTRACT` for a primitive. Use the story-only `VisualOverview` helper with the directory slug,
 inventory and examples keyed by stable ID. Split oversized groups into named `OverviewDetails`-style exports with
-the matching optional `story` field on those records. Keep the caption outside the padded native group, give
+the matching optional `story` field on those records. Use `width` for a constrained group in logical units and
+`motion: true` for animated samples: they appear in review but are not promoted to static baselines.
+Keep the caption outside the padded native group, give
 controls real accessible names and check the frame neither masks children nor adds a tab stop. Never accept a
 missing, clipped or animated sample as a static baseline. Review omissions against the contract, not just ID counts.
 

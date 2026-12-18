@@ -10,6 +10,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { Spinner } from './spinner';
 import type { SpinnerSize } from './spinner.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryGroupProps = {
   children: ReactNode;
@@ -134,29 +136,21 @@ export const Motion: Story = {
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.story}>
-      <StoryGroup label="Size">
-        {sizes.map(({ label, value }) => (
-          <StoryItem key={value} label={label}>
-            <Spinner accessibilityLabel={`Loading ${label.toLowerCase()}`} size={value} />
-          </StoryItem>
-        ))}
-      </StoryGroup>
-      <StoryGroup label="Inline usage">
-        <View style={styles.inlineRow}>
-          <Spinner accessibilityLabel="Loading messages" size="small" />
-          <Text style={styles.inlineText}>Loading messages</Text>
-        </View>
-      </StoryGroup>
-    </View>
+    <VisualOverview
+      component="spinner"
+      inventory={overview}
+      examples={{
+        'x-tiny': <Spinner accessibilityLabel="Loading" size="x-tiny" />,
+        tiny: <Spinner accessibilityLabel="Loading" size="tiny" />,
+        'x-small': <Spinner accessibilityLabel="Loading" size="x-small" />,
+        small: <Spinner accessibilityLabel="Loading" size="small" />,
+        medium: <Spinner accessibilityLabel="Loading" size="medium" />,
+        large: <Spinner accessibilityLabel="Loading" size="large" />,
+        'x-large': <Spinner accessibilityLabel="Loading" size="x-large" />,
+        huge: <Spinner accessibilityLabel="Loading" size="huge" />,
+      }}
+    />
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'A grouped scan of the size axis and the recommended inline composition with adjacent status text.',
-      },
-    },
-  },
 };
 
 export const Size: Story = {

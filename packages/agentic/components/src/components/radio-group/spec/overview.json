@@ -1,0 +1,6 @@
+[
+  { "id": "vertical", "caption": "Vertical", "requirements": ["RDG-004"] },
+  { "id": "horizontal", "caption": "Horizontal", "requirements": ["RDG-004"] },
+  { "id": "required", "caption": "Required", "requirements": ["RDG-003"] },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["RDG-001"] }
+]

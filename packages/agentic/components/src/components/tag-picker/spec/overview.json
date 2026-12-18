@@ -1,0 +1,7 @@
+[
+  { "id": "empty", "caption": "Empty", "requirements": ["TGP-001"], "width": 400 },
+  { "id": "selected", "caption": "Selected", "requirements": ["TGP-001", "TGP-004"], "width": 400 },
+  { "id": "underline", "caption": "Underline", "requirements": ["TGP-001"], "width": 400 },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["TGP-001"], "width": 400 },
+  { "id": "error", "caption": "Error", "requirements": ["TGP-001"], "width": 400 }
+]

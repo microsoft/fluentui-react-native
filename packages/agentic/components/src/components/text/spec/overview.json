@@ -1,0 +1,7 @@
+[
+  { "id": "default", "caption": "Default", "requirements": ["TXT-001"] },
+  { "id": "override", "caption": "Override", "requirements": ["TXT-002"] },
+  { "id": "nested", "caption": "Nested", "requirements": ["TXT-003"] },
+  { "id": "wrapped", "caption": "Wrapped", "requirements": ["TXT-003"] },
+  { "id": "truncated", "caption": "Truncated", "requirements": ["TXT-003"] }
+]

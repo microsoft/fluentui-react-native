@@ -1,0 +1,5 @@
+[
+  { "id": "trigger", "caption": "Trigger", "requirements": ["MNU-001"] },
+  { "id": "disabled-trigger", "caption": "Disabled trigger", "requirements": ["MNU-001"] },
+  { "id": "submenu", "caption": "Submenu", "requirements": ["MNU-003"] }
+]

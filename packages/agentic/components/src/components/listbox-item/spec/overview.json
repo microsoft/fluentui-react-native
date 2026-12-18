@@ -1,0 +1,11 @@
+[
+  { "id": "avatar", "caption": "Avatar", "requirements": ["LBI-002"], "width": 175 },
+  { "id": "option", "caption": "Option", "requirements": ["LBI-001"], "width": 175 },
+  { "id": "header", "caption": "Header", "requirements": ["LBI-001"], "width": 175 },
+  { "id": "right", "caption": "Right", "requirements": ["LBI-002"], "width": 175 },
+  { "id": "under", "caption": "Under", "requirements": ["LBI-002"], "width": 175 },
+  { "id": "chevron", "caption": "Chevron", "requirements": ["LBI-002"], "width": 175 },
+  { "id": "selected", "caption": "Selected", "requirements": ["LBI-003"], "width": 175 },
+  { "id": "multiple", "caption": "Multiple", "requirements": ["LBI-003"], "width": 175 },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["LBI-004"], "width": 175 }
+]

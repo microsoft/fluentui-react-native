@@ -1,0 +1,8 @@
+[
+  { "id": "destination", "caption": "Destination", "requirements": ["NVI-001"], "width": 180 },
+  { "id": "current", "caption": "Current", "requirements": ["NVI-003"], "width": 180 },
+  { "id": "compact", "caption": "Compact", "requirements": ["NVI-001"], "width": 180 },
+  { "id": "category", "caption": "Category", "requirements": ["NVI-001"], "width": 180 },
+  { "id": "expanded", "caption": "Expanded", "requirements": ["NVI-001"], "width": 180 },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["NVI-002"], "width": 180 }
+]

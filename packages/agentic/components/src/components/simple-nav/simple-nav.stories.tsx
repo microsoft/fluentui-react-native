@@ -6,6 +6,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { SimpleNav } from './simple-nav';
 import type { SimpleNavDestination } from './simple-nav.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const items: readonly SimpleNavDestination[] = [
   { key: 'home', label: 'Home', testID: 'rail-home', leading: { kind: 'icon', icon: { fontSource: { codepoint: 0x2302 } } } },
@@ -51,4 +53,30 @@ export const Rail: Story = {
       await recordVisualReview(context, 'simple-nav-rail');
     }),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="simple-nav"
+      inventory={overview}
+      examples={{
+        expanded: (
+          <SimpleNav items={items} accessibilityLabel="App" onNavigate={() => undefined} expandLabel="Expand" collapseLabel="Collapse" />
+        ),
+        rail: (
+          <SimpleNav
+            items={items}
+            accessibilityLabel="App"
+            onNavigate={() => undefined}
+            expandLabel="Expand"
+            collapseLabel="Collapse"
+            defaultCollapsed
+            currentValue="home"
+            currentDescription="Current"
+          />
+        ),
+      }}
+    />
+  ),
 };

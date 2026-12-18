@@ -1,0 +1,10 @@
+[
+  { "id": "x-tiny", "caption": "X tiny", "requirements": ["SPIN-001"], "motion": true },
+  { "id": "tiny", "caption": "Tiny", "requirements": ["SPIN-001"], "motion": true },
+  { "id": "x-small", "caption": "X small", "requirements": ["SPIN-001"], "motion": true },
+  { "id": "small", "caption": "Small", "requirements": ["SPIN-001"], "motion": true },
+  { "id": "medium", "caption": "Medium", "requirements": ["SPIN-001"], "motion": true },
+  { "id": "large", "caption": "Large", "requirements": ["SPIN-001"], "motion": true },
+  { "id": "x-large", "caption": "X large", "requirements": ["SPIN-001"], "motion": true },
+  { "id": "huge", "caption": "Huge", "requirements": ["SPIN-001"], "motion": true }
+]

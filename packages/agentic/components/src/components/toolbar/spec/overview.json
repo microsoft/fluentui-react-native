@@ -1,0 +1,5 @@
+[
+  { "id": "large", "caption": "Large", "requirements": ["TLB-001"] },
+  { "id": "small", "caption": "Small", "requirements": ["TLB-001"] },
+  { "id": "disabled-command", "caption": "Disabled command", "requirements": ["TLB-003"] }
+]

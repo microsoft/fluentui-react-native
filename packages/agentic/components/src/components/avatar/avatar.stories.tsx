@@ -10,6 +10,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 import { Avatar } from './avatar';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import type { AvatarProps, AvatarSize } from './avatar.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryGroupProps = {
   children: ReactNode;
@@ -110,25 +112,19 @@ export const Default: Story = {};
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.story}>
-      <StoryGroup label="Image">
-        <Avatar accessibilityLabel="Profile photo" image={{ source: { uri: imageDataUri } }} />
-      </StoryGroup>
-      <StoryGroup label="Icon">
-        <Avatar accessibilityLabel="Contoso bot" icon={{ fontSource: { codepoint: 0x2605, fontFamily: 'Arial' } }} />
-      </StoryGroup>
-      <StoryGroup label="Initials">
-        <Avatar accessibilityLabel="Lydia Mitchelson" initials="LM" />
-      </StoryGroup>
-    </View>
+    <VisualOverview
+      component="avatar"
+      inventory={overview}
+      examples={{
+        fallback: <Avatar />,
+        initials: <Avatar initials="LM" />,
+        photo: <Avatar accessibilityLabel="Profile photo" image={{ source: { uri: imageDataUri } }} />,
+        small: <Avatar size={16} initials="LM" />,
+        'activity-ring': <Avatar size={56} initials="LM" activityRing />,
+        large: <Avatar size={120} initials="LM" />,
+      }}
+    />
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'A grouped scan of the three display modes.',
-      },
-    },
-  },
 };
 
 export const Sizes: Story = {

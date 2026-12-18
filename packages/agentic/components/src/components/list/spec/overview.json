@@ -1,0 +1,5 @@
+[
+  { "id": "reading", "caption": "Reading", "requirements": ["LST-002"], "width": 200 },
+  { "id": "single", "caption": "Single", "requirements": ["LST-001"], "width": 200 },
+  { "id": "multiple", "caption": "Multiple", "requirements": ["LST-001"], "width": 200 }
+]

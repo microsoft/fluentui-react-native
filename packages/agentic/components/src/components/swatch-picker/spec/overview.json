@@ -1,0 +1,5 @@
+[
+  { "id": "row", "caption": "Row", "requirements": ["SWP-003"] },
+  { "id": "grid", "caption": "Grid", "requirements": ["SWP-003"] },
+  { "id": "small", "caption": "Small", "requirements": ["SWP-003"] }
+]

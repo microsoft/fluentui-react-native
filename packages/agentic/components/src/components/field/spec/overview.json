@@ -1,0 +1,9 @@
+[
+  { "id": "helper", "caption": "Helper", "requirements": ["FLD-001", "FLD-003"], "width": 205 },
+  { "id": "required", "caption": "Required", "requirements": ["FLD-001"], "width": 205 },
+  { "id": "horizontal", "caption": "Horizontal", "requirements": ["FLD-005"], "width": 205 },
+  { "id": "error", "caption": "Error", "requirements": ["FLD-002"], "width": 205 },
+  { "id": "warning", "caption": "Warning", "requirements": ["FLD-002"], "width": 205 },
+  { "id": "success", "caption": "Success", "requirements": ["FLD-002"], "width": 205 },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["FLD-004"], "width": 205 }
+]

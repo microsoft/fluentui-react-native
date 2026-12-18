@@ -13,6 +13,8 @@ import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { ListboxItem } from './listbox-item';
 import { Input } from '../input/input';
 import { Button } from '../button/button';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryGroupProps = {
   children: ReactNode;
@@ -26,7 +28,17 @@ const StoryGroup = ({ children, label }: StoryGroupProps) => (
   </View>
 );
 
-const Avatar = directComponent<ViewProps>((props: ViewProps) => <View {...props} accessibilityHint="avatar" />);
+const Avatar = directComponent<ViewProps>((props: ViewProps) => (
+  <View
+    {...props}
+    style={[
+      props.style,
+      { width: 24, height: 24, borderRadius: 12, backgroundColor: '#dce9ff', alignItems: 'center', justifyContent: 'center' },
+    ]}
+  >
+    <Text>A</Text>
+  </View>
+));
 
 const NativeToggleActionFixture = () => {
   const [actions, setActions] = useState<string[]>([]);
@@ -230,26 +242,21 @@ export const NativeToggleActions: Story = {
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.story}>
-      <StoryGroup label="Style">
-        <ListboxItem content="Option" />
-        <ListboxItem content="Selected" selected />
-        <ListboxItem content="Section header" variant="sectionHeader" />
-      </StoryGroup>
-      <StoryGroup label="Layout">
-        <ListboxItem content="Right secondary" secondaryContent="Metadata" />
-        <ListboxItem content="Under secondary" secondaryContent="Longer metadata line" secondaryContentPosition="under" />
-      </StoryGroup>
-      <StoryGroup label="Indicators">
-        <ListboxItem content="Chevron" chevron />
-        <ListboxItem content="Checkmark" selectionMode="single" selected />
-        <ListboxItem content="Multiselect" selectionMode="multiple" selected />
-      </StoryGroup>
-      <StoryGroup label="Custom">
-        <ListboxItem content="Avatar" avatar={{ as: Avatar }} />
-        <ListboxItem content="Icon swap" selected />
-      </StoryGroup>
-    </View>
+    <VisualOverview
+      component="listbox-item"
+      inventory={overview}
+      examples={{
+        option: <ListboxItem content="Inbox" />,
+        header: <ListboxItem content="Folders" variant="sectionHeader" />,
+        right: <ListboxItem content="Inbox" secondaryContent="12" />,
+        under: <ListboxItem content="Inbox" secondaryContent="12 messages" secondaryContentPosition="under" />,
+        chevron: <ListboxItem content="Inbox" chevron />,
+        avatar: <ListboxItem content="Alex" avatar={{ as: Avatar }} />,
+        selected: <ListboxItem content="Inbox" selected />,
+        multiple: <ListboxItem content="Inbox" selectionMode="multiple" selected />,
+        disabled: <ListboxItem content="Inbox" disabled />,
+      }}
+    />
   ),
 };
 

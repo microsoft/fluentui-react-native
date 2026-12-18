@@ -18,7 +18,9 @@ export function validateInventory(items, contract, primitive) {
   assert(Array.isArray(items) && items.length && items.length <= 64, 'Expected 1–64 variations');
   const ids = new Set();
   for (const item of items) {
-    assert(item && Object.keys(item).every((key) => ['id', 'caption', 'requirements', 'story'].includes(key)));
+    assert(item && Object.keys(item).every((key) => ['id', 'caption', 'requirements', 'story', 'width', 'motion'].includes(key)));
+    assert(item.motion === undefined || item.motion === true);
+    assert(item.width === undefined || (Number.isInteger(item.width) && item.width > 16 && item.width <= 1024));
     assert(typeof item.id === 'string' && slug.test(item.id) && !ids.has(item.id), `Invalid or duplicate variation: ${item.id}`);
     ids.add(item.id);
     assert(typeof item.caption === 'string' && item.caption.trim() && item.caption.length <= 100);
@@ -34,19 +36,19 @@ export function validateInventory(items, contract, primitive) {
   return items;
 }
 
-function inventory(strict) {
+function inventory() {
   const families = new Map();
   for (const kind of ['components', 'primitives']) {
     const base = path.join(root, source, kind);
-    const exports = fs.readFileSync(path.join(base, '..', kind === 'components' ? 'index.ts' : 'primitives/index.ts'), 'utf8');
     for (const name of fs.readdirSync(base)) {
-      if (!exports.includes(`'./${kind === 'components' ? 'components/' : ''}${name}/${name}'`)) continue;
+      const primitive = kind === 'primitives';
+      const spec = path.join(base, name, primitive ? 'CONTRACT.md' : 'SPEC.md');
+      if (!fs.existsSync(spec)) continue;
+      const contract = fs.readFileSync(spec, 'utf8');
+      if (/^status: contract-draft$/m.test(contract)) continue;
       const file = path.join(base, name, `${name}.stories.tsx`);
       assert(fs.existsSync(file), `Missing story for ${name}`);
       const sidecar = path.join(base, name, 'spec/overview.json');
-      if (!strict && !fs.existsSync(sidecar)) continue;
-      const primitive = kind === 'primitives';
-      const contract = fs.readFileSync(path.join(base, name, primitive ? 'CONTRACT.md' : 'SPEC.md'), 'utf8');
       const items = validateInventory(read(sidecar), contract, primitive);
       const stories = fs.readFileSync(file, 'utf8');
       assert(stories.includes('export const Overview:') && stories.includes('./spec/overview.json'), `Missing Overview in ${file}`);
@@ -118,8 +120,8 @@ export function plan(families, selected, manifest) {
     const entries = manifest.entries.filter(
       (e) => e.packageName === '@fluentui-react-native/components' && e.sourcePath === `src/${family}/${name}.stories.tsx`,
     );
-    for (const { id, requirements, story = 'Overview' } of items) {
-      const cell = { family, id, requirements, sourceDigest, testID: `visual-${name}-${id}` };
+    for (const { id, requirements, story = 'Overview', motion } of items) {
+      const cell = { family, id, requirements, sourceDigest, testID: `visual-${name}-${id}`, motion };
       if (!entries.length) {
         excluded.push({ ...cell, status: 'excluded' });
         continue;
@@ -157,14 +159,14 @@ function previousPack(lane) {
   }
 }
 
-async function pack() {
+async function pack(runId) {
   const { default: sharp } = await import('sharp');
   const { targets, excluded } = read(path.join(output, 'selection.json'));
   const reports = path.join(output, '../desktop');
   const runs = fs
     .readdirSync(reports)
     .map((id) => path.join(reports, id))
-    .filter((dir) => fs.existsSync(path.join(dir, 'capture.json')));
+    .filter((dir) => (!runId || path.basename(dir) === runId) && fs.existsSync(path.join(dir, 'capture.json')));
   assert.equal(runs.length, 1, 'Pack exactly one fresh capture run');
   const dir = runs[0];
   const run = read(path.join(dir, 'run.json'));
@@ -226,9 +228,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const [command, platform] = process.argv.slice(2);
   const { BASE_SHA, HEAD_SHA, GITHUB_OUTPUT } = process.env;
   const emit = (key, value) => (GITHUB_OUTPUT ? fs.appendFileSync(GITHUB_OUTPUT, `${key}=${value}\n`) : console.log(key, value));
-  if (command === 'pack') await pack();
+  if (command === 'pack') await pack(platform);
   else {
-    const families = inventory(command === 'check');
+    const families = inventory();
     const selected = selection(families, BASE_SHA, HEAD_SHA);
     if (command === 'plan') {
       assert(['macos', 'windows', 'win32'].includes(platform));

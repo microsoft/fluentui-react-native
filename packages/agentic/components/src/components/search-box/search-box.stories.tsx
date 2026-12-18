@@ -5,6 +5,8 @@ import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { SearchBox } from './search-box';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const styles = StyleSheet.create({ scene: { width: 290, gap: 8 } });
 const meta: Meta<typeof SearchBox> = {
@@ -79,4 +81,21 @@ export const ProjectSearch: Story = {
       },
     ),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="search-box"
+      inventory={overview}
+      examples={{
+        empty: <SearchBox accessibilityLabel="Search" clearLabel="Clear" placeholder="Search" />,
+        query: <SearchBox accessibilityLabel="Search" clearLabel="Clear" defaultValue="Project" />,
+        underline: <SearchBox accessibilityLabel="Search" clearLabel="Clear" variant="underline" defaultValue="Project" />,
+        small: <SearchBox accessibilityLabel="Search" clearLabel="Clear" size="small" defaultValue="Project" />,
+        large: <SearchBox accessibilityLabel="Search" clearLabel="Clear" size="large" defaultValue="Project" />,
+        disabled: <SearchBox accessibilityLabel="Search" clearLabel="Clear" disabled defaultValue="Project" />,
+      }}
+    />
+  ),
 };

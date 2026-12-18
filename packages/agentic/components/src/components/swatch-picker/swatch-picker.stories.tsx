@@ -7,6 +7,8 @@ import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { Input } from '../input/input';
 import { SwatchPicker } from './swatch-picker';
 import type { SwatchPickerItems } from './swatch-picker.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const styles = StyleSheet.create({ scene: { width: 210, gap: 8 }, grid: { width: 86 } });
 const items = [
@@ -70,4 +72,28 @@ export const WrappedFinishes: Story = {
       },
     ),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="swatch-picker"
+      inventory={overview}
+      examples={{
+        row: <SwatchPicker items={items} accessibilityLabel="Finish" defaultValue="navy" />,
+        grid: (
+          <SwatchPicker
+            items={items}
+            accessibilityLabel="Finish"
+            defaultValue="clay"
+            layout="grid"
+            shape="square"
+            size="large"
+            style={styles.grid}
+          />
+        ),
+        small: <SwatchPicker items={items} accessibilityLabel="Finish" size="small" />,
+      }}
+    />
+  ),
 };

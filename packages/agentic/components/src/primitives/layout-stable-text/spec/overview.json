@@ -1,0 +1,5 @@
+[
+  { "id": "regular", "caption": "Regular", "requirements": ["CONTRACT"] },
+  { "id": "large-reserve", "caption": "Large reserve", "requirements": ["CONTRACT"] },
+  { "id": "matching", "caption": "Matching", "requirements": ["CONTRACT"] }
+]

@@ -1,0 +1,9 @@
+[
+  { "id": "off", "caption": "Off", "requirements": ["TGB-002", "TGB-004"] },
+  { "id": "on", "caption": "On", "requirements": ["TGB-002", "TGB-004"] },
+  { "id": "icon", "caption": "Icon", "requirements": ["TGB-003"] },
+  { "id": "icon-only", "caption": "Icon only", "requirements": ["TGB-003"] },
+  { "id": "small", "caption": "Small", "requirements": ["TGB-001"] },
+  { "id": "large", "caption": "Large", "requirements": ["TGB-001"] },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["TGB-004"] }
+]

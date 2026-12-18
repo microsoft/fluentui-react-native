@@ -8,6 +8,8 @@ import { commandPressProps } from '../button/commandPress';
 import { Input } from '../input/input';
 import { Field } from './field';
 import type { FieldBinding } from './field.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const styles = StyleSheet.create({ scene: { width: 330, gap: 12 } });
 const editor = ({ label, size, disabled, invalid }: FieldBinding) => (
@@ -75,4 +77,22 @@ export const Validation: Story = {
       },
     ),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="field"
+      inventory={overview}
+      examples={{
+        helper: <Field label="Code" helperText="Four digits" renderControl={editor} />,
+        required: <Field label="Code" required size="small" renderControl={editor} />,
+        horizontal: <Field label="Code" orientation="horizontal" renderControl={editor} />,
+        error: <Field label="Code" status="error" validationMessage="Invalid code" renderControl={editor} />,
+        warning: <Field label="Code" status="warning" validationMessage="Check code" renderControl={editor} />,
+        success: <Field label="Code" status="success" validationMessage="Valid code" renderControl={editor} />,
+        disabled: <Field label="Code" status="disabled" size="large" renderControl={editor} />,
+      }}
+    />
+  ),
 };

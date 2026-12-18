@@ -1,0 +1,6 @@
+[
+  { "id": "default", "caption": "Default", "requirements": ["IFL-001"] },
+  { "id": "required", "caption": "Required", "requirements": ["IFL-001"] },
+  { "id": "compact", "caption": "Compact", "requirements": ["IFL-004"] },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["IFL-004"] }
+]

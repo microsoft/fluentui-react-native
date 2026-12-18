@@ -1,0 +1,8 @@
+[
+  { "id": "single", "caption": "Single", "requirements": ["SLD-001"] },
+  { "id": "range", "caption": "Range", "requirements": ["SLD-001"] },
+  { "id": "vertical", "caption": "Vertical", "requirements": ["SLD-003"] },
+  { "id": "small", "caption": "Small", "requirements": ["SLD-003"] },
+  { "id": "large", "caption": "Large", "requirements": ["SLD-003"] },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["SLD-003"] }
+]

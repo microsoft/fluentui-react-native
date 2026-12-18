@@ -1,0 +1,4 @@
+[
+  { "id": "expanded", "caption": "Expanded", "requirements": ["SNV-001"] },
+  { "id": "rail", "caption": "Rail", "requirements": ["SNV-001", "SNV-004"] }
+]

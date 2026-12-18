@@ -1,0 +1,5 @@
+[
+  { "id": "single", "caption": "Single", "requirements": ["CONTRACT"] },
+  { "id": "dual", "caption": "Dual", "requirements": ["CONTRACT"] },
+  { "id": "hidden", "caption": "Hidden", "requirements": ["CONTRACT"] }
+]

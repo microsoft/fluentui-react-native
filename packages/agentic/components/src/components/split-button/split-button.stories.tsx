@@ -6,6 +6,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { MenuItem } from '../menu-item/menu-item';
 import { SplitButton } from './split-button';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const meta: Meta<typeof SplitButton> = {
   title: 'Components/SplitButton',
@@ -59,4 +61,45 @@ export const SeparateTargets: Story = {
       await expect(count).toHaveAttribute('name', 'Default: 1; Menu: open');
     }),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="split-button"
+      inventory={overview}
+      examples={{
+        primary: (
+          <SplitButton content="Export" menuLabel="Options" onPress={() => undefined} appearance="primary">
+            <MenuItem content="PDF" />
+          </SplitButton>
+        ),
+        secondary: (
+          <SplitButton content="Export" menuLabel="Options" onPress={() => undefined}>
+            <MenuItem content="PDF" />
+          </SplitButton>
+        ),
+        outline: (
+          <SplitButton content="Export" menuLabel="Options" onPress={() => undefined} appearance="outline">
+            <MenuItem content="PDF" />
+          </SplitButton>
+        ),
+        small: (
+          <SplitButton content="Export" menuLabel="Options" onPress={() => undefined} size="small">
+            <MenuItem content="PDF" />
+          </SplitButton>
+        ),
+        circular: (
+          <SplitButton content="Export" menuLabel="Options" onPress={() => undefined} size="large" shape="circular">
+            <MenuItem content="PDF" />
+          </SplitButton>
+        ),
+        disabled: (
+          <SplitButton content="Export" menuLabel="Options" onPress={() => undefined} disabled>
+            <MenuItem content="PDF" />
+          </SplitButton>
+        ),
+      }}
+    />
+  ),
 };

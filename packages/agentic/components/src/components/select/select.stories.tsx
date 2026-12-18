@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-native';
 import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
 import { Select } from './select';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const options = [
   { value: 'en', label: 'English' },
@@ -41,4 +43,20 @@ export const Default: Story = {
 };
 export const Unselected: Story = {
   render: (args) => <Select {...args} value={null} placeholder="Choose a language" style={{ width: 220 }} />,
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="select"
+      inventory={overview}
+      examples={{
+        selected: <Select accessibilityLabel="Language" options={options} defaultValue="fr" style={{ width: 180 }} />,
+        unselected: (
+          <Select accessibilityLabel="Language" options={options} value={null} placeholder="Choose language" style={{ width: 180 }} />
+        ),
+        disabled: <Select accessibilityLabel="Language" options={options} defaultValue="fr" disabled style={{ width: 180 }} />,
+      }}
+    />
+  ),
 };

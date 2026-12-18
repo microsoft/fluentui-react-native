@@ -1,0 +1,14 @@
+[
+  { "id": "primary", "caption": "Primary", "requirements": ["BTN-003"] },
+  { "id": "secondary", "caption": "Secondary", "requirements": ["BTN-001", "BTN-003"] },
+  { "id": "outline", "caption": "Outline", "requirements": ["BTN-003"] },
+  { "id": "subtle", "caption": "Subtle", "requirements": ["BTN-003"] },
+  { "id": "small", "caption": "Small", "requirements": ["BTN-005"] },
+  { "id": "large", "caption": "Large", "requirements": ["BTN-005"] },
+  { "id": "circular", "caption": "Circular", "requirements": ["BTN-005"] },
+  { "id": "leading", "caption": "Leading", "requirements": ["BTN-002"] },
+  { "id": "trailing", "caption": "Trailing", "requirements": ["BTN-002"] },
+  { "id": "icon-only", "caption": "Icon only", "requirements": ["BTN-002", "BTN-004"] },
+  { "id": "wrapped", "caption": "Wrapped", "requirements": ["BTN-002"] },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["BTN-003"] }
+]
