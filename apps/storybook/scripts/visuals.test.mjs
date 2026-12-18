@@ -76,6 +76,40 @@ test('only an unchanged same-repo PR with a complete successful capture and actu
   assert(!canPublish({ ...pr, head: { ...head, ref: 'main' } }, { ...run, head_branch: 'main' }, true, 1));
 });
 
+test('report rows group variations across platforms in a consistent order regardless of input order', () => {
+  const files = ['windows-fabric', 'win32-paper', 'macos-paper', 'macos-fabric'].flatMap((lane) =>
+    ['secondary', 'primary'].map((variation) => ({
+      file: `packages/agentic/components/src/components/button/spec/visuals/${lane}/x64/light/1x/${variation}.png`,
+      status: 'M',
+    })),
+  );
+  const report = (files) =>
+    visualComments({
+      repository: 'owner/repo',
+      before: 'a'.repeat(40),
+      after: 'b'.repeat(40),
+      files,
+      summary: [],
+      url: 'https://github.com/',
+      notice: 'For review',
+    });
+  const [page] = report(files);
+  assert.deepEqual(report(files.toReversed()), [page]);
+  assert.deepEqual(
+    [...page.matchAll(/^\| (primary|secondary) \| ([\w-]+) ·/gm)].map(([, variation, lane]) => `${variation}/${lane}`),
+    [
+      'primary/macos-fabric',
+      'primary/macos-paper',
+      'primary/windows-fabric',
+      'primary/win32-paper',
+      'secondary/macos-fabric',
+      'secondary/macos-paper',
+      'secondary/windows-fabric',
+      'secondary/win32-paper',
+    ],
+  );
+});
+
 test('report pages keep expandable sections intact and pin both versions to the PR diff', () => {
   const before = 'a'.repeat(40),
     after = 'b'.repeat(40);
@@ -91,10 +125,19 @@ test('report pages keep expandable sections intact and pin both versions to the 
   assert(!changed.includes('evil'));
   const [removed] = report([{ file, status: 'D' }]);
   assert(removed.includes('Removed') && !removed.includes(`/${after}/`));
-  const pages = report(Array.from({ length: 1400 }, (_, i) => ({ file: file.replace('primary', `sample-${i}`), status: 'A' })));
+  const pages = report(
+    Array.from({ length: 700 }, (_, i) =>
+      ['macos-fabric', 'windows-fabric'].map((lane) => ({
+        file: file.replace('primary', `sample-${i}`).replace('macos-fabric', lane),
+        status: 'A',
+      })),
+    ).flat(),
+  );
   assert(pages.length > 1);
   assert.equal(pages.join('').split('![button ').length - 1, 1400);
   for (const page of pages) {
+    const variations = [...page.matchAll(/^\| (sample-\d+) \|/gm)].map(([, variation]) => variation);
+    assert.equal(variations.length, new Set(variations).size * 2);
     assert(Buffer.byteLength(page) < 60000);
     assert(!page.includes(`/${before}/`));
     assert.equal(page.match(/<details>/g).length, page.match(/<\/details>/g).length);

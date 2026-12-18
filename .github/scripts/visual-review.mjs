@@ -103,35 +103,49 @@ const marker = '<!-- furn-visual-review -->';
 const visualPath =
   /^packages\/agentic\/components\/src\/(components|primitives)\/([a-z][a-z0-9-]{0,63})\/spec\/visuals\/(macos-fabric|macos-paper|windows-fabric|win32-paper)\/(arm64|x64)\/light\/([1-4](?:\.[0-9]+)?)x\/([a-z][a-z0-9-]{0,63})\.png$/;
 
+function orderedVisuals(entries) {
+  const rows = [];
+  for (const entry of entries) {
+    const match = visualPath.exec(entry.file);
+    if (!match) continue;
+    const [, kind, name, lane, arch, scale, variation] = match;
+    rows.push({ ...entry, component: `${kind}/${name}`, name, lane, arch, scale, variation });
+  }
+  const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  return rows.sort(
+    (a, b) =>
+      compare(`${a.component}/`, `${b.component}/`) ||
+      compare(a.variation, b.variation) ||
+      lanes.indexOf(a.lane) - lanes.indexOf(b.lane) ||
+      compare(a.arch, b.arch) ||
+      Number(a.scale) - Number(b.scale) ||
+      compare(a.file, b.file),
+  );
+}
+
 /** Compare the proposed tree with the branch point, not just the most recent bot commit. */
 export function visualComments({ repository, before, after, files, summary, url, notice }) {
   assert(/^[\w.-]+\/[\w.-]+$/.test(repository) && [before, after].every((ref) => /^[a-f0-9]{40}$/.test(ref)));
-  const groups = new Map();
-  for (const { file, status } of files) {
-    const match = visualPath.exec(file);
-    if (!match || !['A', 'M', 'D'].includes(status)) continue;
-    const [, kind, name, lane, arch, scale, variation] = match;
-    const component = `${kind}/${name}`;
-    if (!groups.has(component)) groups.set(component, []);
-    const image = (ref) => `![${name} ${variation} ${lane}](https://raw.githubusercontent.com/${repository}/${ref}/${file})`;
-    groups
-      .get(component)
-      .push(
-        `| ${variation} | ${lane} · ${arch} · ${scale}x | ${status === 'A' ? 'New' : image(before)} | ${status === 'D' ? 'Removed' : image(after)} |`,
-      );
-  }
+  const rows = orderedVisuals(files).filter(({ status }) => ['A', 'M', 'D'].includes(status));
   const pages = [''];
-  for (const [name, rows] of groups) {
+  for (const [component, samples] of Map.groupBy(rows, (row) => row.component)) {
     let section = '';
     const append = () => {
-      const text = `\n<details>\n<summary>${name}</summary>\n\n| Variation | Platform | Before | After |\n| --- | --- | --- | --- |\n${section}\n</details>\n`;
+      const text = `\n<details>\n<summary>${component}</summary>\n\n| Variation | Platform | Before | After |\n| --- | --- | --- | --- |\n${section}\n</details>\n`;
       if (Buffer.byteLength(pages.at(-1) + text) > 56000) pages.push('');
       pages[pages.length - 1] += text;
       section = '';
     };
-    for (const row of rows) {
-      if (Buffer.byteLength(section + row) > 54000) append();
-      section += `${row}\n`;
+    for (const [variation, platforms] of Map.groupBy(samples, (row) => row.variation)) {
+      const block = platforms.map(({ file, status, name, lane, arch, scale }) => {
+        const image = (ref) => `![${name} ${variation} ${lane}](https://raw.githubusercontent.com/${repository}/${ref}/${file})`;
+        return `| ${variation} | ${lane} · ${arch} · ${scale}x | ${status === 'A' ? 'New' : image(before)} | ${status === 'D' ? 'Removed' : image(after)} |\n`;
+      });
+      if (section && Buffer.byteLength(section + block.join('')) > 54000) append();
+      for (const row of block) {
+        if (Buffer.byteLength(section + row) > 54000) append();
+        section += row;
+      }
     }
     append();
   }
@@ -230,7 +244,7 @@ function review() {
   fs.mkdirSync(out);
   const changes = new Map(),
     summary = [],
-    gallery = ['<!doctype html><meta charset="utf-8"><title>Visual review</title><h1>Before / after</h1>'];
+    gallery = [];
   let total = 0;
   const index = path.join(tmp, 'visual-index');
   process.env.GIT_INDEX_FILE = index;
@@ -321,13 +335,13 @@ function review() {
       assert(!before || sha(before) !== row.sha);
       const img = (data) => `<img src="data:image/png;base64,${data.toString('base64')}">`;
       if (item.motion) {
-        gallery.push(`<h3>${file} (motion sample only, not a baseline)</h3>${img(bytes)}`);
+        gallery.push({ file, html: `<h3>${file} (motion sample only, not a baseline)</h3>${img(bytes)}` });
         continue;
       }
       changes.set(file, bytes);
       const blob = execFileSync('git', ['hash-object', '-w', '--stdin'], { input: bytes, encoding: 'utf8' }).trim();
       git('update-index', '--add', '--cacheinfo', `100644,${blob},${file}`);
-      gallery.push(`<h3>${file}</h3>${before ? img(before) : 'New'} &rarr; ${img(bytes)}`);
+      gallery.push({ file, html: `<h3>${file}</h3>${before ? img(before) : 'New'} &rarr; ${img(bytes)}` });
     }
     summary.push(
       `${lane}${receipt.status === 'passed' ? '' : ' (incomplete, not eligible for update)'}: ${[...counts].map(([k, v]) => `${v} ${k}`).join(', ')}`,
@@ -354,7 +368,8 @@ function review() {
     path.join(tmp, 'update.json'),
     JSON.stringify({ number, head, base, before, additions, files, summary, publish, complete }),
   );
-  fs.writeFileSync(path.join(out, 'index.html'), gallery.join('\n'));
+  const header = '<!doctype html><meta charset="utf-8"><title>Visual review</title><h1>Before / after</h1>';
+  fs.writeFileSync(path.join(out, 'index.html'), [header, ...orderedVisuals(gallery).map(({ html }) => html)].join('\n'));
   fs.writeFileSync(path.join(out, 'screenshots.patch'), git('diff', '--cached', '--no-ext-diff', '--no-textconv', '--binary', head, '--'));
   fs.appendFileSync(process.env.GITHUB_OUTPUT, `ready=true\npublish=${publish}\n`);
 }
