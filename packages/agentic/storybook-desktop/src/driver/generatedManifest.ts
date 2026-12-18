@@ -90,6 +90,7 @@ export async function publishDriverManifest(
   manifest: DesktopStorybookDriverManifest,
   outputPath: string,
   createStorage = createStorybookPrivateStorage,
+  capturePreview = false,
 ): Promise<string> {
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   // Resolve the existing directory once; storage continues checking the canonical ancestors on every operation.
@@ -113,6 +114,7 @@ export async function publishDriverManifest(
   const credentials = JSON.stringify(parseCredentials({ bridgeNonce, leaseNonce, manifestDigest, schemaVersion: credentialsVersion }));
   const runtimeInstance = {
     bridgeNonce,
+    ...(capturePreview ? { capturePreview: true } : {}),
     endpoint: manifest.endpoint,
     instanceId: manifest.instanceId,
     platformManifestDigest: manifest.platformManifestDigest,

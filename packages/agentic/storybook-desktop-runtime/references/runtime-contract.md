@@ -57,6 +57,12 @@ uses the package's desktop chrome with persistent resizable sidebar, story
 preview, bottom addon panel, and optional Callout-backed pop-outs. Do not add
 mobile drawer portals or window-dimension assumptions to the Win32 host.
 
+For `smoke --capture-plan` only, the parent marks the digest-bound runtime module with `capturePreview`.
+The initial UI retains its chrome for startup verification. During a capture selection the themed story
+occupies the available canvas without the sidebar or addon panel, so small hosted desktops can fit the
+Overview. Keep the explicit story background, keyed remount and native root marker. This flag is not a
+story argument, driver capability or editable manifest field.
+
 The toolbar selects four independent axes from inline dropdown menus:
 
 | Axis     | Test-ID segment | Values                                                                                                  |

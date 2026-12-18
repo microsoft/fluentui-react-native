@@ -180,20 +180,41 @@ final class AccessibilityEngine {
       parentID = nil
       rootScope = window.primary ? .application : .secondaryWindow
     }
-    let snapshots = try walk(
-      root: root,
-      window: window,
-      lease: lease,
-      parentID: parentID,
-      rootScope: rootScope,
-      token: token
-    )
-    return try snapshots.filter { snapshot in
-      if snapshot.id == excludedID {
-        return false
+    return try withFindRecords(id: \ElementSnapshot.id) {
+      let snapshots = try walk(
+        root: root,
+        window: window,
+        lease: lease,
+        parentID: parentID,
+        rootScope: rootScope,
+        token: token
+      )
+      return try snapshots.filter { snapshot in
+        if snapshot.id == excludedID {
+          return false
+        }
+        return try matches(snapshot: snapshot, strategy: strategy, value: value)
       }
-      return try matches(snapshot: snapshot, strategy: strategy, value: value)
     }
+  }
+
+  // A marker lookup walks the whole window. Keep previously issued handles and the returned
+  // paths, not every unrelated control visited in each short-lived preview.
+  func withFindRecords<T>(id: KeyPath<T, String>, _ search: () throws -> [T]) rethrows -> [T] {
+    let existing = Set(records.keys)
+    var paths = Set<String>()
+    defer {
+      let temporary = records.values.filter { !existing.contains($0.id) && !paths.contains($0.id) }
+      for record in temporary { drop(record) }
+    }
+    let matches = try search()
+    for match in matches {
+      var current: String? = match[keyPath: id]
+      while let elementID = current, paths.insert(elementID).inserted {
+        current = records[elementID]?.parentID
+      }
+    }
+    return matches
   }
 
   func snapshot(

@@ -51,12 +51,7 @@ import { createDesktopStorybookInstance, FURN_STORYBOOK_BUNDLE_IDENTIFIER, FURN_
 import type { DesktopStorybookInstance } from '../config/instance.js';
 import { FURN_STORYBOOK_PLATFORM } from '../config/platforms.js';
 import type { Platforms } from '../config/platforms.js';
-import {
-  createDesktopStorybookDriverManifest,
-  createDesktopStoryManifest,
-  writeDesktopStorybookDriverManifest,
-  writeDesktopStoryManifest,
-} from '../driver/index.js';
+import { createDesktopStorybookDriverManifest, createDesktopStoryManifest, writeDesktopStoryManifest } from '../driver/index.js';
 import {
   desktopStorybookDriverManifestPath,
   desktopStorybookTargetId,
@@ -67,6 +62,7 @@ import {
 import {
   createStorybookPrivateStorage,
   parseStoredDriverManifest,
+  publishDriverManifest,
   readDriverManifest,
   type CreateStorybookPrivateStorage,
 } from '../driver/generatedManifest.js';
@@ -411,7 +407,7 @@ export class DesktopStorybookCli {
         nativeDriver,
         agent && { ...agent, ...(agentApplication ? { application: agentApplication } : {}) },
         wdio,
-        provisional.manifest.bridgeNonce,
+        { bridgeNonce: provisional.manifest.bridgeNonce },
       );
       const expectedRuntime = runtimeModuleDigest(provisionalHandoff);
       if (!expectedRuntime || expectedRuntime !== runtimeModuleDigest(this.driverHandoffs.get(driverManifest.path))) {
@@ -849,7 +845,7 @@ export class DesktopStorybookCli {
         throw new Error('Native smoke requires a matching endpoint and cannot delegate lifecycle commands.');
       }
       const captures = options.capturePlan === undefined ? undefined : readCapturePlan(options.capturePlan);
-      const instance = await this.resolveSmokeInstance(platform, smoke, 'stories-and-tests', options.input);
+      const instance = await this.resolveSmokeInstance(platform, smoke, 'stories-and-tests', options.input, !!captures);
       await this.runNativeSmokeLifecycle(platform, smoke, instance, mode, options.input, captures);
       return;
     }
@@ -1454,6 +1450,7 @@ export class DesktopStorybookCli {
     smoke: DesktopSmokeOptions,
     mode: DesktopSmokeMode,
     input?: 'accessible' | 'physical',
+    capturePreview = false,
   ): Promise<ResolvedDesktopStorybookInstance> {
     const storybookPort = smoke.serverUrl
       ? portFromUrl(smoke.serverUrl)
@@ -1479,7 +1476,7 @@ export class DesktopStorybookCli {
       const nativeDriver = await this.resolveDriver(platform);
       const wdio = resolveWdioOptions({ ...this.config.wdio, ...(input ? { input } : {}) });
       resolvedInstance.driverManifestPath = (
-        await this.writeDriverManifest(platform, resolvedInstance, nativeDriver, undefined, wdio)
+        await this.writeDriverManifest(platform, resolvedInstance, nativeDriver, undefined, wdio, { capturePreview })
       ).path;
     }
     if (platform === 'macos') {
@@ -1499,7 +1496,7 @@ export class DesktopStorybookCli {
     nativeDriver: NativeDriverArtifact,
     agent?: CreateDesktopStorybookDriverManifestOptions['agent'],
     wdio?: CreateDesktopStorybookDriverManifestOptions['wdio'],
-    bridgeNonce?: string,
+    options: { bridgeNonce?: string; capturePreview?: boolean } = {},
   ): Promise<{ manifest: DesktopStorybookDriverManifest; path: string }> {
     const storyManifest = await this.createStoryManifest(this.config, platform);
     const outputPath = desktopStorybookDriverManifestPath(this.config.projectRoot, platform);
@@ -1507,7 +1504,7 @@ export class DesktopStorybookCli {
     const driverManifest = createDesktopStorybookDriverManifest({
       ...(agent ? { agent } : {}),
       bridgeNonce:
-        bridgeNonce ??
+        options.bridgeNonce ??
         (await readReusableBridgeNonce(
           outputPath,
           instance,
@@ -1525,7 +1522,7 @@ export class DesktopStorybookCli {
       storyManifest,
       ...(wdio ? { wdio } : {}),
     });
-    const handoff = await writeDesktopStorybookDriverManifest(driverManifest, outputPath, this.createPrivateStorage);
+    const handoff = await publishDriverManifest(driverManifest, outputPath, this.createPrivateStorage, options.capturePreview);
     this.driverHandoffs.set(outputPath, handoff);
     return { manifest: driverManifest, path: outputPath };
   }

@@ -8,6 +8,10 @@ capture.
 Native `AXSplitter` elements expose the portable `separator` role, matching
 Windows UI Automation separators.
 
+An AX `find` walks the window but retains only the returned paths and records already
+held before the query. A canceled or failed search discards its temporary records.
+This keeps repeated Storybook marker lookups from retaining entire retired previews.
+
 The helper is a minimal `LSUIElement` agent app with bundle identifier
 `com.microsoft.fluentui-react-native.desktop-driver`. It is unsandboxed because
 App Sandbox is incompatible with automating arbitrary applications through

@@ -12,6 +12,7 @@ export type DesktopRuntimeSelection = {
 
 export type DesktopStorybookRuntimeInstance = {
   bridgeNonce?: string;
+  capturePreview?: boolean;
   endpoint?: 'macos' | 'windows' | 'win32';
   instanceId?: string;
   platformManifestDigest?: string;

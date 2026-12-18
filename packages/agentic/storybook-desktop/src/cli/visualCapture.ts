@@ -167,7 +167,10 @@ export function captureVariations(
     },
     finish() {
       const missing = rows.filter((row) => row.status !== 'captured');
-      if (missing.length) throw new Error(`Incomplete capture: ${missing.length} of ${rows.length} variations; see capture.json.`);
+      if (missing.length) {
+        const samples = missing.slice(0, 5).map(({ story, id, status }) => `${story}/${id}: ${status}`);
+        throw new Error(`Incomplete capture: ${missing.length} of ${rows.length} variations; ${samples.join(', ')}. See capture.json.`);
+      }
     },
   };
 }

@@ -1029,15 +1029,35 @@ extension SelfTestRunner {
 
   private func testObservationRecords() {
     let engine = AccessibilityEngine()
-    func register(_ processID: pid_t) -> ElementRecord? {
+    func register(_ processID: pid_t, parentID: String? = nil) -> ElementRecord? {
       engine.registerIfRoom(
         AXUIElementCreateApplication(processID),
         processID: processID,
         windowID: "window-1",
-        parentID: nil,
+        parentID: parentID,
         scope: .application
       )
     }
+
+    let previous = register(1)
+    var parent: ElementRecord?
+    var other: ElementRecord?
+    let matches = engine.withFindRecords(id: \ElementRecord.id) {
+      parent = register(2)
+      other = register(3)
+      return [register(4, parentID: parent?.id)].compactMap { $0 }
+    }
+    check(previous != nil && register(1)?.id == previous?.id, "find preserves previously issued handles")
+    check(parent != nil && register(2)?.id == parent?.id, "find preserves the parent of a returned match")
+    check(matches.count == 1 && register(4)?.id == matches.first?.id, "find preserves returned matches")
+    check(other != nil && register(3)?.id != other?.id, "find releases unreturned traversal records")
+    var interrupted: ElementRecord?
+    _ = try? engine.withFindRecords(id: \ElementRecord.id) {
+      interrupted = register(5)
+      throw CancelledError()
+    }
+    check(interrupted != nil && register(5)?.id != interrupted?.id, "cancelled find releases traversal records")
+    engine.reset()
 
     var records: [ElementRecord] = []
     // Application elements are distinct per process id and need no Accessibility permission to create.
