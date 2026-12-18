@@ -4,6 +4,8 @@ import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
 import { Input } from '../input/input';
 import { Slider } from './slider';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const meta: Meta<typeof Slider> = { title: 'Components/Slider', component: Slider, args: { accessibilityLabel: 'Price range' } };
 export default meta;
@@ -139,4 +141,23 @@ export const PriceRange: Story = {
       },
     ),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="slider"
+      inventory={overview}
+      examples={{
+        single: <Slider accessibilityLabel="Volume" defaultValue={35} style={{ width: 190 }} />,
+        range: (
+          <Slider mode="range" thumbLabels={['Low', 'High']} accessibilityLabel="Price" defaultValue={[20, 70]} style={{ width: 190 }} />
+        ),
+        vertical: <Slider orientation="vertical" accessibilityLabel="Volume" defaultValue={35} style={{ height: 140 }} />,
+        small: <Slider size="small" accessibilityLabel="Volume" defaultValue={35} style={{ width: 190 }} />,
+        large: <Slider size="large" accessibilityLabel="Volume" defaultValue={35} style={{ width: 190 }} />,
+        disabled: <Slider disabled accessibilityLabel="Volume" defaultValue={35} style={{ width: 190 }} />,
+      }}
+    />
+  ),
 };

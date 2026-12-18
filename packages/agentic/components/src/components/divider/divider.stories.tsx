@@ -8,6 +8,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 
 import { Divider } from './divider';
 import type { DividerLayout } from './divider.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryGroupProps = {
   children: ReactNode;
@@ -86,32 +88,43 @@ export const Default: Story = {
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.story}>
-      <StoryGroup label="Horizontal">
-        <Divider label="Center" />
-        <Divider layout="start" label="Start" />
-        <Divider layout="end" label="End" />
-      </StoryGroup>
-      <StoryGroup label="Vertical">
-        <View style={styles.verticalRow}>
-          <View style={styles.verticalCell}>
-            <Text>Side A</Text>
+    <VisualOverview
+      component="divider"
+      inventory={overview}
+      examples={{
+        center: (
+          <View style={{ width: 170 }}>
+            <Divider label="Details" />
           </View>
-          <Divider label="Section" vertical />
-          <View style={styles.verticalCell}>
-            <Text>Side B</Text>
+        ),
+        start: (
+          <View style={{ width: 170 }}>
+            <Divider label="Details" layout="start" />
           </View>
-        </View>
-      </StoryGroup>
-    </View>
+        ),
+        end: (
+          <View style={{ width: 170 }}>
+            <Divider label="Details" layout="end" />
+          </View>
+        ),
+        line: (
+          <View style={{ width: 170 }}>
+            <Divider showContent={false} />
+          </View>
+        ),
+        icon: (
+          <View style={{ width: 170 }}>
+            <Divider icon={starIcon} />
+          </View>
+        ),
+        vertical: (
+          <View style={{ height: 120 }}>
+            <Divider vertical label="Or" />
+          </View>
+        ),
+      }}
+    />
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'A grouped scan of the layout positions and both orientations.',
-      },
-    },
-  },
 };
 
 export const Layout: Story = {

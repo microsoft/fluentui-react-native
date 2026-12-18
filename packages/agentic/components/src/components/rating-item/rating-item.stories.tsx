@@ -7,6 +7,8 @@ import { Button } from '../button/button';
 import { Input } from '../input/input';
 import { RatingItem } from './rating-item';
 import type { RatingItemFill, RatingItemSize } from './rating-item.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const meta: Meta<typeof RatingItem> = {
   title: 'Components/RatingItem',
@@ -57,4 +59,27 @@ export const SizesAndDirections: WdioStory<StoryObj<typeof RatingItem>> = {
       await focusByTab(browser, 'rating-item-before', 'rating-item-after');
     }),
   ],
+};
+
+export const Overview: StoryObj<typeof RatingItem> = {
+  render: () => (
+    <VisualOverview
+      component="rating-item"
+      inventory={overview}
+      examples={{
+        empty: <RatingItem fill="empty" />,
+        half: <RatingItem fill="half" />,
+        full: <RatingItem fill="full" />,
+        small: <RatingItem fill="full" size="small" />,
+        large: <RatingItem fill="full" size="large" />,
+        preview: <RatingItem fill="empty" preview="full" />,
+        disabled: <RatingItem fill="full" disabled />,
+        rtl: (
+          <View style={{ direction: 'rtl' }}>
+            <RatingItem fill="half" />
+          </View>
+        ),
+      }}
+    />
+  ),
 };

@@ -7,6 +7,8 @@ import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { DestructiveButton } from '../destructive-button/destructive-button';
 import { PresenceBadge } from './presence-badge';
 import type { PresenceBadgeSize, PresenceBadgeStatus } from './presence-badge.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const statuses: PresenceBadgeStatus[] = ['available', 'busy', 'doNotDisturb', 'away', 'offline', 'outOfOffice'];
 const sizes: PresenceBadgeSize[] = ['extraSmall', 'small', 'medium', 'large'];
@@ -70,4 +72,24 @@ export const Statuses: Story = {
       await recordVisualReview(context, 'presence-badge');
     }),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="presence-badge"
+      inventory={overview}
+      examples={{
+        available: <PresenceBadge status="available" />,
+        busy: <PresenceBadge status="busy" />,
+        'do-not-disturb': <PresenceBadge status="doNotDisturb" />,
+        away: <PresenceBadge status="away" />,
+        offline: <PresenceBadge status="offline" />,
+        'out-of-office': <PresenceBadge status="outOfOffice" />,
+        'extra-small': <PresenceBadge status="available" size="extraSmall" />,
+        small: <PresenceBadge status="available" size="small" />,
+        large: <PresenceBadge status="available" size="large" />,
+      }}
+    />
+  ),
 };

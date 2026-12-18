@@ -7,6 +7,8 @@ import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { Button } from '../button/button';
 import { Input } from '../input/input';
 import { CompoundButton } from './compound-button';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const meta: Meta<typeof CompoundButton> = {
   title: 'Components/CompoundButton',
@@ -86,4 +88,23 @@ export const Constrained: Story = {
       },
     ),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="compound-button"
+      inventory={overview}
+      examples={{
+        primary: <CompoundButton content="Archive" secondaryContent="Keep a copy" appearance="primary" />,
+        secondary: <CompoundButton content="Archive" secondaryContent="Keep a copy" />,
+        outline: <CompoundButton content="Archive" secondaryContent="Keep a copy" appearance="outline" />,
+        subtle: <CompoundButton content="Archive" secondaryContent="Keep a copy" appearance="subtle" />,
+        small: <CompoundButton content="Archive" secondaryContent="Keep a copy" size="small" />,
+        large: <CompoundButton content="Archive" secondaryContent="Keep a copy" size="large" />,
+        wrapped: <CompoundButton content="Archive" secondaryContent="Keep a searchable copy" style={{ width: 120 }} />,
+        disabled: <CompoundButton content="Archive" secondaryContent="Keep a copy" disabled />,
+      }}
+    />
+  ),
 };

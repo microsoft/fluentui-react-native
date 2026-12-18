@@ -10,6 +10,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 
 import { Icon } from './icon';
 import type { IconElementProps, IconProps } from './icon.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryGroupProps = {
   children: ReactNode;
@@ -144,35 +146,19 @@ export const Default: Story = {
 };
 
 export const Overview: Story = {
-  render: ({ color, height, width }: IconProps) => (
-    <View style={styles.story}>
-      <StoryGroup label="Source">
-        <StoryItem label="Font">
-          <Icon accessibilityLabel="Favorite" color={color} fontSource={starIcon} height={height} width={width} />
-        </StoryItem>
-        <StoryItem label="Image">
-          <Icon accessibilityLabel="Sample image" color={color} height={height} imageSource={{ uri: imageDataUri }} width={width} />
-        </StoryItem>
-        <StoryItem label="SVG">
-          <Icon accessibilityLabel="Sample circle" color={color} height={height} svgSource={SampleSvgIcon} width={width} />
-        </StoryItem>
-      </StoryGroup>
-      <StoryGroup label="Size">
-        {[16, 24, 32].map((size) => (
-          <StoryItem key={size} label={`${size} x ${size}`}>
-            <Icon accessibilityLabel={`Favorite, ${size} by ${size}`} color={color} fontSource={starIcon} height={size} width={size} />
-          </StoryItem>
-        ))}
-      </StoryGroup>
-    </View>
+  render: () => (
+    <VisualOverview
+      component="icon"
+      inventory={overview}
+      examples={{
+        font: <Icon accessibilityLabel="Favorite" fontSource={starIcon} height={24} width={24} />,
+        image: <Icon accessibilityLabel="Image" imageSource={{ uri: imageDataUri }} height={24} width={24} />,
+        svg: <Icon accessibilityLabel="Circle" color="#185abd" svgSource={SampleSvgIcon} height={24} width={24} />,
+        small: <Icon accessibilityLabel="Favorite" fontSource={starIcon} height={12} width={12} />,
+        large: <Icon accessibilityLabel="Favorite" fontSource={starIcon} height={48} width={48} />,
+      }}
+    />
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'A grouped scan of the three mutually exclusive source types and representative square dimensions.',
-      },
-    },
-  },
 };
 
 export const FontCodepoint: Story = {

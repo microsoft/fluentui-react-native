@@ -9,6 +9,8 @@ import { commandPressProps } from '../button/commandPress';
 import { Text } from '../text/text';
 import { Dialog } from './dialog';
 import type { DialogType } from './dialog.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const meta: Meta<typeof Dialog> = { title: 'Components/Dialog', component: Dialog, args: { title: 'Archive project?' } };
 export default meta;
@@ -88,3 +90,36 @@ export const Default: Story = {
 
 export const Alert: Story = { render: ({ title }) => <Scene title={title} type="alert" /> };
 export const Nonmodal: Story = { render: ({ title }) => <Scene title={title} type="nonmodal" /> };
+
+function DialogExample({ type, title }: { type: DialogType; title: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button content={title} {...commandPressProps(() => setOpen(true), false)} />
+      <Dialog
+        type={type}
+        title={title}
+        open={open}
+        onOpenChange={setOpen}
+        closeLabel="Close"
+        actions={[{ key: 'cancel', label: 'Cancel', onPress: () => setOpen(false) }]}
+      >
+        <Text>Review the project before continuing.</Text>
+      </Dialog>
+    </>
+  );
+}
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="dialog"
+      inventory={overview}
+      examples={{
+        modal: <DialogExample type="modal" title="Archive project?" />,
+        alert: <DialogExample type="alert" title="Delete project?" />,
+        nonmodal: <DialogExample type="nonmodal" title="Project details" />,
+      }}
+    />
+  ),
+};

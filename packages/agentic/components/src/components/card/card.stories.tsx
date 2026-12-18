@@ -1,6 +1,5 @@
 /** @jsxImportSource @fluentui-react-native/framework-base */
 import { useState } from 'react';
-import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Meta, StoryObj } from '@storybook/react-native';
@@ -10,18 +9,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 import { Button } from '../button/button';
 import { Card } from './card';
 import type { CardDirection, CardLayout, CardPadding, CardSize } from './card.types';
-
-type StoryGroupProps = {
-  children: ReactNode;
-  label: string;
-};
-
-const StoryGroup = ({ children, label }: StoryGroupProps) => (
-  <View style={styles.group}>
-    <Text style={styles.groupLabel}>{label}</Text>
-    <View style={styles.cardRow}>{children}</View>
-  </View>
-);
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const sizes: readonly { label: string; value: CardSize }[] = [
   { label: 'Small', value: 'small' },
@@ -261,44 +250,37 @@ export const NativeStructure: Story = {
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.story}>
-      <StoryGroup label="Layout">
-        {layouts.map(({ label, value }) => (
+    <VisualOverview
+      component="card"
+      inventory={overview}
+      examples={{
+        default: <Card content={{ children: <Text>Project</Text> }} />,
+        large: <Card size="large" content={{ children: <Text>Project</Text> }} />,
+        nested: <Card layout="nested" header={{ children: <Text>Report</Text> }} content={{ children: <Text>Project</Text> }} />,
+        structured: (
           <Card
-            key={value}
-            accessibilityLabel={`Overview, ${label}`}
-            content={{ children: <Text style={styles.body}>{label} layout content</Text> }}
-            header={
-              value === 'default'
-                ? undefined
-                : {
-                    children: <Text style={styles.title}>{label} header</Text>,
-                  }
-            }
-            footer={
-              value === 'structured'
-                ? {
-                    children: <Button accessibilityLabel={`${label} footer action`} content="Action" />,
-                  }
-                : undefined
-            }
-            layout={value}
-            size="small"
+            layout="structured"
+            header={{ children: <Text>Report</Text> }}
+            content={{ children: <Text>Project</Text> }}
+            footer={{ children: <Button content="Open" /> }}
           />
-        ))}
-      </StoryGroup>
-      <StoryGroup label="Size">
-        {sizes.map(({ label, value }) => (
+        ),
+        horizontal: (
           <Card
-            key={value}
-            accessibilityLabel={`Size ${label}`}
-            content={{ children: <Text style={styles.body}>{label} card</Text> }}
-            layout="default"
-            size={value}
+            direction="horizontal"
+            padding="none"
+            content={{ children: <Text>Project</Text> }}
+            content02={{ children: <Text>Q3</Text> }}
           />
-        ))}
-      </StoryGroup>
-    </View>
+        ),
+        selected: (
+          <Card accessibilityLabel="Project" selected onPress={(): void => undefined} content={{ children: <Text>Project</Text> }} />
+        ),
+        disabled: (
+          <Card accessibilityLabel="Project" disabled onPress={(): void => undefined} content={{ children: <Text>Project</Text> }} />
+        ),
+      }}
+    />
   ),
 };
 

@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react-native';
 import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
 import { RatingDisplay } from './rating-display';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 function formatSummary(value: number, max: number, count?: number) {
   return `${value} out of ${max}${count === undefined ? '' : `, ${count} reviews`}`;
@@ -60,4 +62,19 @@ export const Layouts: Story = {
       },
     ),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="rating-display"
+      inventory={overview}
+      examples={{
+        default: <RatingDisplay value={4.3} count={21} formatSummary={formatSummary} />,
+        compact: <RatingDisplay value={4.3} count={21} layout="compact" formatSummary={formatSummary} />,
+        small: <RatingDisplay value={2.5} count={0} size="small" formatSummary={formatSummary} />,
+        large: <RatingDisplay value={5} count={9} size="large" formatSummary={formatSummary} />,
+      }}
+    />
+  ),
 };

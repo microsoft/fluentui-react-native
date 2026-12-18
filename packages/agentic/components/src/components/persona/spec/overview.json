@@ -1,0 +1,6 @@
+[
+  { "id": "after-avatar", "caption": "After avatar", "requirements": ["PSN-002"] },
+  { "id": "before-avatar", "caption": "Before avatar", "requirements": ["PSN-002"] },
+  { "id": "below-avatar", "caption": "Below avatar", "requirements": ["PSN-002"] },
+  { "id": "presence", "caption": "Presence", "requirements": ["PSN-001", "PSN-003"] }
+]

@@ -5,6 +5,9 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react-native';
 
 import { CompoundItemLayout } from './compound-item-layout';
+import type { CompoundItemLayoutProps } from './compound-item-layout.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryGroupProps = {
   children: ReactNode;
@@ -114,10 +117,10 @@ const meta: Meta<typeof CompoundItemLayout> = {
 
 export default meta;
 
-type Story = StoryObj<typeof CompoundItemLayout>;
+type Story = StoryObj<CompoundItemLayoutProps>;
 
 export const Default: Story = {
-  render: ({ secondaryPosition }) => (
+  render: ({ secondaryPosition }: CompoundItemLayoutProps) => (
     <CompoundItemLayout
       contentStyle={secondaryPosition === 'under' ? styles.contentColumn : styles.textBaseline}
       leading={<Leading />}
@@ -134,44 +137,38 @@ export const Default: Story = {
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.story}>
-      <StoryGroup label="Primary only">
-        <CompoundItemLayout primary={<Text style={styles.primaryText}>Primary content</Text>} style={styles.layout} />
-      </StoryGroup>
-      <StoryGroup label="All regions">
-        <CompoundItemLayout
-          contentStyle={styles.textBaseline}
-          leading={<Leading />}
-          leadingStyle={styles.leadingRegion}
-          primary={<Text style={styles.primaryText}>Primary content</Text>}
-          secondary={<Text style={styles.secondaryText}>Secondary</Text>}
-          style={[styles.layout, styles.textBaseline]}
-          trailing={<Trailing />}
-          trailingStyle={styles.trailingRegion}
-        />
-      </StoryGroup>
-      <StoryGroup label="Secondary under">
-        <CompoundItemLayout
-          contentStyle={styles.contentColumn}
-          leading={<Leading />}
-          leadingStyle={styles.leadingRegion}
-          primary={<Text style={styles.primaryText}>Primary content</Text>}
-          secondary={<Text style={styles.secondaryText}>Supporting content</Text>}
-          secondaryPosition="under"
-          style={styles.layout}
-          trailing={<Trailing />}
-          trailingStyle={styles.trailingRegion}
-        />
-      </StoryGroup>
-    </View>
+    <VisualOverview
+      component="compound-item-layout"
+      inventory={overview}
+      examples={{
+        primary: (
+          <CompoundItemLayout primary={<Text style={styles.primaryText}>Project</Text>} style={[styles.layout, styles.constrainedLayout]} />
+        ),
+        leading: (
+          <CompoundItemLayout
+            leading={<Leading />}
+            primary={<Text style={styles.primaryText}>Project</Text>}
+            style={[styles.layout, styles.constrainedLayout]}
+          />
+        ),
+        trailing: (
+          <CompoundItemLayout
+            primary={<Text style={styles.primaryText}>Project</Text>}
+            trailing={<Trailing />}
+            style={[styles.layout, styles.constrainedLayout]}
+          />
+        ),
+        under: (
+          <CompoundItemLayout
+            primary={<Text style={styles.primaryText}>Project</Text>}
+            secondary={<Text>Draft</Text>}
+            secondaryPosition="under"
+            style={[styles.layout, styles.constrainedLayout]}
+          />
+        ),
+      }}
+    />
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'Representative optional-region and secondary-position combinations.',
-      },
-    },
-  },
 };
 
 export const SecondaryPosition: Story = {

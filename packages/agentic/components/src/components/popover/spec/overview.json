@@ -1,0 +1,4 @@
+[
+  { "id": "trigger", "caption": "Trigger", "requirements": ["POP-001"] },
+  { "id": "side-placement", "caption": "Side placement", "requirements": ["POP-003"] }
+]

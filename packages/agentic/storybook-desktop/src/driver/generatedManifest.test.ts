@@ -93,6 +93,16 @@ describe('generated manifest trust handoff', () => {
     expect(fs.existsSync(marker)).toBe(false);
   });
 
+  test('only the capture runtime projection opts out of panels, without modifying the public manifest schema', async () => {
+    const manifest = await readDriverManifest(manifestPath, undefined, createFixturePrivateStorage);
+    const runtime = (value: string) => fs.readFileSync(JSON.parse(value).runtimeModulePath, 'utf8');
+    expect(runtime(handoff)).not.toContain('capturePreview');
+    const capture = await publishDriverManifest(manifest, manifestPath, createFixturePrivateStorage, true);
+    expect(runtime(capture)).toContain('"capturePreview":true');
+    expect(hash(runtime(capture)) === JSON.parse(capture).runtimeModuleDigest).toBe(true);
+    expect(JSON.parse(fs.readFileSync(manifestPath, 'utf8'))).not.toHaveProperty('capturePreview');
+  });
+
   test('preserves an existing application lease rather than adopting it during manifest publication', async () => {
     const manifest = await readDriverManifest(manifestPath, undefined, createFixturePrivateStorage);
     const existing = JSON.stringify({ nonce: 'foreign-owner' });

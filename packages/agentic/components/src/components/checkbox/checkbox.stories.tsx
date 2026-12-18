@@ -12,6 +12,8 @@ import type { CheckboxStatus, CheckboxVariant } from './checkbox.types';
 import { Input } from '../input/input';
 import { Button } from '../button/button';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryGroupProps = {
   children: ReactNode;
@@ -196,26 +198,20 @@ export const KeyboardStatus: Story = {
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.story}>
-      <StoryGroup label="Style">
-        {variants.map(({ label, value }) => (
-          <Checkbox key={value} label={label} variant={value} />
-        ))}
-      </StoryGroup>
-      <StoryGroup label="Status">
-        {statuses.map(({ label, value }) => (
-          <Checkbox key={value} label={label} defaultStatus={value} />
-        ))}
-      </StoryGroup>
-    </View>
+    <VisualOverview
+      component="checkbox"
+      inventory={overview}
+      examples={{
+        standard: <Checkbox label="Updates" />,
+        checked: <Checkbox label="Updates" defaultStatus="checked" />,
+        mixed: <Checkbox label="Updates" defaultStatus="indeterminate" />,
+        circular: <Checkbox label="Updates" variant="circular" defaultStatus="checked" />,
+        'supporting-text': <Checkbox label="Updates" secondaryText="By email" showSecondaryText />,
+        'hidden-label': <Checkbox accessibilityLabel="Updates" showLabel={false} defaultStatus="checked" />,
+        disabled: <Checkbox label="Updates" disabled defaultStatus="checked" />,
+      }}
+    />
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'A grouped scan of the style axis and the tri-state status axis.',
-      },
-    },
-  },
 };
 
 export const SecondaryText: Story = {

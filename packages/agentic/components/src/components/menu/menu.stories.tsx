@@ -13,6 +13,8 @@ import { MenuItem } from '../menu-item/menu-item';
 import type { MenuItemProps } from '../menu-item/menu-item.types';
 import { Menu } from './menu';
 import type { MenuAlign, MenuOpenChangeData, MenuPlacement } from './menu.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type SceneProps = { placement?: MenuPlacement; align?: MenuAlign; disabledFocusable?: boolean; submenuOpenOnHover?: boolean };
 
@@ -417,3 +419,31 @@ const styles = StyleSheet.create({
     padding: 24,
   },
 });
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="menu"
+      inventory={overview}
+      examples={{
+        trigger: (
+          <Menu trigger={{ content: 'Edit' }}>
+            <MenuItem content="Copy" />
+          </Menu>
+        ),
+        'disabled-trigger': (
+          <Menu trigger={{ content: 'Edit', disabled: true }}>
+            <MenuItem content="Copy" />
+          </Menu>
+        ),
+        submenu: (
+          <Menu trigger={{ content: 'More' }}>
+            <MenuItem content="Share">
+              <MenuItem content="Email" />
+            </MenuItem>
+          </Menu>
+        ),
+      }}
+    />
+  ),
+};

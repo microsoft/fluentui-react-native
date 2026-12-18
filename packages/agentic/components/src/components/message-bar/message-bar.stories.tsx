@@ -5,6 +5,8 @@ import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { MessageBar } from './message-bar';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const meta: Meta<typeof MessageBar> = {
   title: 'Components/MessageBar',
@@ -50,4 +52,19 @@ export const Statuses: Story = {
       await expect(await browser.$('~message-bar-feedback')).toExist();
     }),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="message-bar"
+      inventory={overview}
+      examples={{
+        information: <MessageBar announce={false} content="Check for updates." />,
+        warning: <MessageBar announce={false} content="Connection unstable." status="warning" />,
+        error: <MessageBar announce={false} content="Save failed." status="error" />,
+        success: <MessageBar announce={false} content="Changes saved." status="success" />,
+      }}
+    />
+  ),
 };

@@ -1,0 +1,7 @@
+[
+  { "id": "font", "caption": "Font", "requirements": ["CONTRACT"] },
+  { "id": "image", "caption": "Image", "requirements": ["CONTRACT"] },
+  { "id": "svg", "caption": "Svg", "requirements": ["CONTRACT"] },
+  { "id": "small", "caption": "Small", "requirements": ["CONTRACT"] },
+  { "id": "large", "caption": "Large", "requirements": ["CONTRACT"] }
+]

@@ -9,10 +9,11 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 import type { Meta, StoryObj } from '@storybook/react-native';
 
 import { Radio } from './radio';
-import type { RadioProps } from './radio.types';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { Input } from '../input/input';
 import { Button } from '../button/button';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryGroupProps = {
   children: ReactNode;
@@ -182,29 +183,19 @@ export const NativeSelectionSemantics: Story = {
 };
 
 export const Overview: Story = {
-  render: ({ label, secondaryText }: RadioProps) => (
-    <View style={styles.story}>
-      <StoryGroup label="Selection">
-        <Radio label={label} secondaryText={secondaryText} showSecondaryText />
-        <Radio label="Selected option" secondaryText="This option is active" selected showSecondaryText />
-      </StoryGroup>
-      <StoryGroup label="Supporting text">
-        <Radio label="Label only" showSecondaryText={false} />
-        <Radio label="With supporting text" secondaryText="Explains the choice" showSecondaryText />
-      </StoryGroup>
-      <StoryGroup label="Availability">
-        <Radio label="Enabled" />
-        <Radio disabled label="Disabled" />
-      </StoryGroup>
-    </View>
+  render: () => (
+    <VisualOverview
+      component="radio"
+      inventory={overview}
+      examples={{
+        unselected: <Radio label="Standard" />,
+        selected: <Radio label="Standard" selected />,
+        'supporting-text': <Radio label="Standard" secondaryText="Two days" showSecondaryText />,
+        disabled: <Radio label="Standard" disabled />,
+        'disabled-selected': <Radio label="Standard" disabled selected />,
+      }}
+    />
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'A grouped scan of the main selection, supporting text, and availability states.',
-      },
-    },
-  },
 };
 
 export const Selection: Story = {

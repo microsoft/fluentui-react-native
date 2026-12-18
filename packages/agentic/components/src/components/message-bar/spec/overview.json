@@ -1,0 +1,6 @@
+[
+  { "id": "information", "caption": "Information", "requirements": ["MSB-002"], "width": 226 },
+  { "id": "warning", "caption": "Warning", "requirements": ["MSB-002"], "width": 226 },
+  { "id": "error", "caption": "Error", "requirements": ["MSB-002"], "width": 226 },
+  { "id": "success", "caption": "Success", "requirements": ["MSB-002"], "width": 226 }
+]

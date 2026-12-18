@@ -6,6 +6,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { Input } from '../input/input';
 import { RadioGroup } from './radio-group';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const styles = StyleSheet.create({ scene: { width: 265, gap: 8 } });
 const options = [
@@ -67,4 +69,19 @@ export const Delivery: Story = {
       },
     ),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="radio-group"
+      inventory={overview}
+      examples={{
+        vertical: <RadioGroup label="Delivery" options={options} defaultValue="standard" />,
+        horizontal: <RadioGroup label="Delivery" options={options.slice(0, 2)} orientation="horizontal" />,
+        required: <RadioGroup label="Delivery" options={options} required />,
+        disabled: <RadioGroup label="Delivery" options={options} disabled defaultValue="express" />,
+      }}
+    />
+  ),
 };

@@ -1,0 +1,9 @@
+[
+  { "id": "placeholder", "caption": "Placeholder", "requirements": ["TXA-001"], "width": 180 },
+  { "id": "multiline", "caption": "Multiline", "requirements": ["TXA-002"], "width": 180 },
+  { "id": "small", "caption": "Small", "requirements": ["TXA-003"], "width": 180 },
+  { "id": "large", "caption": "Large", "requirements": ["TXA-003"], "width": 180 },
+  { "id": "read-only", "caption": "Read only", "requirements": ["TXA-003"], "width": 180 },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["TXA-003"], "width": 180 },
+  { "id": "error", "caption": "Error", "requirements": ["TXA-003"], "width": 180 }
+]

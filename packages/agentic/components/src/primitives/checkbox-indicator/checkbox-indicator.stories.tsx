@@ -5,7 +5,9 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react-native';
 
 import { CheckboxIndicator } from './checkbox-indicator';
-import type { CheckboxIndicatorStatus } from './checkbox-indicator.types';
+import type { CheckboxIndicatorProps, CheckboxIndicatorStatus } from './checkbox-indicator.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryItemProps = {
   children: ReactNode;
@@ -46,40 +48,30 @@ const meta: Meta<typeof CheckboxIndicator> = {
 
 export default meta;
 
-type Story = StoryObj<typeof CheckboxIndicator>;
+type Story = StoryObj<CheckboxIndicatorProps>;
 
 export const Default: Story = {
-  render: ({ style, ...args }) => (
+  render: ({ style, ...args }: CheckboxIndicatorProps) => (
     <CheckboxIndicator {...args} style={[styles.indicator, args.status === 'unchecked' ? styles.unchecked : styles.active, style]} />
   ),
 };
 
 export const Overview: Story = {
-  render: ({ iconColor, iconSize }) => (
-    <View style={styles.row}>
-      {statuses.map((status) => (
-        <StoryItem key={status} label={status}>
-          <CheckboxIndicator
-            iconColor={iconColor}
-            iconSize={iconSize}
-            status={status}
-            style={[styles.indicator, status === 'unchecked' ? styles.unchecked : styles.active]}
-          />
-        </StoryItem>
-      ))}
-    </View>
+  render: () => (
+    <VisualOverview
+      component="checkbox-indicator"
+      inventory={overview}
+      examples={{
+        unchecked: <CheckboxIndicator status="unchecked" style={[styles.indicator, styles.unchecked]} />,
+        checked: <CheckboxIndicator status="checked" iconColor="white" iconSize={14} style={[styles.indicator, styles.active]} />,
+        mixed: <CheckboxIndicator status="indeterminate" iconColor="white" iconSize={14} style={[styles.indicator, styles.active]} />,
+      }}
+    />
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'The three status branches: empty, checked, and indeterminate.',
-      },
-    },
-  },
 };
 
 export const Size: Story = {
-  render: ({ iconColor }) => (
+  render: ({ iconColor }: CheckboxIndicatorProps) => (
     <View style={styles.row}>
       {[12, 16, 20, 24].map((iconSize) => (
         <StoryItem key={iconSize} label={`${iconSize}`}>
@@ -103,7 +95,7 @@ export const Size: Story = {
 };
 
 export const CustomGlyphs: Story = {
-  render: ({ iconColor, iconSize }) => (
+  render: ({ iconColor, iconSize }: CheckboxIndicatorProps) => (
     <View style={styles.row}>
       <StoryItem label="Checked">
         <CheckboxIndicator

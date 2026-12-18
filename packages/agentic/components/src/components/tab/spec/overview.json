@@ -1,0 +1,7 @@
+[
+  { "id": "text", "caption": "Text", "requirements": ["TAB-001"] },
+  { "id": "icon-and-text", "caption": "Icon and text", "requirements": ["TAB-003"] },
+  { "id": "icon-only", "caption": "Icon only", "requirements": ["TAB-003"] },
+  { "id": "selected", "caption": "Selected", "requirements": ["TAB-002", "TAB-004"] },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["TAB-005"] }
+]

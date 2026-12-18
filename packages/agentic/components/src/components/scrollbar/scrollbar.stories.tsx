@@ -6,6 +6,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { Text } from '../text/text';
 import { Scrollbar } from './scrollbar';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const styles = StyleSheet.create({
   scene: { width: 240, gap: 8 },
@@ -102,4 +104,41 @@ export const NativePanes: Story = {
       await recordVisualReview(context, 'scrollbar-scrolled');
     }),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="scrollbar"
+      inventory={overview}
+      examples={{
+        vertical: (
+          <View style={styles.pane}>
+            <Scrollbar
+              scrollOwner={{
+                children: rows.map((row) => (
+                  <Text key={row} style={styles.row}>
+                    {row}
+                  </Text>
+                )),
+              }}
+            />
+          </View>
+        ),
+        horizontal: (
+          <View style={{ width: 185, height: 48 }}>
+            <Scrollbar
+              orientation="horizontal"
+              scrollOwner={{ children: <Text style={styles.horizontalContent}>Overview, import, privacy and keyboard shortcuts</Text> }}
+            />
+          </View>
+        ),
+        'no-overflow': (
+          <View style={{ width: 185, height: 48 }}>
+            <Scrollbar scrollOwner={{ children: <Text>Overview</Text> }} />
+          </View>
+        ),
+      }}
+    />
+  ),
 };

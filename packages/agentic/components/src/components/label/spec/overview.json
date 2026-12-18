@@ -1,0 +1,8 @@
+[
+  { "id": "regular", "caption": "Regular", "requirements": ["LBL-002"] },
+  { "id": "strong", "caption": "Strong", "requirements": ["LBL-002"] },
+  { "id": "required", "caption": "Required", "requirements": ["LBL-001"] },
+  { "id": "small", "caption": "Small", "requirements": ["LBL-002"] },
+  { "id": "large", "caption": "Large", "requirements": ["LBL-002"] },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["LBL-002"] }
+]

@@ -1,0 +1,9 @@
+[
+  { "id": "primary", "caption": "Primary", "requirements": ["MNB-001"] },
+  { "id": "secondary", "caption": "Secondary", "requirements": ["MNB-001"] },
+  { "id": "outline", "caption": "Outline", "requirements": ["MNB-001"] },
+  { "id": "subtle", "caption": "Subtle", "requirements": ["MNB-001"] },
+  { "id": "small", "caption": "Small", "requirements": ["MNB-002"] },
+  { "id": "large", "caption": "Large", "requirements": ["MNB-002"] },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["MNB-001"] }
+]

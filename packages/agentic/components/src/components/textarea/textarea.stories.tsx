@@ -4,6 +4,8 @@ import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
 import { Label } from '../label/label';
 import { Textarea } from './textarea';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const meta: Meta<typeof Textarea> = {
   title: 'Components/Textarea',
@@ -87,4 +89,22 @@ export const Comments: Story = {
       },
     ),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="textarea"
+      inventory={overview}
+      examples={{
+        placeholder: <Textarea accessibilityLabel="Notes" placeholder="Write notes" />,
+        multiline: <Textarea accessibilityLabel="Notes" defaultValue={'First line' + lineEnding + 'Second line'} />,
+        small: <Textarea accessibilityLabel="Notes" size="small" defaultValue="Draft" />,
+        large: <Textarea accessibilityLabel="Notes" size="large" defaultValue="Draft" />,
+        'read-only': <Textarea accessibilityLabel="Notes" readOnly value="Draft" />,
+        disabled: <Textarea accessibilityLabel="Notes" disabled value="Draft" />,
+        error: <Textarea accessibilityLabel="Notes" error value="Draft" />,
+      }}
+    />
+  ),
 };

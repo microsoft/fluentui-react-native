@@ -1,0 +1,5 @@
+[
+  { "id": "unchecked", "caption": "Unchecked", "requirements": ["CONTRACT"] },
+  { "id": "checked", "caption": "Checked", "requirements": ["CONTRACT"] },
+  { "id": "mixed", "caption": "Mixed", "requirements": ["CONTRACT"] }
+]

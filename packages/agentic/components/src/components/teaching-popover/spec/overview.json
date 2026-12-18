@@ -1,0 +1,4 @@
+[
+  { "id": "lesson-trigger", "caption": "Lesson trigger", "requirements": ["TCP-001", "TCP-003"] },
+  { "id": "single-trigger", "caption": "Single trigger", "requirements": ["TCP-003"] }
+]

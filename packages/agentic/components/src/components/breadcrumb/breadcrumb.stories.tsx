@@ -5,6 +5,8 @@ import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { Breadcrumb } from './breadcrumb';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const styles = StyleSheet.create({ wide: { width: 415 }, narrow: { width: 175, gap: 8 } });
 const ignore = (): void => undefined;
@@ -73,4 +75,51 @@ export const NarrowTrail: Story = {
       await expect(await browser.$('~breadcrumb-route')).toHaveAttribute('name', 'Archived projects');
     }),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="breadcrumb"
+      inventory={overview}
+      examples={{
+        compact: (
+          <Breadcrumb
+            size="small"
+            accessibilityLabel="Location"
+            overflowLabel="More"
+            items={[
+              { key: 'home', label: 'Home', onNavigate: ignore },
+              { key: 'docs', label: 'Docs' },
+            ]}
+          />
+        ),
+        trail: (
+          <Breadcrumb
+            accessibilityLabel="Location"
+            overflowLabel="More"
+            items={[
+              { key: 'home', label: 'Home', onNavigate: ignore },
+              { key: 'docs', label: 'Docs', onNavigate: ignore },
+              { key: 'file', label: 'Report' },
+            ]}
+          />
+        ),
+        narrow: (
+          <View style={{ width: 180 }}>
+            <Breadcrumb
+              size="large"
+              accessibilityLabel="Location"
+              overflowLabel="More"
+              items={[
+                { key: 'home', label: 'Home', onNavigate: ignore },
+                { key: 'docs', label: 'Documents', onNavigate: ignore },
+                { key: 'file', label: 'Report' },
+              ]}
+            />
+          </View>
+        ),
+      }}
+    />
+  ),
 };

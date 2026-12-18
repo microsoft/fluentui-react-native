@@ -1,0 +1,7 @@
+[
+  { "id": "subtle", "caption": "Subtle", "requirements": ["DSB-001", "DSB-002"] },
+  { "id": "primary", "caption": "Primary", "requirements": ["DSB-001", "DSB-002"] },
+  { "id": "small", "caption": "Small", "requirements": ["DSB-001"] },
+  { "id": "large", "caption": "Large", "requirements": ["DSB-001"] },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["DSB-002"] }
+]

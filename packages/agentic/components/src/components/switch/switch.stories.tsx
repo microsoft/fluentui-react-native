@@ -12,6 +12,8 @@ import type { SwitchLayout } from './switch.types';
 import { Input } from '../input/input';
 import { Button } from '../button/button';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryGroupProps = {
   children: ReactNode;
@@ -187,36 +189,19 @@ export const FocusManagement: Story = {
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.story}>
-      <StoryGroup label="Layout">
-        {layouts.map(({ label, value }) => (
-          <StoryItem key={value} label={label}>
-            <Switch
-              {...(value === 'switch' ? { accessibilityLabel: label } : { labelAfter: false })}
-              defaultChecked={false}
-              label={label}
-              layout={value}
-            />
-          </StoryItem>
-        ))}
-      </StoryGroup>
-      <StoryGroup label="Checked">
-        <StoryItem label="Off">
-          <Switch accessibilityLabel="Wi-Fi" defaultChecked={false} label="Wi-Fi" labelAfter={false} />
-        </StoryItem>
-        <StoryItem label="On">
-          <Switch accessibilityLabel="Wi-Fi" defaultChecked label="Wi-Fi" labelAfter={false} />
-        </StoryItem>
-      </StoryGroup>
-    </View>
+    <VisualOverview
+      component="switch"
+      inventory={overview}
+      examples={{
+        off: <Switch label="Wi-Fi" labelAfter={false} />,
+        on: <Switch label="Wi-Fi" labelAfter={false} defaultChecked />,
+        after: <Switch label="Wi-Fi" labelBefore={false} labelAfter />,
+        vertical: <Switch label="Wi-Fi" layout="vertical" defaultChecked />,
+        standalone: <Switch accessibilityLabel="Wi-Fi" layout="switch" />,
+        disabled: <Switch label="Wi-Fi" disabled defaultChecked labelAfter={false} />,
+      }}
+    />
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'A compact scan of the three layouts and the two checked states.',
-      },
-    },
-  },
 };
 
 export const Layout: Story = {

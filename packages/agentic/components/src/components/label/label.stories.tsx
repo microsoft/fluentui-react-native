@@ -4,6 +4,8 @@ import type { Meta, StoryObj } from '@storybook/react-native';
 import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
 import { Label } from './label';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const meta: Meta<typeof Label> = { title: 'Components/Label', component: Label, args: { content: 'Project code', required: true } };
 export default meta;
@@ -55,4 +57,21 @@ export const Form: Story = {
       },
     ),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="label"
+      inventory={overview}
+      examples={{
+        regular: <Label content="Project code" />,
+        strong: <Label content="Project code" weight="strong" />,
+        required: <Label content="Project code" required />,
+        small: <Label content="Project code" size="small" />,
+        large: <Label content="Project code" size="large" />,
+        disabled: <Label content="Project code" disabled required />,
+      }}
+    />
+  ),
 };

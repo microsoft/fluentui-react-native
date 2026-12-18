@@ -1,0 +1,6 @@
+[
+  { "id": "primary", "caption": "Primary", "requirements": ["CONTRACT"], "width": 220 },
+  { "id": "leading", "caption": "Leading", "requirements": ["CONTRACT"], "width": 220 },
+  { "id": "trailing", "caption": "Trailing", "requirements": ["CONTRACT"], "width": 220 },
+  { "id": "under", "caption": "Under", "requirements": ["CONTRACT"], "width": 220 }
+]

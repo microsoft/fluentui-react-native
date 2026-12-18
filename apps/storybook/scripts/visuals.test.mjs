@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { affected, plan, validateInventory } from './visuals.mjs';
-import { destination, validatePng } from '../../../.github/scripts/visual-review.mjs';
+import { canPublish, destination, validatePng, visualComments } from '../../../.github/scripts/visual-review.mjs';
 
 const items = [{ id: 'primary', caption: 'Primary', requirements: ['BTN-003'] }];
 const families = new Map([
@@ -50,4 +50,96 @@ test('the trusted writer derives the only permitted destination and validates th
   assert.throws(() => validatePng(png, '0'.repeat(64)));
   const bad = Buffer.concat([png, Buffer.from('extra')]);
   assert.throws(() => validatePng(bad, hash(bad)));
+});
+
+test('only an unchanged same-repo PR with a complete successful capture and actual changes is writable', () => {
+  const repo = { id: 4, default_branch: 'main' };
+  const head = { repo, sha: 'head', ref: 'topic' },
+    base = { repo, sha: 'base', ref: 'parent' };
+  const pr = { number: 9, state: 'open', head, base };
+  const run = {
+    event: 'pull_request',
+    conclusion: 'success',
+    head_branch: head.ref,
+    head_sha: head.sha,
+    head_repository: repo,
+    pull_requests: [pr],
+  };
+  assert(canPublish(pr, run, true, 1));
+  assert(!canPublish(pr, run, false, 1));
+  assert(!canPublish(pr, run, true, 0));
+  assert(!canPublish(pr, { ...run, conclusion: 'failure' }, true, 1));
+  assert(!canPublish({ ...pr, base: { ...base, sha: 'new' } }, run, true, 1));
+  assert(!canPublish({ ...pr, head: { ...head, sha: 'new' } }, run, true, 1));
+  const fork = { id: 7 };
+  assert(!canPublish({ ...pr, head: { ...head, repo: fork } }, { ...run, head_repository: fork }, true, 1));
+  assert(!canPublish({ ...pr, head: { ...head, ref: 'main' } }, { ...run, head_branch: 'main' }, true, 1));
+});
+
+test('report rows group variations across platforms in a consistent order regardless of input order', () => {
+  const files = ['windows-fabric', 'win32-paper', 'macos-paper', 'macos-fabric'].flatMap((lane) =>
+    ['secondary', 'primary'].map((variation) => ({
+      file: `packages/agentic/components/src/components/button/spec/visuals/${lane}/x64/light/1x/${variation}.png`,
+      status: 'M',
+    })),
+  );
+  const report = (files) =>
+    visualComments({
+      repository: 'owner/repo',
+      before: 'a'.repeat(40),
+      after: 'b'.repeat(40),
+      files,
+      summary: [],
+      url: 'https://github.com/',
+      notice: 'For review',
+    });
+  const [page] = report(files);
+  assert.deepEqual(report(files.toReversed()), [page]);
+  assert.deepEqual(
+    [...page.matchAll(/^\| (primary|secondary) \| ([\w-]+) ·/gm)].map(([, variation, lane]) => `${variation}/${lane}`),
+    [
+      'primary/macos-fabric',
+      'primary/macos-paper',
+      'primary/windows-fabric',
+      'primary/win32-paper',
+      'secondary/macos-fabric',
+      'secondary/macos-paper',
+      'secondary/windows-fabric',
+      'secondary/win32-paper',
+    ],
+  );
+});
+
+test('report pages keep expandable sections intact and pin both versions to the PR diff', () => {
+  const before = 'a'.repeat(40),
+    after = 'b'.repeat(40);
+  const file = 'packages/agentic/components/src/components/button/spec/visuals/macos-fabric/arm64/light/2x/primary.png';
+  const report = (files) =>
+    visualComments({ repository: 'owner/repo', before, after, files, summary: [], url: 'https://github.com/', notice: 'For review' });
+  const [changed] = report([
+    { file, status: 'M' },
+    { file: 'other/evil.png', status: 'A' },
+  ]);
+  assert(changed.includes('<summary>components/button</summary>'));
+  assert(changed.includes(`/${before}/${file}`) && changed.includes(`/${after}/${file}`));
+  assert(!changed.includes('evil'));
+  const [removed] = report([{ file, status: 'D' }]);
+  assert(removed.includes('Removed') && !removed.includes(`/${after}/`));
+  const pages = report(
+    Array.from({ length: 700 }, (_, i) =>
+      ['macos-fabric', 'windows-fabric'].map((lane) => ({
+        file: file.replace('primary', `sample-${i}`).replace('macos-fabric', lane),
+        status: 'A',
+      })),
+    ).flat(),
+  );
+  assert(pages.length > 1);
+  assert.equal(pages.join('').split('![button ').length - 1, 1400);
+  for (const page of pages) {
+    const variations = [...page.matchAll(/^\| (sample-\d+) \|/gm)].map(([, variation]) => variation);
+    assert.equal(variations.length, new Set(variations).size * 2);
+    assert(Buffer.byteLength(page) < 60000);
+    assert(!page.includes(`/${before}/`));
+    assert.equal(page.match(/<details>/g).length, page.match(/<\/details>/g).length);
+  }
 });

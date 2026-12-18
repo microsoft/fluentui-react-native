@@ -1,0 +1,9 @@
+[
+  { "id": "standard", "caption": "Standard", "requirements": ["CBX-001"] },
+  { "id": "checked", "caption": "Checked", "requirements": ["CBX-002"] },
+  { "id": "mixed", "caption": "Mixed", "requirements": ["CBX-002"] },
+  { "id": "circular", "caption": "Circular", "requirements": ["CBX-001"] },
+  { "id": "supporting-text", "caption": "Supporting text", "requirements": ["CBX-003"] },
+  { "id": "hidden-label", "caption": "Hidden label", "requirements": ["CBX-003"] },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["CBX-005"] }
+]

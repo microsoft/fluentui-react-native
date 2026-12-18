@@ -7,6 +7,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 import { Input } from '../input/input';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { ToggleButton } from './toggle-button';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const regular = { fontSource: { codepoint: 0x2606, fontFamily: 'Arial' } };
 const filled = { fontSource: { codepoint: 0x2605, fontFamily: 'Arial' } };
@@ -105,4 +107,22 @@ export const Selection: Story = {
       },
     ),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="toggle-button"
+      inventory={overview}
+      examples={{
+        off: <ToggleButton content="Favorite" />,
+        on: <ToggleButton content="Favorite" defaultSelected />,
+        icon: <ToggleButton content="Favorite" leadingIcon={regular} selectedLeadingIcon={filled} defaultSelected />,
+        'icon-only': <ToggleButton accessibilityLabel="Favorite" leadingIcon={regular} selectedLeadingIcon={filled} shape="circular" />,
+        small: <ToggleButton content="Favorite" size="small" />,
+        large: <ToggleButton content="Favorite" size="large" />,
+        disabled: <ToggleButton content="Favorite" defaultSelected disabled />,
+      }}
+    />
+  ),
 };

@@ -9,6 +9,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { Text } from './text';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const styles = StyleSheet.create({
   nativeFrame: {
@@ -115,22 +117,26 @@ export const Default: Story = {
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.stack}>
-      <Text>Default functional body text</Text>
-      <Text style={styles.override}>Caller styles override theme defaults</Text>
-      <Text>
-        Raw strings inherit from their nearest native text parent.{' '}
-        <Text style={{ fontWeight: '700' }}>Nested Text reapplies defaults.</Text>
-      </Text>
-    </View>
+    <VisualOverview
+      component="text"
+      inventory={overview}
+      examples={{
+        default: <Text>Project notes</Text>,
+        override: <Text style={styles.override}>Project notes</Text>,
+        nested: (
+          <Text>
+            Project <Text style={{ fontWeight: '700' }}>notes</Text>
+          </Text>
+        ),
+        wrapped: <Text style={{ width: 105 }}>Project notes and updates</Text>,
+        truncated: (
+          <Text style={{ width: 105 }} numberOfLines={1}>
+            Project notes and updates
+          </Text>
+        ),
+      }}
+    />
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'Caller styles follow theme defaults, while each nested Agentic Text starts a new default boundary.',
-      },
-    },
-  },
 };
 
 export const NativeBehavior: Story = {

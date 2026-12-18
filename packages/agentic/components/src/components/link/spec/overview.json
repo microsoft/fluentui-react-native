@@ -1,0 +1,6 @@
+[
+  { "id": "functional", "caption": "Functional", "requirements": ["LNK-003"] },
+  { "id": "content", "caption": "Content", "requirements": ["LNK-003"] },
+  { "id": "wrapped", "caption": "Wrapped", "requirements": ["LNK-003"] },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["LNK-003"] }
+]

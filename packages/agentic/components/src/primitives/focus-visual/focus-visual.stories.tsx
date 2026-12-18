@@ -4,6 +4,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react-native';
 
 import { FocusVisual, createFocusVisualProps_unstable } from './focus-visual';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const meta: Meta<typeof FocusVisual> = {
   title: 'Primitives/Focus Visual',
@@ -86,3 +88,13 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
 });
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="focus-visual"
+      inventory={overview}
+      examples={{ single: <FocusTarget />, dual: <FocusTarget dual />, hidden: <FocusTarget visible={false} /> }}
+    />
+  ),
+};

@@ -1,0 +1,10 @@
+[
+  { "id": "empty", "caption": "Empty", "requirements": ["RTI-002"] },
+  { "id": "half", "caption": "Half", "requirements": ["RTI-002"] },
+  { "id": "full", "caption": "Full", "requirements": ["RTI-002"] },
+  { "id": "small", "caption": "Small", "requirements": ["RTI-002"] },
+  { "id": "large", "caption": "Large", "requirements": ["RTI-002"] },
+  { "id": "preview", "caption": "Preview", "requirements": ["RTI-003"] },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["RTI-003"] },
+  { "id": "rtl", "caption": "Rtl", "requirements": ["RTI-002"] }
+]

@@ -10,6 +10,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 import { Tag } from './tag';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import type { TagAppearance, TagLayout, TagShape, TagSize } from './tag.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryGroupProps = {
   children: ReactNode;
@@ -167,34 +169,21 @@ export const NativeActivation: Story = {
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.story}>
-      <StoryGroup label="Appearance">
-        {appearances.map(({ label, value }) => (
-          <Tag key={value} appearance={value} content={label} dismissIcon={dismissIcon} leadingIcon={leadingIcon} />
-        ))}
-      </StoryGroup>
-      <StoryGroup label="Layout">
-        <Tag content="Icon and text" dismissIcon={dismissIcon} leadingIcon={leadingIcon} />
-        <Tag accessibilityLabel="Remove Engineering filter" dismissIcon={dismissIcon} layout="iconOnly" leadingIcon={leadingIcon} />
-      </StoryGroup>
-      <StoryGroup label="Size">
-        {sizes.map(({ label, value }) => (
-          <Tag key={value} content={label} dismissIcon={dismissIcon} leadingIcon={leadingIcon} size={value} />
-        ))}
-      </StoryGroup>
-      <StoryGroup label="State">
-        <Tag content="Enabled" dismissIcon={dismissIcon} leadingIcon={leadingIcon} />
-        <Tag content="Disabled" dismissIcon={dismissIcon} disabled leadingIcon={leadingIcon} />
-      </StoryGroup>
-    </View>
+    <VisualOverview
+      component="tag"
+      inventory={overview}
+      examples={{
+        primary: <Tag content="Project" appearance="primary" />,
+        secondary: <Tag content="Project" appearance="secondary" />,
+        'no-dismiss': <Tag content="Project" dismiss={false} />,
+        leading: <Tag content="Project" leadingIcon={leadingIcon} />,
+        'icon-only': <Tag layout="iconOnly" accessibilityLabel="Project" leadingIcon={leadingIcon} />,
+        dismiss: <Tag content="Project" dismiss dismissIcon={dismissIcon} onDismiss={(): void => undefined} />,
+        compact: <Tag content="Project" size="small" shape="circular" />,
+        disabled: <Tag content="Project" disabled />,
+      }}
+    />
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'A grouped scan of the main appearance, layout, size, and availability variants.',
-      },
-    },
-  },
 };
 
 export const Appearance: Story = {

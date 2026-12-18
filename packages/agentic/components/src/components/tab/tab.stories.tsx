@@ -13,6 +13,8 @@ import { TabList } from '../tablist/tablist';
 import { Input } from '../input/input';
 import { Button } from '../button/button';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryGroupProps = {
   children: ReactNode;
@@ -123,24 +125,18 @@ export const StandaloneKeyboard: Story = {
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.story}>
-      <StoryGroup label="Layout">
-        <Tab controls="files-panel" content="Files" icon={regularStarIcon} selectedIcon={filledStarIcon} />
-        <Tab accessibilityLabel="Settings" controls="settings-panel" icon={settingsIcon} layout="iconOnly" />
-      </StoryGroup>
-      <StoryGroup label="Selected">
-        <Tab controls="files-panel" content="Files" icon={regularStarIcon} selected={false} selectedIcon={filledStarIcon} />
-        <Tab controls="files-panel" content="Files" icon={regularStarIcon} selected selectedIcon={filledStarIcon} />
-      </StoryGroup>
-    </View>
+    <VisualOverview
+      component="tab"
+      inventory={overview}
+      examples={{
+        text: <Tab content="Files" controls="files-panel" />,
+        'icon-and-text': <Tab content="Files" controls="files-panel" icon={regularStarIcon} />,
+        'icon-only': <Tab layout="iconOnly" accessibilityLabel="Settings" controls="settings-panel" icon={settingsIcon} />,
+        selected: <Tab content="Files" controls="files-panel" icon={regularStarIcon} selectedIcon={filledStarIcon} selected />,
+        disabled: <Tab content="Files" controls="files-panel" disabled />,
+      }}
+    />
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'A grouped scan of the layout axis and the selected state swap.',
-      },
-    },
-  },
 };
 
 export const IconAndText: Story = {

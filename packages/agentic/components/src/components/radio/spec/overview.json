@@ -1,0 +1,7 @@
+[
+  { "id": "unselected", "caption": "Unselected", "requirements": ["RAD-003"] },
+  { "id": "selected", "caption": "Selected", "requirements": ["RAD-003"] },
+  { "id": "supporting-text", "caption": "Supporting text", "requirements": ["RAD-002"] },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["RAD-004"] },
+  { "id": "disabled-selected", "caption": "Disabled selected", "requirements": ["RAD-004"] }
+]

@@ -11,6 +11,8 @@ import { Button } from '../button/button';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { ListItem } from './list-item';
 import type { ListItemSecondaryContentPosition, ListItemSelectionMode, ListItemSize } from './list-item.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryGroupProps = {
   children: ReactNode;
@@ -43,7 +45,6 @@ const positions: readonly { label: string; value: ListItemSecondaryContentPositi
 
 const regularStarIcon = { fontSource: { codepoint: 0x2606, fontFamily: 'Arial' } } as const;
 const filledStarIcon = { fontSource: { codepoint: 0x2605, fontFamily: 'Arial' } } as const;
-const folderIcon = { fontSource: { codepoint: 0x1f5c1, fontFamily: 'Arial' } } as const;
 
 const meta: Meta<typeof ListItem> = {
   title: 'Components/ListItem',
@@ -144,61 +145,23 @@ export const NativeActivation: Story = {
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.story}>
-      <StoryGroup label="Size">
-        {sizes.map(({ label, value }) => (
-          <ListItem key={value} content={label} size={value} />
-        ))}
-      </StoryGroup>
-      <StoryGroup label="Selection mode">
-        {selectionModes.map(({ label, value }) => (
-          <ListItem key={value} content={label} selectionMode={value} selected={value !== 'none'} />
-        ))}
-      </StoryGroup>
-      <StoryGroup label="Secondary position">
-        {positions.map(({ label, value }) => (
-          <ListItem key={value} content={label} secondaryContent="Metadata" secondaryContentPosition={value} />
-        ))}
-      </StoryGroup>
-      <StoryGroup label="Leading content">
-        <ListItem content="Icon row" icon={folderIcon} />
-        <ListItem
-          content="Avatar row"
-          avatar={{
-            children: (
-              <View style={styles.avatar}>
-                <Text style={styles.avatarLabel}>A</Text>
-              </View>
-            ),
-          }}
-        />
-      </StoryGroup>
-      <StoryGroup label="Selection">
-        <ListItem content="Not selected" icon={regularStarIcon} selected={false} selectedIcon={filledStarIcon} selectionMode="single" />
-        <ListItem content="Selected" icon={regularStarIcon} selected selectedIcon={filledStarIcon} selectionMode="single" />
-      </StoryGroup>
-      <StoryGroup label="Trailing actions">
-        <ListItem
-          content="With actions"
-          trailing={{
-            children: (
-              <>
-                <Button accessibilityLabel="Edit" content="Edit" />
-                <Button accessibilityLabel="More options" content="More" />
-              </>
-            ),
-          }}
-        />
-      </StoryGroup>
-    </View>
+    <VisualOverview
+      component="list-item"
+      inventory={overview}
+      examples={{
+        small: <ListItem content="Inbox" size="small" />,
+        medium: <ListItem content="Inbox" />,
+        large: <ListItem content="Inbox" size="large" />,
+        icon: <ListItem content="Inbox" icon={regularStarIcon} />,
+        action: <ListItem content="Inbox" trailing={{ children: <Button content="Edit" /> }} />,
+        single: <ListItem content="Inbox" selectionMode="single" selected />,
+        multiple: <ListItem content="Inbox" selectionMode="multiple" selected />,
+        right: <ListItem content="Inbox" secondaryContent="12" secondaryContentPosition="right" />,
+        under: <ListItem content="Inbox" secondaryContent="12 messages" secondaryContentPosition="under" />,
+        disabled: <ListItem content="Inbox" disabled />,
+      }}
+    />
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'A grouped scan of the main size, selection, leading content, and trailing action axes.',
-      },
-    },
-  },
 };
 
 export const SelectedFocus: Story = {

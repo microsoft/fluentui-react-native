@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-native';
 import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
 import { TagPicker } from './tag-picker';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const options = [
   { value: 'red', label: 'Red', testID: 'tag-picker-red' },
@@ -70,4 +72,29 @@ export const Default: Story = {
       },
     ),
   ],
+};
+
+const pickerExample = {
+  options,
+  accessibilityLabel: 'Labels',
+  triggerLabel: 'Choose',
+  style: { width: 305 },
+  formatRemoveLabel: (item: { label: string }) => `Remove ${item.label}`,
+  formatAddLabel: (item: { label: string }) => `Add ${item.label}`,
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="tag-picker"
+      inventory={overview}
+      examples={{
+        empty: <TagPicker {...pickerExample} placeholder="Choose labels" />,
+        selected: <TagPicker {...pickerExample} defaultSelectedValues={['red', 'blue']} />,
+        underline: <TagPicker {...pickerExample} variant="underline" size="small" defaultSelectedValues={['red']} />,
+        disabled: <TagPicker {...pickerExample} size="large" disabled defaultSelectedValues={['green']} />,
+        error: <TagPicker {...pickerExample} error defaultSelectedValues={['blue']} />,
+      }}
+    />
+  ),
 };

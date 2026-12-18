@@ -1,0 +1,7 @@
+[
+  { "id": "secondary", "caption": "Secondary", "requirements": ["ITG-001"] },
+  { "id": "primary", "caption": "Primary", "requirements": ["ITG-001"] },
+  { "id": "avatar", "caption": "Avatar", "requirements": ["ITG-003"] },
+  { "id": "compact", "caption": "Compact", "requirements": ["ITG-003"] },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["ITG-003"] }
+]

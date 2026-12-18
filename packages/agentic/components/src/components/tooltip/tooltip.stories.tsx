@@ -7,6 +7,8 @@ import { Button } from '../button/button';
 import { Input } from '../input/input';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { Tooltip } from './tooltip';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const meta: Meta<typeof Tooltip> = {
   title: 'Components/Tooltip',
@@ -77,4 +79,23 @@ export const NativeText: WdioStory<StoryObj<typeof Tooltip>> = {
       },
     ),
   ],
+};
+
+export const Overview: StoryObj<typeof Tooltip> = {
+  render: () => (
+    <VisualOverview
+      component="tooltip"
+      inventory={overview}
+      examples={{
+        'wrapped-trigger': (
+          <Tooltip content="Save a local copy">
+            <Pressable accessibilityRole="button" accessibilityLabel="Save">
+              <Text>Save</Text>
+            </Pressable>
+          </Tooltip>
+        ),
+        'direct-trigger': <Button content="Save" tooltip="Save a local copy" />,
+      }}
+    />
+  ),
 };

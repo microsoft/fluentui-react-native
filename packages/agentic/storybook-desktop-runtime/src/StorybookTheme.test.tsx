@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Appearance, StyleSheet, Text } from 'react-native';
 
-import { fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { FlexThemeReference, useRootSettings, useThemeAppearance, useThemeState } from '@fluentui-react-native/design';
 import type { RootSettings, ThemeAppearanceState, ThemeState } from '@fluentui-react-native/design';
 import { ThemeContext } from '@fluentui-react-native/design/theming';
@@ -12,6 +12,8 @@ import { theme as lightTheme } from '@storybook/react-native-theming';
 
 import { createDesktopStorybookApp } from './createDesktopStorybookApp';
 import { DesktopDriverBridge } from './DesktopDriverBridge';
+import { DesktopStorybookConfigProvider, useDesktopStorybookConfig } from './DesktopStorybookConfig';
+import { ThemedStorybookUI } from './ThemedStorybookUI';
 import { StorybookUIComponent } from './StorybookUI';
 
 jest.mock('./DesktopDriverBridge', () => ({ DesktopDriverBridge: jest.fn(() => null) }));
@@ -98,6 +100,53 @@ afterEach(() => {
 });
 
 describe('Storybook app theme root', () => {
+  it.each([false, true])('only hides panels during a capture selection (capturePreview=%s)', async (capturePreview) => {
+    let config!: ReturnType<typeof useDesktopStorybookConfig>;
+    function Preview() {
+      config = useDesktopStorybookConfig();
+      return (
+        <ThemedStorybookUI
+          storyHash={{}}
+          setStory={jest.fn()}
+          storage={{ getItem: () => null, setItem: () => undefined }}
+          theme={lightTheme}
+          storyBackgroundColor="#abcdef"
+        >
+          <Text testID="example">Example</Text>
+        </ThemedStorybookUI>
+      );
+    }
+    jest.mocked(StorybookUIComponent).mockImplementation(({ children }) => (
+      <>
+        <Text testID="panels">Panels</Text>
+        {children}
+      </>
+    ));
+    const scene = await render(
+      <DesktopStorybookConfigProvider testIDPrefix="test" runtimeInstance={{ capturePreview }}>
+        <Preview />
+      </DesktopStorybookConfigProvider>,
+    );
+    expect(scene.getByTestId('panels')).toBeOnTheScreen();
+    await act(() => {
+      config.connectBridge('epoch');
+      config.prepareStory({
+        connectionEpoch: 'epoch',
+        requestId: 'request',
+        runId: 'run',
+        selectionSequence: 1,
+        storyId: 'fixture--overview',
+      });
+    });
+    expect(scene.getByTestId('example')).toBeOnTheScreen();
+    if (capturePreview) {
+      expect(scene.queryByTestId('panels')).toBeNull();
+      expect(scene.getByTestId('example').parent).toHaveStyle({ flex: 1, backgroundColor: '#abcdef' });
+    } else expect(scene.getByTestId('panels')).toBeOnTheScreen();
+    await act(() => config.cancelStory('request'));
+    expect(scene.getByTestId('panels')).toBeOnTheScreen();
+  });
+
   it('places the toolbar, UI, story, and runtime bridge in one deterministic default Flex scene', async () => {
     const { App, roots, bridgeRoots, themes, chromeThemes, appearances, legacyThemes } = createTestApp();
     const scene = await render(<App />);

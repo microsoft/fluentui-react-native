@@ -1,0 +1,8 @@
+[
+  { "id": "line", "caption": "Line", "requirements": ["SKEL-001", "SKEL-004"], "motion": true },
+  { "id": "subtitle", "caption": "Subtitle", "requirements": ["SKEL-001", "SKEL-004"], "motion": true },
+  { "id": "avatar", "caption": "Avatar", "requirements": ["SKEL-001", "SKEL-004"], "motion": true },
+  { "id": "thumbnail", "caption": "Thumbnail", "requirements": ["SKEL-001", "SKEL-004"], "motion": true },
+  { "id": "card", "caption": "Card", "requirements": ["SKEL-001", "SKEL-004"], "motion": true },
+  { "id": "tall", "caption": "Tall", "requirements": ["SKEL-001", "SKEL-004"], "motion": true }
+]

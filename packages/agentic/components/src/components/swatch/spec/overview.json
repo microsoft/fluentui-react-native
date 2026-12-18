@@ -1,0 +1,7 @@
+[
+  { "id": "color", "caption": "Color", "requirements": ["SWT-001"] },
+  { "id": "selected", "caption": "Selected", "requirements": ["SWT-002"] },
+  { "id": "square", "caption": "Square", "requirements": ["SWT-003"] },
+  { "id": "transparent", "caption": "Transparent", "requirements": ["SWT-003"] },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["SWT-002"] }
+]

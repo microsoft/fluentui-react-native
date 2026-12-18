@@ -8,6 +8,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 
 import { Badge } from './badge';
 import type { BadgeAppearance, BadgeColor, BadgeLayout, BadgeShape, BadgeSize } from './badge.types';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryGroupProps = {
   children: ReactNode;
@@ -113,38 +115,25 @@ export const Default: Story = {};
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.story}>
-      <StoryGroup label="Appearance">
-        {appearances.map(({ label, value }) => (
-          <Badge key={value} appearance={value} content={label} leadingIcon={badgeLeadingIcon} />
-        ))}
-      </StoryGroup>
-      <StoryGroup label="Color">
-        {colors.map(({ label, value }) => (
-          <Badge key={value} color={value} content={label} />
-        ))}
-      </StoryGroup>
-      <StoryGroup label="Size">
-        {sizes.map(({ label, value }) => (
-          <Badge key={value} content={label} leadingIcon={badgeLeadingIcon} size={value} />
-        ))}
-      </StoryGroup>
-      <StoryGroup label="Layout">
-        <Badge content="Icon and text" leadingIcon={badgeLeadingIcon} trailingIcon={badgeTrailingIcon} trailingIconVisible />
-        <Badge accessibilityLabel="Verified" layout="iconOnly" leadingIcon={badgeLeadingIcon} />
-        <Badge layout="counter" count={3} />
-        <Badge layout="counter" count="99+" color="danger" />
-        <Badge layout="dot" color="success" />
-      </StoryGroup>
-    </View>
+    <VisualOverview
+      component="badge"
+      inventory={overview}
+      examples={{
+        tint: <Badge appearance="tint" content="New" />,
+        filled: <Badge appearance="filled" content="New" />,
+        outline: <Badge appearance="outline" content="New" />,
+        danger: <Badge color="danger" content="Alert" />,
+        success: <Badge color="success" content="Ready" />,
+        warning: <Badge color="warning" content="Check" />,
+        informative: <Badge color="informative" content="Info" />,
+        rounded: <Badge content="New" shape="rounded" size="small" />,
+        icons: <Badge content="New" leadingIcon={badgeLeadingIcon} trailingIcon={badgeTrailingIcon} trailingIconVisible />,
+        'icon-only': <Badge layout="iconOnly" leadingIcon={badgeLeadingIcon} />,
+        counter: <Badge layout="counter" count={12} />,
+        dot: <Badge layout="dot" />,
+      }}
+    />
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'A grouped scan of the appearance, color, size, and layout variants.',
-      },
-    },
-  },
 };
 
 export const Appearance: Story = {

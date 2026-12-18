@@ -1,0 +1,10 @@
+[
+  { "id": "command", "caption": "Command", "requirements": ["MNI-001"], "width": 170 },
+  { "id": "shortcut", "caption": "Shortcut", "requirements": ["MNI-002"], "width": 170 },
+  { "id": "supporting", "caption": "Supporting", "requirements": ["MNI-002"], "width": 170 },
+  { "id": "header", "caption": "Header", "requirements": ["MNI-004"], "width": 170 },
+  { "id": "selected", "caption": "Selected", "requirements": ["MNI-003"], "width": 170 },
+  { "id": "checked", "caption": "Checked", "requirements": ["MNI-003"], "width": 170 },
+  { "id": "multiple", "caption": "Multiple", "requirements": ["MNI-003"], "width": 170 },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["MNI-005"], "width": 170 }
+]

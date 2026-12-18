@@ -17,6 +17,8 @@ import { useInput_unstable } from './useInput';
 import { useInputStyles_unstable } from './useInputStyles';
 import { renderInput_unstable } from './renderInput';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 type StoryGroupProps = {
   children: ReactNode;
@@ -212,30 +214,21 @@ export const FocusTreatment: Story = {
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.story}>
-      <StoryGroup label="Variant">
-        {variants.map(({ label, value }) => (
-          <Input key={value} placeholder={label} variant={value} />
-        ))}
-      </StoryGroup>
-      <StoryGroup label="Size">
-        {sizes.map(({ label, value }) => (
-          <Input key={value} placeholder={label} size={value} />
-        ))}
-      </StoryGroup>
-      <StoryGroup label="Icons">
-        <Input placeholder="Search" iconStart={sampleIcon} />
-        <Input placeholder="Search" iconStart={sampleIcon} iconEnd1={sampleIcon} iconEnd2={sampleIcon} />
-      </StoryGroup>
-    </View>
+    <VisualOverview
+      component="input"
+      inventory={overview}
+      examples={{
+        outline: <Input accessibilityLabel="Search" placeholder="Search" />,
+        underline: <Input accessibilityLabel="Search" variant="underline" placeholder="Search" />,
+        small: <Input accessibilityLabel="Search" size="small" defaultValue="Reports" />,
+        large: <Input accessibilityLabel="Search" size="large" defaultValue="Reports" />,
+        icons: <Input accessibilityLabel="Search" iconStart={sampleIcon} iconEnd1={sampleIcon} iconEnd2={sampleIcon} />,
+        error: <Input accessibilityLabel="Search" error defaultValue="Reports" />,
+        'read-only': <Input accessibilityLabel="Search" readOnly defaultValue="Reports" />,
+        disabled: <Input accessibilityLabel="Search" disabled defaultValue="Reports" />,
+      }}
+    />
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'A quick scan of the main variant, size, and icon combinations.',
-      },
-    },
-  },
 };
 
 export const Icons: Story = {

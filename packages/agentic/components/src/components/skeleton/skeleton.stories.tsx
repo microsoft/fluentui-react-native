@@ -1,6 +1,5 @@
 /** @jsxImportSource @fluentui-react-native/framework-base */
-import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { useReducedMotion } from '@fluentui-react-native/framework-base';
@@ -11,30 +10,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { Skeleton } from './skeleton';
 import { resolveSkeletonChrome } from './skeleton.styles';
-
-type StoryGroupProps = {
-  children: ReactNode;
-  label: string;
-};
-
-type StoryItemProps = {
-  children: ReactNode;
-  label: string;
-};
-
-const StoryGroup = ({ children, label }: StoryGroupProps) => (
-  <View style={styles.group}>
-    <Text style={styles.groupLabel}>{label}</Text>
-    <View style={styles.row}>{children}</View>
-  </View>
-);
-
-const StoryItem = ({ children, label }: StoryItemProps) => (
-  <View style={styles.item}>
-    {children}
-    <Text style={styles.itemLabel}>{label}</Text>
-  </View>
-);
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const meta: Meta<typeof Skeleton> = {
   title: 'Components/Skeleton',
@@ -129,38 +106,19 @@ export const Default: Story = {
 
 export const Overview: Story = {
   render: () => (
-    <View style={styles.story}>
-      <StoryGroup label="Text">
-        <StoryItem label="Line">
-          <Skeleton style={styles.line} />
-        </StoryItem>
-        <StoryItem label="Subtitle">
-          <Skeleton style={styles.subtitle} />
-        </StoryItem>
-      </StoryGroup>
-      <StoryGroup label="Shapes">
-        <StoryItem label="Avatar">
-          <Skeleton style={styles.avatar} />
-        </StoryItem>
-        <StoryItem label="Thumbnail">
-          <Skeleton style={styles.thumbnail} />
-        </StoryItem>
-        <StoryItem label="Card">
-          <Skeleton style={styles.card} />
-        </StoryItem>
-        <StoryItem label="Tall">
-          <Skeleton style={styles.tall} />
-        </StoryItem>
-      </StoryGroup>
-    </View>
+    <VisualOverview
+      component="skeleton"
+      inventory={overview}
+      examples={{
+        line: <Skeleton style={styles.line} />,
+        subtitle: <Skeleton style={styles.subtitle} />,
+        avatar: <Skeleton style={styles.avatar} />,
+        thumbnail: <Skeleton style={styles.thumbnail} />,
+        card: <Skeleton style={styles.card} />,
+        tall: <Skeleton style={styles.tall} />,
+      }}
+    />
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'Common loading silhouettes sized to match text, avatars, thumbnails, and card blocks.',
-      },
-    },
-  },
 };
 
 export const Line: Story = {

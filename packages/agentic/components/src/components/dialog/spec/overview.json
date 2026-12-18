@@ -1,0 +1,5 @@
+[
+  { "id": "modal", "caption": "Modal trigger", "requirements": ["DLG-001", "DLG-002"] },
+  { "id": "alert", "caption": "Alert trigger", "requirements": ["DLG-001", "DLG-002"] },
+  { "id": "nonmodal", "caption": "Nonmodal trigger", "requirements": ["DLG-001", "DLG-002"] }
+]

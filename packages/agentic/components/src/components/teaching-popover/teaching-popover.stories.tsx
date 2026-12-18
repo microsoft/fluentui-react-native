@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-native';
 import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
 import { TeachingPopover } from './teaching-popover';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const steps = [
   { key: 'find', title: 'Find your tools', body: 'Open the toolbar to see the available commands.' },
@@ -75,4 +77,31 @@ export const Lesson: Story = {
       },
     ),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="teaching-popover"
+      inventory={overview}
+      examples={{
+        'lesson-trigger': (
+          <TeachingPopover
+            title="Toolbar tour"
+            trigger={{ content: 'Show tips' }}
+            steps={steps}
+            nextLabel="Next"
+            backLabel="Back"
+            closeLabel="Close tips"
+            formatStep={(position, total) => position + ' of ' + total}
+          />
+        ),
+        'single-trigger': (
+          <TeachingPopover title="Welcome" trigger={{ content: 'Get started', appearance: 'primary' }} closeLabel="Close tips">
+            Open the toolbar to start.
+          </TeachingPopover>
+        ),
+      }}
+    />
+  ),
 };

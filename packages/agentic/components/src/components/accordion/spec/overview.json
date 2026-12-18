@@ -1,0 +1,5 @@
+[
+  { "id": "start", "caption": "Start", "requirements": ["ACC-001", "ACC-003"], "width": 194 },
+  { "id": "end", "caption": "End", "requirements": ["ACC-001", "ACC-003"], "width": 194 },
+  { "id": "expanded", "caption": "Expanded", "requirements": ["ACC-002", "ACC-003"], "width": 194 }
+]

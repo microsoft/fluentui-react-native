@@ -1,0 +1,6 @@
+[
+  { "id": "default", "caption": "Default", "requirements": ["RTD-001"] },
+  { "id": "compact", "caption": "Compact", "requirements": ["RTD-002"] },
+  { "id": "small", "caption": "Small", "requirements": ["RTD-002"] },
+  { "id": "large", "caption": "Large", "requirements": ["RTD-002"] }
+]

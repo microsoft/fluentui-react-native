@@ -12,6 +12,8 @@ import type { TabKeyEvent, TabListProps } from './tablist.types';
 import { Input } from '../input/input';
 import { Button } from '../button/button';
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const meta: Meta<typeof TabList> = {
   title: 'Components/TabList',
@@ -304,3 +306,32 @@ const styles = StyleSheet.create({
     gap: 12,
   },
 });
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="tablist"
+      inventory={overview}
+      examples={{
+        horizontal: (
+          <TabList accessibilityLabel="Sections" defaultSelectedValue="files">
+            <Tab controls="files-panel" value="files" content="Files" />
+            <Tab controls="people-panel" value="people" content="People" />
+          </TabList>
+        ),
+        vertical: (
+          <TabList accessibilityLabel="Sections" orientation="vertical" defaultSelectedValue="people">
+            <Tab controls="files-panel" value="files" content="Files" />
+            <Tab controls="people-panel" value="people" content="People" />
+          </TabList>
+        ),
+        'disabled-tab': (
+          <TabList accessibilityLabel="Sections">
+            <Tab controls="files-panel" value="files" content="Files" />
+            <Tab controls="people-panel" value="people" content="People" disabled />
+          </TabList>
+        ),
+      }}
+    />
+  ),
+};

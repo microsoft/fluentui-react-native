@@ -6,6 +6,8 @@ import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing
 import { StoryStatus } from '../../common/StoryStatus.story-helpers';
 import { Input } from '../input/input';
 import { Link } from './link';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const styles = StyleSheet.create({ scene: { width: 215, gap: 8 } });
 const meta: Meta<typeof Link> = {
@@ -53,4 +55,23 @@ export const Destinations: Story = {
       },
     ),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="link"
+      inventory={overview}
+      examples={{
+        functional: <Link content="Settings" onNavigate={() => undefined} />,
+        content: <Link content="Settings" typography="content" onNavigate={() => undefined} />,
+        wrapped: (
+          <View style={{ width: 125 }}>
+            <Link content="Account and notification settings" onNavigate={() => undefined} />
+          </View>
+        ),
+        disabled: <Link content="Settings" disabled onNavigate={() => undefined} />,
+      }}
+    />
+  ),
 };

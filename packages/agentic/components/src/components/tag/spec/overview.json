@@ -1,0 +1,10 @@
+[
+  { "id": "no-dismiss", "caption": "No dismiss action", "requirements": ["TAG-004"] },
+  { "id": "primary", "caption": "Primary", "requirements": ["TAG-001", "TAG-005"] },
+  { "id": "secondary", "caption": "Secondary", "requirements": ["TAG-001", "TAG-005"] },
+  { "id": "leading", "caption": "Leading", "requirements": ["TAG-003"] },
+  { "id": "icon-only", "caption": "Icon only", "requirements": ["TAG-002"] },
+  { "id": "dismiss", "caption": "Dismiss", "requirements": ["TAG-004"] },
+  { "id": "compact", "caption": "Compact", "requirements": ["TAG-001"] },
+  { "id": "disabled", "caption": "Disabled", "requirements": ["TAG-005"] }
+]

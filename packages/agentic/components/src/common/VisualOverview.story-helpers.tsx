@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-type Variation = { id: string; caption: string; story?: string };
+type Variation = { id: string; caption: string; story?: string; width?: number };
 type Props = {
   component: string;
   inventory: readonly Variation[];
@@ -17,7 +17,7 @@ export function VisualOverview({ component, inventory, examples, story = 'Overvi
   }
   return (
     <View style={styles.gallery}>
-      {cells.map(({ id, caption }) => (
+      {cells.map(({ id, caption, width }) => (
         <View key={id} style={styles.cell}>
           <Text style={styles.caption}>{caption}</Text>
           <View
@@ -26,7 +26,7 @@ export function VisualOverview({ component, inventory, examples, story = 'Overvi
             focusable={false}
             accessibilityLabel={caption}
             testID={`visual-${component}-${id}`}
-            style={styles.frame}
+            style={width ? [styles.frame, { width, alignItems: 'stretch' }] : styles.frame}
           >
             {examples[id]}
           </View>

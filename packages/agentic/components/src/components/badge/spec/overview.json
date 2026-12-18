@@ -1,0 +1,14 @@
+[
+  { "id": "tint", "caption": "Tint", "requirements": ["BDG-001", "BDG-003"] },
+  { "id": "filled", "caption": "Filled", "requirements": ["BDG-001", "BDG-003"] },
+  { "id": "outline", "caption": "Outline", "requirements": ["BDG-001", "BDG-003"] },
+  { "id": "danger", "caption": "Danger", "requirements": ["BDG-003"] },
+  { "id": "success", "caption": "Success", "requirements": ["BDG-003"] },
+  { "id": "warning", "caption": "Warning", "requirements": ["BDG-003"] },
+  { "id": "informative", "caption": "Informative", "requirements": ["BDG-003"] },
+  { "id": "rounded", "caption": "Rounded", "requirements": ["BDG-001"] },
+  { "id": "icons", "caption": "Icons", "requirements": ["BDG-002"] },
+  { "id": "icon-only", "caption": "Icon only", "requirements": ["BDG-002"] },
+  { "id": "counter", "caption": "Counter", "requirements": ["BDG-001"] },
+  { "id": "dot", "caption": "Dot", "requirements": ["BDG-001"] }
+]

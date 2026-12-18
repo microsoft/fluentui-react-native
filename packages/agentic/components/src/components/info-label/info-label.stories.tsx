@@ -6,6 +6,8 @@ import { Button } from '../button/button';
 import { Input } from '../input/input';
 import { Text } from '../text/text';
 import { InfoLabel } from './info-label';
+import { VisualOverview } from '../../common/VisualOverview.story-helpers';
+import overview from './spec/overview.json';
 
 const styles = StyleSheet.create({ scene: { width: 265, gap: 8 }, help: { maxWidth: 240 } });
 const help = {
@@ -50,4 +52,19 @@ export const FormHelp: Story = {
       });
     }),
   ],
+};
+
+export const Overview: Story = {
+  render: () => (
+    <VisualOverview
+      component="info-label"
+      inventory={overview}
+      examples={{
+        default: <InfoLabel content="Retention" help={help} />,
+        required: <InfoLabel content="Retention" required size="large" help={help} />,
+        compact: <InfoLabel content="Retention" size="small" weight="strong" help={help} />,
+        disabled: <InfoLabel content="Retention" disabled help={help} />,
+      }}
+    />
+  ),
 };
