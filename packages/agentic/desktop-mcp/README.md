@@ -6,7 +6,7 @@ an ESM-only 0.x preview. The adapter does not start the service, build the nativ
 **Screen-reader capture is a work in progress.** The
 [`desktop_observe` announcement operation](references/tools.md#desktop_observe)
 requires an explicit grant and a verified, opted-in fixture profile. Use
-only the modes advertised by the session; Narrator is unsupported.
+only the modes advertised by the session; Windows NVDA and beta Narrator fixture profiles are latest-only.
 
 ## Prerequisites
 

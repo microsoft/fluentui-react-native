@@ -17,7 +17,7 @@ links the latest per-endpoint qualification results.
 **Screen-reader capture is a work in progress.** Use it only with an opt-in
 reader profile and a protected attached runner on an isolated test desktop.
 Only complete ordered captures support [exact speech snapshots](references/wdio-suites.md#snapshot-screen-reader-announcements);
-latest-only samples do not qualify. Narrator is unsupported.
+latest-only samples do not qualify. Narrator is a beta, latest-only provider for tagged Windows fixtures.
 
 ## Quick start
 

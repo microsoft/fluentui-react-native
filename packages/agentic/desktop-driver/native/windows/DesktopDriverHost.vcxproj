@@ -102,6 +102,7 @@
     <ClCompile Include="src\selftest.cpp" />
     <ClCompile Include="src\serviceidentity.cpp" />
     <ClCompile Include="src\settlement.cpp" />
+    <ClCompile Include="src\speechrecap.cpp" />
     <ClCompile Include="src\winsecurity.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -128,6 +129,7 @@
     <ClInclude Include="src\selftest.h" />
     <ClInclude Include="src\serviceidentity.h" />
     <ClInclude Include="src\settlement.h" />
+    <ClInclude Include="src\speechrecap.h" />
     <ClInclude Include="src\winsecurity.h" />
   </ItemGroup>
   <ItemGroup>
