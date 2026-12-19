@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
+import { agentView } from './agent.ts';
+import type { RunInfo } from './collect.ts';
 import { digest } from './visuals.ts';
 
 export type EvidenceRow = {
@@ -18,6 +20,8 @@ type Scope = {
   outcome?: string;
   endpoint?: string;
   renderer?: string;
+  lane?: string;
+  case?: string;
   requirement?: string;
 };
 type Previous = {
@@ -27,7 +31,7 @@ type Previous = {
   page: { offset: number; total: number; next: number | null };
   rows: Record<string, unknown>[];
 };
-type Options = { detail?: string; offset?: number; limit?: number; previous?: Previous };
+type Options = { detail?: string; offset?: number; limit?: number; previous?: Previous; metadata?: string };
 
 function matches(row: EvidenceRow, filter: Scope) {
   return (
@@ -35,6 +39,8 @@ function matches(row: EvidenceRow, filter: Scope) {
     (!filter.outcome || filter.outcome === row.outcome) &&
     (!filter.endpoint || filter.endpoint === row.endpoint) &&
     (!filter.renderer || filter.renderer === row.renderer) &&
+    (!filter.lane || filter.lane === row.lane) &&
+    (!filter.case || (row.kind === 'test' && row.name === filter.case)) &&
     (!filter.requirement || (row.kind === 'requirement' && row.id === filter.requirement) || row.requirements?.includes(filter.requirement))
   );
 }
@@ -102,10 +108,15 @@ function changes(previous: Previous, scope: Scope, rows: EvidenceRow[]) {
 }
 
 export function packet(
-  { scope, provenance, records }: { scope: Scope; provenance?: Record<string, unknown>; records: EvidenceRow[] },
-  { detail = 'summary', offset = 0, limit = 50, previous }: Options = {},
+  { scope, provenance, records }: { scope: Scope; provenance?: Record<string, unknown> & { runs?: RunInfo[] }; records: EvidenceRow[] },
+  { detail = 'summary', offset = 0, limit = 50, previous, metadata }: Options = {},
 ) {
-  assert(['summary', 'standard', 'detailed', 'raw'].includes(detail), 'Unknown detail level');
+  assert(['summary', 'agent', 'standard', 'detailed', 'raw'].includes(detail), 'Unknown detail level');
+  assert(
+    metadata === undefined || (detail === 'agent' && ['compact', 'full'].includes(metadata)),
+    'Use --metadata compact|full with --detail agent',
+  );
+  assert(!previous || detail !== 'agent', 'Compare uses complete detailed packets, not grouped rows');
   assert(
     Number.isSafeInteger(offset) && offset >= 0 && Number.isInteger(limit) && limit > 0 && limit <= 250,
     'Use offset >= 0 and limit 1-250',
@@ -125,26 +136,28 @@ export function packet(
     if (row.flaky) group.flaky = (group.flaky ?? 0) + 1;
     if ((row.count ?? 0) > 1) group.retried = (group.retried ?? 0) + 1;
   }
-  const selected = previous
-    ? changes(previous, scope, rows)
-    : detail === 'summary'
+  const agent = detail === 'agent' ? agentView(rows, provenance ?? {}, provenance?.runs ?? [], metadata === 'full') : undefined;
+  const prepared = previous ? changes(previous, scope, rows) : agent?.items;
+  const selected =
+    detail === 'summary' && !previous
       ? rows.filter((r) => !['present', 'declared', 'passed'].includes(r.outcome) || r.flaky || (r.count ?? 0) > 1)
       : rows;
-  assert(offset <= selected.length, 'Offset beyond selection');
+  const total = prepared?.length ?? selected.length;
+  assert(offset <= total, 'Offset beyond selection');
   const result = {
     schemaVersion: 1,
     detail: previous ? 'comparison' : detail,
     scope,
-    provenance,
+    provenance: agent?.provenance ?? provenance,
     counts,
     matched: rows.length,
-    page: { offset, total: selected.length, next: null as number | null },
+    page: { offset, total, next: null as number | null },
     rows: [] as Record<string, unknown>[],
   };
   let remaining = 64 * 1024 - Buffer.byteLength(JSON.stringify(result)) - 32;
   assert(remaining > 0, 'Narrow the run selection to fit the packet budget');
-  for (const r of selected.slice(offset, offset + limit)) {
-    const item = 'kind' in r ? project(r, detail) : r;
+  for (let index = offset; index < Math.min(total, offset + limit); index++) {
+    const item = prepared ? prepared[index] : project(selected[index], detail);
     remaining -= Buffer.byteLength(JSON.stringify(item)) + 1;
     if (remaining < 0) {
       assert(result.rows.length, 'Single row exceeds the packet budget; inspect the source directly');
@@ -153,6 +166,6 @@ export function packet(
     result.rows.push(item);
   }
   const end = offset + result.rows.length;
-  if (end < selected.length) result.page.next = end;
+  if (end < total) result.page.next = end;
   return result;
 }
