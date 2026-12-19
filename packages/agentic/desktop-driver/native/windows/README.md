@@ -21,6 +21,7 @@ third-party native dependency.
 | `src/inputauthority.*`           | Desktop-session and integrity checks that gate physical input             |
 | `src/inputlock.*`                | Session-local cross-process physical-input mutex                          |
 | `src/capture.*`                  | HWND Windows Graphics Capture, D3D11, WIC PNG output                      |
+| `src/announcements.*`            | Scoped, latest-only NVDA fixture speech sampling                          |
 | `src/framing.*` and `src/json.*` | Bounded FDR1 framing and JSON                                             |
 | `src/driver.*`                   | Command surface and normalized provider results                           |
 | `src/privatestorage.*`           | Owner-only record storage behind the `--private-storage` mode             |
@@ -197,6 +198,55 @@ The helper provides:
 - occlusion-independent window capture and scaled element crops through
   Windows Graphics Capture and WIC;
 - exact input release on cancellation, teardown, or restricted crash recovery.
+
+### Screen-reader fixture sampling
+
+**Work in progress:** This opt-in NVDA profile has been tested with a plain
+Win32 fixture, not React Native Windows Fabric. Narrator is unsupported.
+
+On an isolated, unlocked Windows test desktop, run the installed NVDA with a
+disposable English-language configuration and open **Tools > Speech Viewer**.
+Keep the viewer visible, out of the way of the fixture, and clear of the mouse
+pointer. Put a neutral test window in the foreground before starting NVDA so
+it doesn't fill the viewer with unrelated speech. The helper does not start
+the reader, open or focus its window, or modify the reader's settings. It accepts the standard Program Files
+installation, not portable copies or differently named viewer windows.
+
+Use the protected runner with
+`screenReader: { provider: 'nvda', locale: 'en-US', profile: 'furn-fixture-speech-viewer-v1' }`.
+The fixture operator gives a fresh random 32-character lowercase hex
+`FURN_DESKTOP_WINDOWS_FIXTURE_TOKEN` to the helper's supervisor and the exact
+fixture app only. Inside a mark/read window, the foreground fixture produces
+the synthetic speech `furnfixture <token> phrase <text>` (for example, by
+focusing a control with a tagged accessible name).
+Only the content following the matching token of a newly appended, complete
+Speech Viewer line can be returned. Pre-mark text is excluded, untagged and
+foreign text is never returned, and a reset, replaced reader or detected
+desktop-context loss invalidates the mark. Reopen Speech Viewer before the
+test if its transcript exceeds the helper's bounded read window.
+
+This profile samples **latest** text from the reader's own viewer; it does not
+prove ordered, complete delivery, measure audio, or attribute untagged speech
+to an app. Narrator is not advertised: the Speech Recap window on the tested
+Windows build did not expose a passive text control to the helper. The helper
+does not use Narrator shortcuts, the clipboard, or loopback audio as a
+substitute for a verified native provider. Even the operator-assisted copy
+shortcut did not identify Narrator as the clipboard owner in the tested
+remote desktop session.
+
+With that desktop and NVDA provisioned, run the separately opted-in live
+contract:
+
+```powershell
+$env:FURN_NATIVE_DRIVER_TEST = '1'
+$env:FURN_NATIVE_DRIVER_NVDA_TEST = '1'
+$env:FURN_DESKTOP_WINDOWS_FIXTURE_TOKEN = node -p "require('node:crypto').randomBytes(16).toString('hex')"
+try {
+  yarn workspace @fluentui-react-native/desktop-driver test win32Fixture.contract --runInBand -t 'fresh NVDA announcement'
+} finally {
+  Remove-Item Env:\FURN_DESKTOP_WINDOWS_FIXTURE_TOKEN
+}
+```
 
 Physical input requires an unlocked interactive desktop and compatible user
 session/integrity. The helper advertises capability unavailability instead of

@@ -92,6 +92,7 @@ export type PublishDesktopAgentOptions = {
   /** Bounds publication by its owner's lifetime, such as a service scope's guard. */
   guard?: <T>(work: Promise<T>) => Promise<T>;
   role?: 'agent' | 'runner';
+  readAnnouncements?: boolean;
 };
 
 /**
@@ -115,7 +116,12 @@ export async function publishDesktopAgent(options: PublishDesktopAgentOptions): 
   const scopes: GrantScope[] = runner
     ? ['driver-control', 'declared-workload', ...(runnerOptions?.allowPreempt ? (['operator-recovery'] as const) : [])]
     : ['driver-control'];
-  const grant = authority.issue({ label: runner ? 'wdio' : 'agent', targets: [target.id], scopes });
+  const grant = authority.issue({
+    label: runner ? 'wdio' : 'agent',
+    targets: [target.id],
+    scopes,
+    readAnnouncements: options.readAnnouncements,
+  });
   options.addSecret?.(grant.token);
   const publish = connection.publish ?? createNativeAgentPublisher(artifact ? async () => artifact : undefined);
   let publication: Promise<() => Promise<unknown>> | undefined;

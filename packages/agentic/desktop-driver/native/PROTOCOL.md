@@ -4,9 +4,11 @@ FDR1 is the private protocol between the Node `NativeDesktopHost` adapter and
 one long-lived operating-system helper. It is not a public remote API and is
 not exposed to WebDriver clients.
 
-The protocol uses inherited stdin/stdout. The helper opens no listener, receives
-no WebDriver capabilities, and cannot choose arbitrary applications or
-artifact paths. Stderr is reserved for bounded human-readable diagnostics.
+The protocol uses inherited stdin/stdout. The helper opens no WebDriver or
+network listener, receives no WebDriver capabilities, and cannot choose
+arbitrary applications or artifact paths. The optional [macOS fixture voice](macos/README.md#voiceover-fixture-voice)
+uses a separate, owner-only Unix socket for tagged synthesis requests, not for FDR1.
+Stderr is reserved for bounded human-readable diagnostics.
 
 ## Versions and startup
 
@@ -122,6 +124,51 @@ discovery; it does not replace the server's overall deadline. Windows
 application descriptors may include an existing absolute `workingDirectory`
 for unpackaged process launch; packaged activation rejects that override.
 These fields are trusted supervisor configuration, not WebDriver capabilities.
+
+### Screen reader announcements
+
+These are optional FDR1 1.0 commands. Advertise the provider IDs compiled into the helper as
+`features.announcementProviders` in the `probe` response (Windows and Win32: `nvda` or `narrator`; macOS: `voiceover`
+with the optional fixture voice). A reader may support only one capture mode.
+Do not advertise a provider that cannot implement this contract. The list alone is not availability. Node does not
+send announcement commands for an absent provider, and only negotiates it for an opted-in target with an authorized
+session. The helper must never start, stop, configure, focus or send commands to a reader as a side effect of capture.
+
+All four commands receive `leaseId` and `screenReader: { provider, profile, locale }`. The proof must be tied to the
+exact live application lease, settings profile, running reader incarnation, and isolated interactive desktop. A matching
+foreground window by itself does not attribute global screen-reader output to the target. An ambiguous context,
+unverified profile, or unrelated speech must not be returned as target text.
+
+| Command             | Additional parameters                                                         | Successful `result`                                  |
+| ------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `announcementProbe` | none                                                                          | `{ available: true, modes: ["ordered", "latest"] }`  |
+| `announcementMark`  | `captureId`, `windowId`, `mode`                                               | `{ available: true, cursor }`                        |
+| `announcementRead`  | `captureId`, `windowId`, `mode`, `cursor`, `maxEntries`, `maxBytes`, `waitMs` | `{ available: true, phrases, complete, truncation }` |
+| `announcementClose` | `captureId`                                                                   | `null`                                               |
+
+`announcementProbe` is passive and must create no persistent capture resources. Advertise only modes that are
+available for this verified context. `captureId` is a private Node-generated UUID for one driver session.
+`windowId` is a native window ID belonging to the exact lease. A mark acknowledges the start of a new window of
+capture, retires any prior mark for the same capture ID, and must exclude earlier history. A `cursor` is an opaque
+provider token of 1–128 ASCII letters, digits, or `._:-`. It binds the capture, lease, window, mode and reader
+incarnation. Retire a mark on read, cancellation, context loss, or expiry (at most 15 seconds). Capture ownership
+must exclude concurrent captures across helper processes on the same desktop. `announcementClose` is idempotent and
+settles that capture even when a mark's outcome was not returned. Also drain on helper EOF or application lease loss.
+
+`maxEntries` is 1–32, `maxBytes` is 1–8192 UTF-8 bytes across all phrases, and `waitMs` is 0–4000. Reject out-of-range
+integers and unknown fields. Preserve exact phrase order, punctuation, and repetition. `complete: true` requires
+`truncation: null` and an `ordered` capture with proof of no gaps for the marked window. A timeout or quiet interval
+alone is not proof of completeness. `latest` returns at most one demonstrably new phrase and is never complete.
+Non-null truncation is `sampled`, `overflow`, `gap`, or `deadline`. Never return an earlier phrase when freshness is
+unknown. For other unavailable states, probe, mark and read return `{ available: false, reason }` with one of
+`announcements-unsupported`, `screen-reader-not-running`, `screen-reader-permission`, `screen-reader-busy`,
+`screen-reader-context-lost`, `screen-reader-profile-mismatch`, or `announcement-mark-expired`. Do not send text
+when attribution is uncertain. Phrases go only in the requested result, never in events, stderr, or error data.
+
+The [Windows NVDA fixture profile](windows/README.md#screen-reader-fixture-sampling) only
+supports `latest`. It passively samples a matching tagged line appended to the
+verified reader's Speech Viewer after the mark. It never uses the reader's
+unscoped transcript or advertises Narrator based on UI Automation events.
 
 ### Action values
 

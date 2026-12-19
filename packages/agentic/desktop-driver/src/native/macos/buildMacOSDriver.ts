@@ -7,10 +7,19 @@ import { clipDiagnostic, runBuildCommand } from '../boundedCommand.js';
 import { atomicWriteJson, canonicalJson, compareOrdinal, hashFiles, listFiles, sha256, throwIfAborted } from '../filesystem.js';
 import { NativeDriverError } from '../NativeDriverError.js';
 import type { NativeDriverConfiguration, NativeDriverSigning } from '../types.js';
+import {
+  configureMacOSFixtureVoiceLocalEntitlements,
+  hasEmbeddedMacOSFixtureVoiceProfile,
+  provisionMacOSFixtureVoiceBundle,
+} from './fixtureVoiceProvisioning.js';
+import type { MacOSFixtureVoiceProfiles } from './fixtureVoiceProvisioning.js';
 
 const bundleIdentifier = 'com.microsoft.fluentui-react-native.desktop-driver';
 const bundleName = 'FurnDesktopDriverHost.app';
 const executableName = 'furn-desktop-driver-host';
+const fixtureVoiceName = 'FurnFixtureVoice';
+const fixtureVoiceRoot = 'SpeechVoice';
+const fixtureVoiceInputs = ['FixtureVoice.swift', 'FixtureRenderState.h', 'Info.plist', 'Host.entitlements', 'Voice.entitlements'] as const;
 
 export type MacOSToolchain = {
   codesignIdentity: string;
@@ -31,6 +40,9 @@ export type MacOSSigningIdentity = {
 export type BuildMacOSDriverOptions = {
   buildId: string;
   configuration: NativeDriverConfiguration;
+  fixtureVoice?: true;
+  fixtureVoiceLocalGroup?: string;
+  fixtureVoiceProfiles?: MacOSFixtureVoiceProfiles;
   packageRoot: string;
   signal?: AbortSignal;
   sourceDigest: string;
@@ -61,9 +73,25 @@ export function macOSDriverSourceFiles(sourceRoot: string): string[] {
     packageManifest,
     ...(fs.existsSync(path.join(sourceRoot, 'Package.resolved')) ? [path.join(sourceRoot, 'Package.resolved')] : []),
     ...listFiles(sourcesRoot, { rejectSymbolicLink: isSwiftSource }).filter(isSwiftSource),
+    ...macOSFixtureVoiceSourceFiles(sourceRoot),
   ]
     .map((filePath) => path.relative(sourceRoot, filePath).replaceAll(path.sep, '/'))
     .sort(compareOrdinal);
+}
+
+function macOSFixtureVoiceSourceFiles(sourceRoot: string): string[] {
+  const directory = path.join(sourceRoot, fixtureVoiceRoot);
+  if (!fs.existsSync(directory)) return [];
+  if (!fs.lstatSync(directory).isDirectory()) {
+    throw new NativeDriverError('build-source-missing', 'The macOS fixture voice source directory must not be a symbolic link.');
+  }
+  return fixtureVoiceInputs.map((file) => {
+    const source = path.join(directory, file);
+    if (!fs.lstatSync(source).isFile()) {
+      throw new NativeDriverError('build-source-missing', `The macOS fixture voice source "${file}" must be a regular file.`);
+    }
+    return source;
+  });
 }
 
 export function hashMacOSDriverSources(sourceRoot: string): string {
@@ -74,14 +102,19 @@ function isSwiftSource(filePath: string): boolean {
   return path.extname(filePath) === '.swift';
 }
 
-export function macOSCodeSignArguments(toolchain: Pick<MacOSToolchain, 'codesignIdentity' | 'signing'>, bundlePath: string): string[] {
+export function macOSCodeSignArguments(
+  toolchain: Pick<MacOSToolchain, 'codesignIdentity' | 'signing'>,
+  bundlePath: string,
+  options: { identifier?: string; entitlements?: string } = {},
+): string[] {
   return [
     '--force',
     '--sign',
     toolchain.codesignIdentity,
     '--identifier',
-    bundleIdentifier,
+    options.identifier ?? bundleIdentifier,
     ...(toolchain.signing.mode === 'signed' ? ['--options', 'runtime', '--timestamp'] : ['--timestamp=none']),
+    ...(options.entitlements ? ['--entitlements', options.entitlements] : []),
     bundlePath,
   ];
 }
@@ -135,6 +168,9 @@ export async function probeMacOSToolchain(
 export async function buildMacOSDriver({
   buildId,
   configuration,
+  fixtureVoice,
+  fixtureVoiceLocalGroup,
+  fixtureVoiceProfiles,
   packageRoot,
   signal,
   sourceDigest,
@@ -231,14 +267,104 @@ export async function buildMacOSDriver({
       { code: 'FURN_MACOS_ADHOC_SIGNING' },
     );
   }
-  await runCommand('codesign', macOSCodeSignArguments(toolchain, bundlePath), signal);
+  const voice =
+    fixtureVoice &&
+    (await buildFixtureVoice(stagedPackageRoot, contentsPath, toolchain, fixtureVoiceProfiles, fixtureVoiceLocalGroup, signal));
+  await runCommand('codesign', macOSCodeSignArguments(toolchain, bundlePath, voice || undefined), signal);
   const verifiedSigning = await verifyMacOSDriver(executablePath, toolchain.signing, signal);
+  if (voice && voice.team && verifiedSigning.teamId !== voice.team) {
+    throw new NativeDriverError('signing-failed', 'The macOS fixture voice App Group must belong to the selected Apple signing team.');
+  }
   return {
     buildLogPath,
     bundlePath,
     executablePath,
     signing: verifiedSigning,
   };
+}
+
+function fixtureVoiceBundle(contentsPath: string): string {
+  return path.join(contentsPath, 'PlugIns', `${fixtureVoiceName}.appex`);
+}
+
+export function verifyMacOSFixtureVoiceProfiles(executablePath: string, profiles: MacOSFixtureVoiceProfiles): void {
+  const contents = path.join(macOSBundleForExecutable(executablePath), 'Contents');
+  if (
+    !hasEmbeddedMacOSFixtureVoiceProfile(contents, profiles.host) ||
+    !hasEmbeddedMacOSFixtureVoiceProfile(path.join(fixtureVoiceBundle(contents), 'Contents'), profiles.voice)
+  ) {
+    throw new NativeDriverError(
+      'integrity-mismatch',
+      'The macOS helper does not contain the configured fixture voice provisioning profiles.',
+    );
+  }
+}
+
+async function buildFixtureVoice(
+  sourceRoot: string,
+  contentsPath: string,
+  toolchain: MacOSToolchain,
+  profiles: MacOSFixtureVoiceProfiles | undefined,
+  localGroup: string | undefined,
+  signal?: AbortSignal,
+): Promise<{ entitlements: string; team?: string }> {
+  const sources = path.join(sourceRoot, fixtureVoiceRoot);
+  const bundle = fixtureVoiceBundle(contentsPath);
+  const contents = path.join(bundle, 'Contents');
+  const executable = path.join(contents, 'MacOS', fixtureVoiceName);
+  fs.mkdirSync(path.dirname(executable), { recursive: true });
+  fs.copyFileSync(path.join(sources, 'Info.plist'), path.join(contents, 'Info.plist'));
+  const voiceId = `${bundleIdentifier}.fixture-voice`;
+  const hostTemplate = path.join(sources, 'Host.entitlements');
+  const voiceTemplate = path.join(sources, 'Voice.entitlements');
+  const prepare = async (id: string, destination: string, template: string, profile?: Buffer) => {
+    if (localGroup) return configureMacOSFixtureVoiceLocalEntitlements(id, template, localGroup, signal);
+    if (profile) return provisionMacOSFixtureVoiceBundle(destination, id, template, profile, signal);
+    return undefined;
+  };
+  const host = await prepare(bundleIdentifier, contentsPath, hostTemplate, profiles?.host);
+  const voice = await prepare(voiceId, contents, voiceTemplate, profiles?.voice);
+  if (host?.team !== voice?.team) {
+    throw new NativeDriverError('signing-failed', 'The macOS fixture host and voice profiles must belong to the same Apple signing team.');
+  }
+  await runCommand(
+    path.join(path.dirname(toolchain.swiftPath), 'swiftc'),
+    [
+      '-O',
+      '-application-extension',
+      '-sdk',
+      toolchain.macosSdkPath,
+      '-target',
+      'arm64-apple-macos14.0',
+      '-module-name',
+      fixtureVoiceName,
+      '-import-objc-header',
+      path.join(sources, 'FixtureRenderState.h'),
+      '-file-prefix-map',
+      `${sourceRoot}=/furn-desktop-driver/native/macos`,
+      '-Xlinker',
+      '-e',
+      '-Xlinker',
+      '_NSExtensionMain',
+      '-Xlinker',
+      '-no_uuid',
+      path.join(sources, 'FixtureVoice.swift'),
+      path.join(sourceRoot, 'Sources', 'DesktopDriverHost', 'VoiceCaptureChannel.swift'),
+      '-o',
+      executable,
+    ],
+    signal,
+  );
+  await runCommand(
+    'codesign',
+    macOSCodeSignArguments(toolchain, bundle, {
+      identifier: voiceId,
+      entitlements: voice?.entitlements ?? voiceTemplate,
+    }),
+    signal,
+  );
+  await runCommand('codesign', ['--verify', '--strict', bundle], signal);
+  return { entitlements: host?.entitlements ?? hostTemplate, team: host?.team };
 }
 
 export async function verifyMacOSDriver(

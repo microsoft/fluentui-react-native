@@ -57,6 +57,8 @@ constexpr int kTree = 1010;
 constexpr int kNoActionControl = 1011;
 constexpr int kToolButton = 1012;
 constexpr int kPassiveControl = 1013;
+constexpr int kAnnouncementButton = 1014;
+constexpr int kAnnouncementOutput = 1015;
 constexpr int kMenuIncrement = 2001;
 constexpr int kMenuExit = 2002;
 constexpr int kMenuAbout = 2003;
@@ -77,6 +79,7 @@ struct Options {
   bool offscreen = false;
   bool noDefaultAction = false;
   bool toolWindows = false;
+  bool announcements = false;
   std::wstring childPidFile;
   std::wstring stuckStartedFile;
 };
@@ -121,6 +124,8 @@ Options ParseOptions() {
       parsed.noDefaultAction = _wtoi(value) != 0;
     } else if (name == L"--tool-windows") {
       parsed.toolWindows = _wtoi(value) != 0;
+    } else if (name == L"--announcements") {
+      parsed.announcements = _wtoi(value) != 0;
     }
   }
   LocalFree(arguments);
@@ -141,6 +146,22 @@ HWND AddChild(HWND parent, const wchar_t* className, const wchar_t* text, DWORD 
 void SetStatus(const std::wstring& text) {
   if (statusLabel != nullptr) {
     SetWindowTextW(statusLabel, text.c_str());
+  }
+}
+
+void SpeakFixtureName(HWND window) {
+  wchar_t token[33]{};
+  if (!options.announcements || GetEnvironmentVariableW(L"FURN_DESKTOP_WINDOWS_FIXTURE_TOKEN", token, 33) != 32 ||
+      !std::all_of(token, token + 32, [](wchar_t ch) {
+        return (ch >= L'0' && ch <= L'9') || (ch >= L'a' && ch <= L'f');
+      })) {
+    return;
+  }
+  const std::wstring envelope = std::wstring(L"furnfixture ") + token + L" phrase Fixture ready!";
+  const HWND output = GetDlgItem(window, kAnnouncementOutput);
+  if (SetWindowTextW(output, envelope.c_str())) {
+    SetFocus(output);
+    if (GetFocus() == output) SetStatus(L"Announcement requested");
   }
 }
 
@@ -481,6 +502,11 @@ void CreateMainControls(HWND window) {
   if (options.toolWindows) {
     AddChild(window, L"BUTTON", L"Open tool windows", WS_TABSTOP | BS_PUSHBUTTON, kToolButton, 10, 140, 180, 28);
   }
+  if (options.announcements) {
+    AddChild(window, L"BUTTON", L"Request fixture announcement", WS_TABSTOP | BS_PUSHBUTTON, kAnnouncementButton, 10,
+             220, 220, 28);
+    AddChild(window, L"BUTTON", L"Fixture output", WS_TABSTOP | BS_PUSHBUTTON, kAnnouncementOutput, 10, 252, 440, 26);
+  }
 }
 
 // The dialog is owned by the main window and modal in the Win32 sense: it
@@ -551,6 +577,9 @@ LRESULT CALLBACK MainProc(HWND window, UINT message, WPARAM wparam, LPARAM lpara
           return 0;
         case kToolButton:
           OpenToolWindows(window);
+          return 0;
+        case kAnnouncementButton:
+          SpeakFixtureName(window);
           return 0;
         case kHangButton:
           // A busy or suspended application: nothing is pumped until this returns.
@@ -684,7 +713,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
   RegisterClasses(instance);
 
   constexpr DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
-  constexpr DWORD exStyle = WS_EX_TOPMOST | WS_EX_NOACTIVATE;
+  const DWORD exStyle = options.announcements ? WS_EX_TOPMOST : WS_EX_TOPMOST | WS_EX_NOACTIVATE;
   const UINT dpi = GetDpiForSystem();
   RECT frame{0, 0, MulDiv(460, static_cast<int>(dpi), 96), MulDiv(300, static_cast<int>(dpi), 96)};
   AdjustWindowRectExForDpi(&frame, style, TRUE, exStyle, dpi);
@@ -695,7 +724,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
   if (window == nullptr) {
     return 1;
   }
-  ShowWindow(window, SW_SHOWNOACTIVATE);
+  ShowWindow(window, options.announcements ? SW_SHOW : SW_SHOWNOACTIVATE);
   if (!StartDescendant()) {
     return 3;
   }

@@ -109,6 +109,18 @@ export type {
   Rect,
   SupportedValue,
 } from './host/types.js';
+export type {
+  AnnouncementMode,
+  AnnouncementReadBudget,
+  AnnouncementSample,
+  AnnouncementUnavailable,
+  DesktopAnnouncementCapture,
+  DesktopAnnouncementIdentity,
+  DesktopAnnouncementMark,
+  DesktopAnnouncementSnapshot,
+  OpenDesktopAnnouncements,
+} from './host/announcements.js';
+export type { DesktopScreenReaderOptions, DesktopScreenReaderProfile, DesktopScreenReaderProvider } from './authoring/screenReader.js';
 export { FURN_DESKTOP_DRIVER_DISABLED_INPUT_FEATURES, NativeDesktopHost, NativeHostProcess } from './hosts/native/index.js';
 export type {
   NativeDesktopHostOptions,

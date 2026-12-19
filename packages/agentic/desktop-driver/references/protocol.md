@@ -59,6 +59,13 @@ with keyboard input. `compatibility` preserves the previous behavior and leaves
 mechanism choice to the host. A strict mode pins `furn:clickMode`; a conflicting
 explicit click mode prevents session creation.
 
+An authorized session may also return `furn:announcements` with the selected
+reader, profile, maturity and supported capture modes. Only a negotiated
+`ordered` mode adds `orderedAnnouncements` to `furn:features`. These are
+response-only. The target's trusted configuration selects the provider; callers
+use the [announcements operation](operations.md#announcements) rather than
+requesting capture as a WebDriver capability.
+
 ## W3C routes
 
 Implemented standard behavior:

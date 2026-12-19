@@ -984,6 +984,31 @@ final class ApplicationManager {
     leases[window.leaseID]
   }
 
+  func announcementLeaseIsLive(_ leaseID: String) -> Bool {
+    guard let lease = leases[leaseID] else { return false }
+    return isRunning(lease)
+  }
+
+  func announcementWindowIsFocused(_ windowID: String, leaseID: String) -> Bool {
+    guard let record = windows[windowID], record.leaseID == leaseID,
+      !windowEvents.isClosed(windowID: windowID), announcementLeaseIsLive(leaseID)
+    else { return false }
+    let application = AXUIElementCreateApplication(record.processID)
+    guard AXUIElementSetMessagingTimeout(application, 0.2) == .success else { return false }
+    defer { _ = AXUIElementSetMessagingTimeout(application, 0) }
+    guard axNumber(try? copyAXAttribute(application, kAXFrontmostAttribute))?.boolValue == true,
+      let focusedWindow = try? copyAXAttribute(application, kAXFocusedWindowAttribute),
+      CFEqual(focusedWindow, record.element),
+      let focusedElement = try? copyAXAttribute(application, kAXFocusedUIElementAttribute),
+      let focused = axElement(focusedElement),
+      pidForAXElement(focused) == record.processID
+    else { return false }
+    do {
+      return axString(try copyAXAttribute(focused, kAXSubroleAttribute)) != kAXSecureTextFieldSubrole
+        && announcementLeaseIsLive(leaseID)
+    } catch { return false }
+  }
+
   func primaryLease() -> ApplicationLeaseRecord? {
     leaseOrder.lazy.compactMap { self.leases[$0] }.first
   }

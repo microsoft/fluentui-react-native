@@ -15,6 +15,33 @@
       "ignoresBinaryPayloads": true
     }
   },
+  "announcements": {
+    "probeFeature": "announcementProviders",
+    "providers": { "windows": ["nvda", "narrator"], "macos": ["voiceover"] },
+    "contextFields": ["leaseId", "screenReader"],
+    "profileFields": ["provider", "locale", "profile"],
+    "commands": {
+      "announcementProbe": { "successFields": ["available", "modes"], "allocatesCapture": false },
+      "announcementMark": { "additionalFields": ["captureId", "windowId", "mode"], "successFields": ["available", "cursor"] },
+      "announcementRead": {
+        "additionalFields": ["captureId", "windowId", "mode", "cursor", "maxEntries", "maxBytes", "waitMs"],
+        "successFields": ["available", "phrases", "complete", "truncation"]
+      },
+      "announcementClose": { "additionalFields": ["captureId"], "result": null, "idempotent": true }
+    },
+    "modes": ["latest", "ordered"],
+    "truncation": ["sampled", "overflow", "gap", "deadline"],
+    "unavailableReasons": [
+      "announcements-unsupported",
+      "screen-reader-not-running",
+      "screen-reader-permission",
+      "screen-reader-busy",
+      "screen-reader-context-lost",
+      "screen-reader-profile-mismatch",
+      "announcement-mark-expired"
+    ],
+    "limits": { "maxEntries": 32, "maxBytes": 8192, "maxWaitMs": 4000, "maxMarkAgeMs": 15000, "maxCursorLength": 128 }
+  },
   "performActions": {
     "nodeFields": ["x", "y", "deltaX", "deltaY"],
     "nodeNumberRange": { "type": "number", "minimum": -2147483648, "maximum": 2147483647 },

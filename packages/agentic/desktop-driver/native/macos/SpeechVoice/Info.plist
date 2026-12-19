@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleExecutable</key><string>FurnFixtureVoice</string>
+  <key>CFBundleIdentifier</key><string>com.microsoft.fluentui-react-native.desktop-driver.fixture-voice</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleName</key><string>FURN Fixture Voice</string>
+  <key>CFBundlePackageType</key><string>XPC!</string>
+  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>NSExtension</key>
+  <dict>
+    <key>NSExtensionPointIdentifier</key><string>com.apple.AudioUnit</string>
+    <key>NSExtensionPrincipalClass</key><string>FurnFixtureVoiceFactory</string>
+    <key>NSExtensionAttributes</key>
+    <dict>
+      <key>AudioComponents</key>
+      <array>
+        <dict>
+          <key>name</key><string>FURN: Silent Fixture Voice</string>
+          <key>description</key><string>Silent speech capture for tagged accessibility test fixtures</string>
+          <key>manufacturer</key><string>FURN</string>
+          <key>type</key><string>ausp</string>
+          <key>subtype</key><string>fxtv</string>
+          <key>version</key><integer>65536</integer>
+          <key>sandboxSafe</key><true/>
+          <key>tags</key><array><string>Speech Synthesis</string></array>
+        </dict>
+      </array>
+    </dict>
+  </dict>
+</dict>
+</plist>

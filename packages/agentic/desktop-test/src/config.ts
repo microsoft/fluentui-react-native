@@ -8,6 +8,8 @@ import type { DesktopEndpoint, DesktopRenderer, NativeDesktopApplicationDescript
 // which cannot resolve the `.js` specifiers inside the authoring index.
 import { resolveDesktopScopeDomains, resolveDesktopScopeValues } from '@fluentui-react-native/desktop-driver/authoring/input';
 import type { DesktopScopeDomains, DesktopScopeValues } from '@fluentui-react-native/desktop-driver/authoring/input';
+import { resolveDesktopScreenReader } from '@fluentui-react-native/desktop-driver/authoring/screen-reader';
+import type { DesktopScreenReaderOptions } from '@fluentui-react-native/desktop-driver/authoring/screen-reader';
 import type { DesktopInputLane } from '@fluentui-react-native/desktop-driver/authoring';
 import type { DesktopReporterMode } from '@fluentui-react-native/desktop-driver/cli/reporter';
 import type { DesktopIntegration } from './integration.ts';
@@ -41,6 +43,7 @@ export type DesktopTargetConfig = {
   services?: readonly { id: string; command: DesktopCommand; readyUrl?: string; dependsOn?: readonly string[] }[];
   launchTimeoutMs?: number;
   nativeDriver?: { cacheRoot?: string; helperPath?: string; installRoot?: string };
+  screenReader?: DesktopScreenReaderOptions;
   /**
    * The value this target holds for each custom `testScopes` key a test may scope on, such as a product flavor.
    * `rn.renderer` is not set here; it comes from `host.renderer`.
@@ -158,8 +161,14 @@ export function validateDesktopConfig(value: unknown): asserts value is DesktopC
       text(reference.target, `${id}.use.target`);
       continue;
     }
-    keys(target, ['endpoint', 'host', 'readiness', 'commands', 'services', 'launchTimeoutMs', 'nativeDriver', 'testScope'], `target ${id}`);
-    oneOf(target.endpoint ?? id, endpoints, `${id}.endpoint`);
+    keys(
+      target,
+      ['endpoint', 'host', 'readiness', 'commands', 'services', 'launchTimeoutMs', 'nativeDriver', 'screenReader', 'testScope'],
+      `target ${id}`,
+    );
+    const endpoint = target.endpoint ?? id;
+    oneOf(endpoint, endpoints, `${id}.endpoint`);
+    if (target.screenReader !== undefined) resolveDesktopScreenReader(target.screenReader, endpoint as DesktopEndpoint);
     if (target.testScope !== undefined) validateTestScope(target.testScope, scopeDomains, id);
     const host = object(target.host, `${id}.host`);
     keys(host, ['kind', 'application', 'ownership', 'renderer', 'appConfigPath', 'component', 'windowTitle', 'bundleRoot'], `${id}.host`);

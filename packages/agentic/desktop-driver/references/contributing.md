@@ -92,6 +92,10 @@ specifiers, so keep it that way.
 
 - Update `native/protocol.json` and [native/PROTOCOL.md](../native/PROTOCOL.md)
   together when the FDR1 contract changes.
+- Keep reader-specific announcement capture in the owning native provider;
+  the Node adapter and operation must not infer speech from the app tree.
+  Advertise a backend only after verifying its read, attribution and drain
+  contract on the matching OS.
 - Keep frame parsing bounded and recoverable where the protocol permits.
 - Build only into external staging/cache roots.
 - Verify the actual long-lived process before registering a target.

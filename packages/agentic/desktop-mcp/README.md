@@ -3,6 +3,11 @@
 An MCP stdio adapter for a running Desktop Driver and supervised desktop workloads on macOS and Windows. This is
 an ESM-only 0.x preview. The adapter does not start the service, build the native helper, or own the application.
 
+**Screen-reader capture is a work in progress.** The
+[`desktop_observe` announcement operation](references/tools.md#desktop_observe)
+requires an explicit grant and a verified, opted-in fixture profile. Use
+only the modes advertised by the session; Narrator is unsupported.
+
 ## Prerequisites
 
 - Node.js `^22.19.0 || ^24.0.0 || >=26.0.0`.

@@ -37,8 +37,15 @@ import {
   resolveMacOSExecutablePath,
   resolveMacOSSigningIdentity,
   verifyMacOSDriver,
+  verifyMacOSFixtureVoiceProfiles,
 } from './macos/buildMacOSDriver.js';
 import type { BuildMacOSDriverResult, MacOSSigningIdentity } from './macos/buildMacOSDriver.js';
+import {
+  FURN_DESKTOP_DRIVER_MACOS_FIXTURE_LOCAL_GROUP,
+  readMacOSFixtureVoiceProfiles,
+  resolveMacOSFixtureVoiceLocalGroup,
+} from './macos/fixtureVoiceProvisioning.js';
+import type { MacOSFixtureVoiceProfiles } from './macos/fixtureVoiceProvisioning.js';
 import { buildWindowsDriver, hashWindowsDriverSources, probeWindowsToolchain } from './windows/buildWindowsDriver.js';
 import type { BuildWindowsDriverResult } from './windows/buildWindowsDriver.js';
 
@@ -47,6 +54,7 @@ export const FURN_DESKTOP_DRIVER_CACHE_ROOT = 'FURN_DESKTOP_DRIVER_CACHE_ROOT';
 export const FURN_DESKTOP_DRIVER_HELPER_PATH = 'FURN_DESKTOP_DRIVER_HELPER_PATH';
 export const FURN_DESKTOP_DRIVER_INSTALL_ROOT = 'FURN_DESKTOP_DRIVER_INSTALL_ROOT';
 export const FURN_DESKTOP_DRIVER_MACOS_SIGNING_IDENTITY = 'FURN_DESKTOP_DRIVER_MACOS_SIGNING_IDENTITY';
+const FURN_DESKTOP_DRIVER_MACOS_FIXTURE_VOICE = 'FURN_DESKTOP_DRIVER_MACOS_FIXTURE_VOICE';
 
 const buildCoordinatorVersion = 2;
 
@@ -69,6 +77,9 @@ type NativeBuildContext = {
   packageRoot: string;
   provider: NativeDriverProvider;
   signingIdentity?: MacOSSigningIdentity;
+  fixtureVoice?: true;
+  fixtureVoiceLocalGroup?: string;
+  fixtureVoiceProfiles?: MacOSFixtureVoiceProfiles;
   sourceDigest: string;
 };
 
@@ -98,6 +109,9 @@ export async function buildNativeDesktopDriver(options: NativeDriverBuildOptions
       buildMacOSDriver({
         buildId,
         configuration: context.configuration,
+        fixtureVoice: context.fixtureVoice,
+        fixtureVoiceLocalGroup: context.fixtureVoiceLocalGroup,
+        fixtureVoiceProfiles: context.fixtureVoiceProfiles,
         packageRoot: context.packageRoot,
         signal: options.signal,
         sourceDigest: context.sourceDigest,
@@ -412,10 +426,22 @@ async function resolveBuildContext(options: NativeDriverBuildOptions): Promise<N
       ? normalizeSigningIdentity(options.macosSigningIdentity ?? process.env[FURN_DESKTOP_DRIVER_MACOS_SIGNING_IDENTITY])
       : undefined;
   const signingIdentity = await resolveMacOSSigningIdentity(configuredSigningIdentity, options.signal);
+  const fixtureVoice = provider === 'macos' && process.env[FURN_DESKTOP_DRIVER_MACOS_FIXTURE_VOICE] === '1' ? true : undefined;
+  const fixtureVoiceLocalGroup =
+    fixtureVoice && process.env[FURN_DESKTOP_DRIVER_MACOS_FIXTURE_LOCAL_GROUP] === '1'
+      ? await resolveMacOSFixtureVoiceLocalGroup(signingIdentity, options.signal)
+      : undefined;
+  const fixtureVoiceProfiles =
+    fixtureVoice && !fixtureVoiceLocalGroup ? readMacOSFixtureVoiceProfiles(signingIdentity !== undefined) : undefined;
   const compatibilityKey = sha256(
     canonicalJson({
       architecture,
       configuration,
+      fixtureVoice,
+      ...(fixtureVoiceLocalGroup && { fixtureVoiceLocalGroup }),
+      ...(fixtureVoiceProfiles && {
+        fixtureVoiceProfiles: { host: sha256(fixtureVoiceProfiles.host), voice: sha256(fixtureVoiceProfiles.voice) },
+      }),
       coordinatorVersion: buildCoordinatorVersion,
       protocol: nativeDriverWireProtocol,
       provider,
@@ -429,6 +455,9 @@ async function resolveBuildContext(options: NativeDriverBuildOptions): Promise<N
     cacheRoot,
     compatibilityKey,
     configuration,
+    fixtureVoice,
+    fixtureVoiceLocalGroup,
+    fixtureVoiceProfiles,
     endpoints: provider === 'windows' ? ['windows', 'win32'] : ['macos'],
     packageRoot,
     provider,
@@ -557,6 +586,7 @@ function validateCachedArtifactContext(artifact: NativeDriverArtifact, context: 
       `Native driver artifact "${artifact.artifactId}" does not match the requested build context.`,
     );
   }
+  if (context.fixtureVoiceProfiles) verifyMacOSFixtureVoiceProfiles(artifact.executablePath, context.fixtureVoiceProfiles);
 }
 
 async function verifyDirectArtifact(
@@ -582,6 +612,7 @@ async function verifyDirectArtifact(
           signal,
         )
       : ({ mode: 'none' } as const);
+  if (context.fixtureVoiceProfiles) verifyMacOSFixtureVoiceProfiles(executablePath, context.fixtureVoiceProfiles);
   const handshake = await readOneShotHandshake(executablePath, signal);
   if (handshake.provider !== context.provider || handshake.architecture !== context.architecture) {
     throw new NativeDriverError(

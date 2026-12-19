@@ -242,6 +242,7 @@ export class DesktopSupervisor {
           renderer: this.target.host.renderer,
           launchTimeoutMs: this.target.launchTimeoutMs,
           launchModes: this.target.host.ownership === 'external' || this.target.host.ownership === 'supervisor' ? ['attach'] : ['launch'],
+          screenReader: this.target.screenReader,
         },
         agent: this.options.agent,
         recovery: this.options.recovery,
