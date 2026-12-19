@@ -41,7 +41,9 @@ function* images(root: string, directory: string, depth = 0): Generator<string> 
   }
 }
 
-export function visualEvidence(root: string, family: string) {
+export type VisualFilter = { kind?: string; requirement?: string; endpoint?: string; renderer?: string };
+
+export function visualEvidence(root: string, family: string, filter: VisualFilter = {}) {
   const dir = familyRoot(family);
   const primitive = family.startsWith('primitives/');
   const text = (file: string) => readSource(root, `${dir}/${file}`).toString('utf8').replaceAll('\r\n', '\n');
@@ -56,7 +58,8 @@ export function visualEvidence(root: string, family: string) {
     images: [] as Image[],
   }));
   const prefix = `${dir}/spec/visuals`;
-  for (const file of images(root, prefix)) {
+  const paths = filter.kind && filter.kind !== 'visual' ? [] : images(root, prefix);
+  for (const file of paths) {
     const parts = file.slice(prefix.length + 1).split('/');
     const [lane, arch, theme, factor, basename] = parts;
     assert(
@@ -67,6 +70,10 @@ export function visualEvidence(root: string, family: string) {
     assert(scale >= 1 && scale <= 4 && `${scale}x` === factor, `Unknown image scale: ${factor}`);
     const item = variants.find((v) => `${v.id}.png` === basename);
     if (!item) continue; // Removed variations can outlive their inventory; they are not evidence for another ID.
+    const [endpoint, renderer] = lane.split('-');
+    if (filter.endpoint && filter.endpoint !== endpoint) continue;
+    if (filter.renderer && filter.renderer !== renderer) continue;
+    if (filter.requirement && !item.requirements.includes(filter.requirement)) continue;
     const png = readSource(root, file);
     const sha256 = digest(png);
     validatePng(png, sha256);

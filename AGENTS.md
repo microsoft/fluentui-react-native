@@ -64,8 +64,8 @@ Classify the change with the [classification guide](references/agents/components
 | Storybook app catalog, Metro, CocoaPods, or native builds                           | [agentic-storybook-development](.github/skills/agentic-storybook-development/SKILL.md)                         |
 | Dependency vulnerability remediation                                                | [fix-security-issues](.github/skills/fix-security-issues/SKILL.md)                                             |
 
-For read-only [evidence collection](references/agents/repository/evidence.md), start with `yarn evidence` and
-use the `evidence-collector` agent for scoped discovery or cross-referencing, not approval decisions.
+For [read-only evidence queries](references/agents/repository/evidence.md), use `yarn evidence --detail agent`.
+Reserve `evidence-collector` for discovery across sources, not mechanical lookups or approval decisions.
 
 Other repository work starts from the [reference index](references/agents/README.md): architecture, commands and
 validation, TypeScript, release, focus, and native guidance. Design tokens and theming start from the

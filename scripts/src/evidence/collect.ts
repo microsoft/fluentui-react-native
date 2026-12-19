@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
+import { lstat, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import type { EvidenceRow } from './packet.ts';
-import { digest, familyRoot, lanes, readSource, visualEvidence } from './visuals.ts';
+import { digest, familyRoot, lanes, readSource, visualEvidence, type VisualFilter } from './visuals.ts';
 
 type Contract = { lifecycle: string; requirements: { id: string; evidence?: string[]; plannedEvidence?: string[] }[] };
 type Context = { endpoint?: string; renderer?: string; story?: string; test?: string };
@@ -28,15 +29,63 @@ type Receipt = {
   failures?: { kind: string }[];
   tests: { testId: string; status: string; attempts: Attempt[]; flaky?: boolean; title?: string }[];
 };
+export type Job = { key: string; sha256: string; endpoint: string; renderer: string };
+
+// A report can omit renderer information. Only join an external job label to the exact receipt bytes.
+export function jobIndex(data: unknown) {
+  assert(data && typeof data === 'object' && !Array.isArray(data), 'Expected a job index object');
+  const jobs = new Map<string, Job>();
+  for (const [key, row] of Object.entries(data)) {
+    assert(/^[a-zA-Z][a-zA-Z0-9_-]{0,47}$/.test(key) && row && typeof row === 'object', 'Invalid job label');
+    const { runId, sha256, endpoint, renderer } = row;
+    assert(typeof runId === 'string' && runId && !jobs.has(runId), 'Expected unique run IDs');
+    assert(typeof sha256 === 'string' && /^[a-f0-9]{64}$/.test(sha256), 'Expected the receipt SHA-256');
+    assert(['macos', 'windows', 'win32'].includes(endpoint) && ['fabric', 'paper'].includes(renderer), 'Invalid job target');
+    jobs.set(runId, { key, sha256, endpoint, renderer });
+  }
+  return jobs;
+}
+
+export async function readJson(file: string) {
+  const stat = await lstat(file);
+  assert(stat.isFile() && stat.size <= 32 * 1024 * 1024, 'Use a regular JSON file up to 32 MiB');
+  const bytes = await readFile(file);
+  return { sha256: digest(bytes), data: JSON.parse(bytes.toString('utf8')) };
+}
+
+export async function collectRuns(files: string[], family: string | undefined, jobs: Map<string, Job> | undefined, concurrency: number) {
+  assert(Number.isInteger(concurrency) && concurrency >= 1 && concurrency <= 8, 'Use --concurrency 1-8');
+  const runs = new Map<string, RunInfo>();
+  const records: EvidenceRow[] = [];
+  // Overlap bounded reads, but reduce in argument order so paging, references and conflicts stay deterministic.
+  for (let i = 0; i < files.length; i += concurrency) {
+    const batch = await Promise.all(files.slice(i, i + concurrency).map(readJson));
+    for (const { data, sha256 } of batch) {
+      const previous = runs.get(data.runId);
+      if (previous) {
+        assert(previous.sha256 === sha256, 'Conflicting files for the same run ID');
+        continue;
+      }
+      const job = jobs?.get(data.runId);
+      if (jobs) assert(job && job.sha256 === sha256, 'Unmatched run or receipt SHA-256 in job index');
+      const { run, rows } = desktopEvidence(data, family, job);
+      runs.set(run.id, { ...run, key: job?.key ?? `r${runs.size + 1}`, sha256 });
+      records.push(...rows);
+    }
+  }
+  return { runs: [...runs.values()], records };
+}
+
+export type RunInfo = ReturnType<typeof desktopEvidence>['run'] & { key: string; sha256: string };
 
 export function fileEvidence(root: string, file: string) {
   const data = readSource(root, file);
   return { kind: 'file', id: file, outcome: 'present', bytes: data.length, sha256: digest(data) };
 }
 
-export function familyEvidence(root: string, family: string) {
+export function familyEvidence(root: string, family: string, filter: VisualFilter = {}) {
   const dir = familyRoot(family);
-  const visual = visualEvidence(root, family);
+  const visual = visualEvidence(root, family, filter);
   const primitive = family.startsWith('primitives/');
   const contract = `${dir}/${primitive ? 'CONTRACT' : 'SPEC'}.md`;
   const source: Contract | undefined = primitive ? undefined : JSON.parse(readSource(root, `${dir}/spec/source.json`).toString());
@@ -78,9 +127,13 @@ export function familyEvidence(root: string, family: string) {
     });
   }
   for (const v of visual.variants) {
+    if (filter.kind && filter.kind !== 'visual') break;
+    if (filter.requirement && !v.requirements.includes(filter.requirement)) continue;
     for (const lane of lanes) {
       const images = v.images.filter((image) => image.lane === lane);
       const [endpoint, renderer] = lane.split('-');
+      if (filter.endpoint && filter.endpoint !== endpoint) continue;
+      if (filter.renderer && filter.renderer !== renderer) continue;
       const common = { kind: 'visual', endpoint, renderer, variation: v.id, requirements: v.requirements, caption: v.caption };
       if (v.motion || !images.length) {
         rows.push({ ...common, id: `${family}/${v.id}:${lane}`, outcome: v.motion ? 'motion-sample-only' : 'missing' });
@@ -140,10 +193,13 @@ function projectAttempt({ status, input, gap, reason, durationMs }: Attempt) {
   return { status, gap, reason: reason?.slice(0, 240), receipts: input?.receipts, durationMs };
 }
 
-export function desktopEvidence(run: Receipt, family?: string) {
+export function desktopEvidence(run: Receipt, family?: string, job?: Job) {
   assert(run.schemaVersion === 1 && run.kind === 'tests' && run.terminal === true, 'Expected a finalized desktop-test tests/run.json');
   assert(typeof run.runId === 'string' && run.runId && statuses.includes(run.status) && Array.isArray(run.tests), 'Invalid test run');
   if (family) assert(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(family), 'Expected the exact story family');
+  const endpoint = run.context?.endpoint ?? job?.endpoint;
+  const renderer = run.context?.renderer ?? job?.renderer;
+  if (job) assert(endpoint === job.endpoint && renderer === job.renderer, 'Job target conflicts with the run');
   const rows = [];
   for (const [index, test] of run.tests.entries()) {
     assert(
@@ -151,6 +207,12 @@ export function desktopEvidence(run: Receipt, family?: string) {
       'Invalid test outcome',
     );
     const context = test.attempts.find((a) => a.context?.test)?.context ?? test.attempts.at(-1)?.context;
+    if (job) {
+      assert(
+        test.attempts.every(({ context: c }) => (!c?.endpoint || c.endpoint === endpoint) && (!c?.renderer || c.renderer === renderer)),
+        'Job target conflicts with a callback',
+      );
+    }
     if (family && (!context?.test || !context.story?.startsWith(`${family}--`))) continue;
     const attempts = test.attempts.map(projectAttempt);
     assert(
@@ -165,8 +227,9 @@ export function desktopEvidence(run: Receipt, family?: string) {
       id: `${run.runId}:${test.testId}`,
       locator: `tests[${index}]`,
       runId: run.runId,
-      endpoint: context?.endpoint ?? run.context?.endpoint,
-      renderer: context?.renderer ?? run.context?.renderer,
+      endpoint: context?.endpoint ?? endpoint,
+      renderer: context?.renderer ?? renderer,
+      lane: run.lane?.input ?? 'compatibility',
       story: context?.story,
       name: context?.test ?? test.title,
       outcome: decisive || test.status !== 'passed' ? test.status : 'incomplete',
@@ -184,6 +247,9 @@ export function desktopEvidence(run: Receipt, family?: string) {
       id: run.runId,
       finishedAt: run.finishedAt,
       status: run.status,
+      endpoint,
+      renderer,
+      ...(job ? { targetSource: 'supplied-job-index' } : {}),
       input: run.lane?.input ?? 'compatibility',
       policyEnforced: run.lane?.policyEnforced,
       problems: [...new Set((run.failures ?? []).map((f) => f.kind))],
