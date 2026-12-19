@@ -31,10 +31,11 @@ Metro, bundle, or CocoaPods work follows `apps/storybook/AGENTS.md`.
 
 ## Readiness evidence in this repository
 
-Start with the read-only `evidence-collector` agent when available, or run
-`yarn evidence --family components/button --detail summary` from the root. Use `standard`, `detailed` or `raw`
-only for targeted follow-up. For desktop receipts add `--story-family <exact-family>` and repeat
-`--run <run.json>` for each finalized run. Confirm the public export; not every Overview family is a readiness item.
+Start with `yarn evidence --family components/button --detail agent` from the root. For desktop receipts
+use `--story-family <exact-family>` with repeated `--run <run.json>` and, when known, `--job-index <jobs.json>`.
+The coordinator prepares packets; use `evidence-collector` for cross-referencing, not for mechanical lookups.
+See `repository.evidence` for query options and `repository.evidence-desktop` only for interpreting jobs and
+receipts. Confirm the public export; not every Overview family is a readiness item.
 
 From the root, `yarn readiness:gallery components/button --revision <full sha>` generates per-component PR Markdown,
 including unchanged views, unlike the diff-only capture bot. Keep review pending until a human reviews the pinned

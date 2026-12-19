@@ -13,17 +13,17 @@ For another library, use its owner's policy. Without a policy, report evidence a
 
 ## Collect before assessing
 
-Start with one exact item and a bounded, deterministic summary of existing evidence. Where available and
-permitted, ask the workspace's read-only evidence collector for that packet, not a readiness verdict.
-Otherwise use the workspace's documented queries or project the same fields from available files. No
-particular agent, source checkout, CI service or desktop is required to report gaps.
+Start with the workspace's smallest deterministic packet for one exact item. Use it directly for simple
+lookups. For cross-referencing, give a read-only collector the packet and a bounded question, not the full
+history or the readiness decision. Independent item or target queries may run in parallel; keep one operator
+on an interactive desktop. Without tooling, project the same facts from available files.
 
 - Request the item and revision, contract IDs and axes, existing assessment, matching tests, native cases
   by target and input lane, and visual inventory. Keep source locators, outcomes, omissions and truncation
-  visible. A missing or unselected record is not a negative observation.
-- Use the packet as an index. For each applicable obligation, identify the expected result, actual observation
-  and remaining gap. Expand only a relevant section or named case; read the original assertion, receipt or
-  image behind a decisive claim. Resolve conflicts at the source, not by counting matches or loading entire logs.
+  visible. Use per-job counts, not the length of a grouped page. A missing record does not explain why a
+  callback was absent. Never distribute run-wide exclusions among individual components.
+- Join observations by run and named case, not by order. Avoid repeating the collector's search. Check the
+  original assertion, receipt or image behind decisive claims, especially contrary outcomes across lanes.
 - Reuse evidence only within its demonstrated scope. Check the tested revision and relevant implementation,
   dependencies, tests, patches and host for changes. Keep stale evidence labeled; if equivalence is unclear,
   narrow the claim. Run a live check only for an unresolved observation or an explicit request, with authorization.
@@ -76,17 +76,6 @@ technology and shipping-host signoffs separate. Do not sign off or merge on the 
 
 ## Resolve live gaps
 
-When asked to inspect the running app, use [live desktop inspection](../../references/shared/portable/live-inspection.md)
-rather than substituting CI receipts. Pair positive and negative accessibility assertions; identify the actual pixels
-before comparing colors; distinguish a checked frame, visible ink, and spoken output. Record fresh observations
-with their own revision, method and input mechanism. Preserve earlier CI evidence at its original revision and
-leave human signoff open.
-
-On Windows, use a scoped MCP sequence for a published UIA pattern and its callback or state change. A rejected
-`Invoke` is not a physical-click failure. An applied `Expand` can leave the popup closed; a working `Invoke` or
-`Collapse` does not prove a trigger-to-popup relationship. Use direct WebDriver for independently reset key scenarios, the exact held-key batch, and paired
-screen-coordinate rectangles. A REX quarantine still applies to the authored runner even if a direct probe
-passes. For a popup exposed in the owner's UIA tree, an element crop can still be cut from the wrong window.
-Switch to the verified owned popup, inspect the pixels, and keep rejected captures labeled.
-For a focus ring that extends outside the element bounds, capture the surrounding preview as well as the element.
-Drain the desktop before handing off for human review.
+For a requested live run use [live desktop inspection](../../references/shared/portable/live-inspection.md)
+rather than substituting CI receipts. Record fresh observations with their own revision, method and input
+mechanism. Preserve earlier evidence at its original revision. Drain the desktop before handing off for human review.

@@ -60,6 +60,14 @@ closing the session. Identify the pictured content **before** sampling: even a v
 contain owner chrome or blank padding. Compare flat interior sRGB samples to the resolved token, compositing alpha
 against the actual background. Record theme, scale, sampled region, expected/observed colors and digest. A layout
 rectangle is not glyph ink, and a single crop is not a signoff on every state.
+For a focus ring extending outside the element, also capture the surrounding preview.
+
+**Windows and REX.** Use a scoped MCP sequence for a published UIA pattern and its callback or state change.
+A rejected `Invoke` is not a physical-click failure. An applied `Expand` can leave the popup closed; a working
+`Invoke` or `Collapse` does not prove a trigger-to-popup relationship. Use direct WebDriver for independently
+reset key scenarios, exact held-key batches and paired screen-coordinate rectangles. An authored REX quarantine
+still applies even if a direct probe passes. A popup in the owner's UIA tree may be cropped from the wrong
+window; switch to the verified owned popup and label rejected captures.
 
 Change appearance only through the app's public controls, check the selected value, and restore it. Do not mutate
 protected story args or machine preferences to manufacture a variant. For a direct driver pass, relinquish the MCP
