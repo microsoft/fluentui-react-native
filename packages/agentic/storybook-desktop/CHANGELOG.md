@@ -1,5 +1,20 @@
 # @fluentui-react-native/storybook-desktop
 
+## 0.4.12
+
+### Patch Changes
+
+- 380eaca: Use the full themed story canvas for selected native captures on constrained desktops and wait for stable layout while preserving normal Storybook chrome and startup verification.
+  Release temporary macOS accessibility records after element searches so repeated preview changes do not exhaust the helper's handle table.
+- 14b18af: Add selective native Storybook element capture, spec-linked Overview authoring guidance and a story-only variation gallery.
+- Updated dependencies [0d86990]
+- Updated dependencies [0d86990]
+- Updated dependencies [0d86990]
+- Updated dependencies [0d86990]
+- Updated dependencies [380eaca]
+  - @fluentui-react-native/desktop-driver@0.5.8
+  - @fluentui-react-native/desktop-test@0.4.4
+
 ## 0.4.11
 
 ### Patch Changes
