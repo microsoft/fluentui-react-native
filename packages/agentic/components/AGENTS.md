@@ -31,15 +31,18 @@ Metro, bundle, or CocoaPods work follows `apps/storybook/AGENTS.md`.
 
 ## Readiness evidence in this repository
 
-Start with `yarn evidence --family components/button --detail agent` from the root. For desktop receipts
-use `--story-family <exact-family>` with repeated `--run <run.json>` and, when known, `--job-index <jobs.json>`.
-The coordinator prepares packets; use `evidence-collector` for cross-referencing, not for mechanical lookups.
-See `repository.evidence` for query options and `repository.evidence-desktop` only for interpreting jobs and
-receipts. Confirm the public export; not every Overview family is a readiness item.
+Use one assessor (recommended: Astra 6.3, high reasoning, default context). Confirm the public export;
+not every Overview family is a readiness item. Run independent queries directly from the root in parallel:
 
-From the root, `yarn readiness:gallery components/button --revision <full sha>` generates per-component PR Markdown,
-including unchanged views, unlike the diff-only capture bot. Keep review pending until a human reviews the pinned
-gallery and current digest. Record the decision permalink per policy; agents do not sign off or merge.
+- Source: `yarn evidence --family components/button --kind requirement --detail agent`. Use `--kind file`
+  for fixture discovery. Both skip image decoding.
+- Receipts: `yarn evidence --story-family components-button --run <run.json> --detail agent`. Substitute the
+  observed story family; repeat `--run` for each job. Use `--job-index <jobs.json>` for verified job mappings.
+  Read `provenance.jobs` before grouped cases. Drill down with `--lane` or `--case` only for gaps.
+
+Use `repository.evidence` for other filters, `repository.evidence-desktop` for receipt interpretation and
+`repository.evidence-inventory` for inventory questions. Only for visual signoff, follow
+[scoped visual review](references/readiness.md#record-a-scoped-visual-review).
 
 ## Invariants
 

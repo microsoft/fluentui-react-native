@@ -6,76 +6,54 @@ license: MIT
 
 # Assess component ship readiness
 
-Identify the consuming workspace, public export, version or revision, and targets. Use
-[consumer context](../../references/shared/portable/context.md) for package resolution and permission boundaries.
-For FURN components use the installed `@fluentui-react-native/components/references/readiness.md`.
-For another library, use its owner's policy. Without a policy, report evidence and gaps, not levels.
+Use one assessor. Query, interpret and report the evidence yourself; do not delegate collection or
+summarization by default. Parallelize independent reads, not interactive desktop sessions.
 
-## Collect before assessing
+## Scope and collect
 
-Start with the workspace's smallest deterministic packet for one exact item. Use it directly for simple
-lookups. For cross-referencing, give a read-only collector the packet and a bounded question, not the full
-history or the readiness decision. Independent item or target queries may run in parallel; keep one operator
-on an interactive desktop. Without tooling, project the same facts from available files.
+1. Identify the workspace, public export, revision and platform/renderer/host. Use
+   [consumer context](../../references/shared/portable/context.md) for resolution and permissions.
+   For FURN, start with **Gates** in the installed `@fluentui-react-native/components/references/readiness.md`.
+   Otherwise follow the owner's policy. Without one, report facts and gaps, not levels.
+2. Read the contract and existing assessment once. Use the workspace's compact evidence query for the
+   exact item and finalized test runs. If unavailable, extract the same facts from the relevant files.
+   Reuse shared evidence across targets; keep native observations separate.
+3. Start with filtered counts, gaps and retries. For grouped packets use per-job callback counts, not row
+   counts. Join by job, story and case. Check pagination before claiming completeness. Narrow by requirement,
+   lane or case before opening raw data. Inspect the decisive assertion and its executed branch; do not
+   recount complete packets or load entire logs to confirm totals.
 
-- Request the item and revision, contract IDs and axes, existing assessment, matching tests, native cases
-  by target and input lane, and visual inventory. Keep source locators, outcomes, omissions and truncation
-  visible. Use per-job counts, not the length of a grouped page. A missing record does not explain why a
-  callback was absent. Never distribute run-wide exclusions among individual components.
-- Join observations by run and named case, not by order. Avoid repeating the collector's search. Check the
-  original assertion, receipt or image behind decisive claims, especially contrary outcomes across lanes.
-- Reuse evidence only within its demonstrated scope. Check the tested revision and relevant implementation,
-  dependencies, tests, patches and host for changes. Keep stale evidence labeled; if equivalence is unclear,
-  narrow the claim. Run a live check only for an unresolved observation or an explicit request, with authorization.
+## Evaluate each applicable gate
 
-## Evaluate the gates
+- **Implementation and tests:** Map requirements, variant axes and public types to actual assertions.
+  Check that negative type cases isolate the rejected prop. For primitives use the local contract, renderer
+  branches and representative composition, including caller styles, accessibility and input pass-through.
+  File presence is not execution. Fill gaps with the smallest relevant declared checks.
+- **Native behavior:** Verify the actual tested checkout, dependencies, patches and host before reusing
+  evidence. A PR head may differ from the tested merge. Mark stale or uncertain evidence. Count named
+  callbacks, not traversal. A green job or a physical lane does not prove delivered input. Zero matches
+  mean no selected evidence; only attribute an exclusion with case-specific support, never run-wide totals.
+- **Accessibility and focus:** Distinguish native role/name/state, action invocation, physical input, focus
+  transitions and spoken output. For composites follow the action across slots or windows and verify focus
+  after each dismissal path.
+- **Visuals:** Compare the rendered colors, contrast, horizontal insets and vertical centers or baselines
+  against the reference. Record state, theme, size, scale, units and tolerances. Styles are not pixels,
+  bounds are not glyph ink, and a closed trigger does not demonstrate an open popup.
 
-1. Read the item's contract, existing assessment, and relevant public types. List the contract obligations and
-   which targets or scenarios they apply to. For a primitive use its local contract, renderer branches, and a
-   representative composition. For an unstyled item test caller-color preservation and passive accessibility
-   or hit testing, not a product palette or activation behavior it does not own.
-2. Select tests by the exact item directory. Project requirement IDs, axis values and relevant test names before
-   reading long provenance, token maps or snapshots. Inspect the decisive assertion and its executed platform branch.
-   Check that a negative type fixture isolates the rejected prop. Fill gaps with the smallest relevant declared
-   build, type, and runtime checks. Record the command, selected cases, outcome, and tested revision.
-   A story, filename, snapshot count, green aggregate, or reviewed contract is not an observed behavior.
-3. Filter finalized native receipts to the exact story family and **named callbacks** before reading logs.
-   Use the observed story ID, not a guessed slug. Record attempts, delivered input and exclusions. A passive
-   callback repeated in a physical lane is not an input test. Traversal can pass while every interaction is excluded.
-   Bind receipts to the actual checkout and host; a PR head is not necessarily the tested merge. If there is no
-   equivalent receipt, use authorized target-scoped tests or record the gap. Separate role/name/state,
-   native accessibility action invocation, physical keyboard and pointer delivery, focus entry/order/exit/restoration,
-   and what a screen reader actually announced. Do not equate any two. Follow
-   [desktop testing](../furn-desktop-testing/SKILL.md) only when a desktop run is needed.
-   For an empty selection, reconcile the story descriptors with the chosen lane before calling it excluded;
-   aggregate exclusion counts belong to the run, not the item. For composites, verify the whole user action
-   and its postcondition across slots/windows. Record which dismissal restored focus and which left it elsewhere.
-4. Compare the expected colors, contrast, horizontal inset or alignment, and vertical center or baseline with the
-   rendered result across applicable themes, sizes, states and scaling. Record units, reference, tolerances,
-   and what the observation measures. Distinguish a default placement pass from untested sides, RTL or scaling.
-   A resolved style is not a native pixel; a view's bounds are not glyph ink.
-5. For each missing human observation give the target, setup, action, and expected result, including AT speech,
-   optical alignment, or host-specific behavior as applicable. Never invent signoffs, private artifacts, or
-   permission grants. Preserve non-passing outcomes, input-lane exclusions, and the original evidence revision.
-6. Report the evidence ceiling, limiting gate, last checked revision per target, and next decisive check.
-   If asked to record an assessment, update only the owning workspace's assessment input and regenerate its
-   consumer report. Do not edit the implementation, tests, baseline, or policy to make an item pass.
-   An agent proposes; authorized maintainers approve promotions.
+## Expand only when needed
 
-## Review the pictured states
+- **Live checks:** For an explicit request or unresolved native observation, use authorized
+  [desktop testing](../furn-desktop-testing/SKILL.md) and [live inspection](../../references/shared/portable/live-inspection.md).
+  Do not substitute CI for a requested live run. Record fresh results separately and drain the desktop.
+- **Design review:** Follow the policy's visual review section. Pin the per-item gallery to the image revision,
+  including unchanged variants and gaps. Compare like states; flag missing, clipped, animated or wrong-window
+  captures. Verify the scope digest where applicable. A changed scope needs fresh review. Keep design,
+  assistive technology and host signoffs separate; a screenshot or digest is not approval.
 
-Compare the ordered static variation inventory with the original images for each target. Pair the same story,
-variant, theme, state and scale. Mark missing, clipped, animated or wrong-window views separately. A closed
-trigger cannot qualify the open surface; two static labels cannot show stability during a change.
+## Report
 
-Prepare a per-item gallery pinned to the image revision, including unchanged views, differences and exclusions.
-Keep the visual review pending until an authorized human reviews those exact images. Where the policy uses
-a digest, verify it against the current review set and link the human decision by permanent URL. A changed set
-needs fresh review. Neither a matching digest nor a screenshot diff is approval. Keep design, assistive
-technology and shipping-host signoffs separate. Do not sign off or merge on the reviewer's behalf.
-
-## Resolve live gaps
-
-For a requested live run use [live desktop inspection](../../references/shared/portable/live-inspection.md)
-rather than substituting CI receipts. Record fresh observations with their own revision, method and input
-mechanism. Preserve earlier evidence at its original revision. Drain the desktop before handing off for human review.
+Give each target's evidence ceiling, limiting gate and next decisive check. Cite the revision, command or
+case, expected vs. observed result and relevant input. Preserve contrary outcomes, omissions and uncertainties.
+For human checks specify setup, action and expected result. If asked to persist, follow the recording section:
+edit only assessment inputs and regenerate reports. Do not change code, tests, baselines or policy to pass.
+Link actual human decisions; never grant signoff or promote a component.

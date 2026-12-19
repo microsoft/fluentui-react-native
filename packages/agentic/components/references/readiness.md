@@ -110,10 +110,11 @@ the baseline PNGs or repository gallery tooling. Without the image tree, a local
 
 ## Project native receipts
 
-For existing desktop CI artifacts, select the terminal `kind: tests` aggregate `run.json` under the run ID, not
-the lifecycle summary or the nested single-story result. Run `yarn readiness:cases <story-family> <run.json>`
-(for example, family `components-button`). This read-only projection returns exact-family **callbacks**, attempts,
-flakiness, input receipts and run-wide exclusions. Empty `cases` is no callback evidence. Read the assertions
-behind decisive cases; an image signature, for example, proves neither color nor alignment. The result file
-does not identify the checked-out Git SHA: bind it to the producing job's checkout (which can be a synthetic
-merge, not the PR head), job renderer, host, and patch set before using it. Preserve the job permalink.
+Use the terminal `kind: tests` aggregate `run.json`, not the lifecycle summary or nested single-story result.
+In the FURN repository, use the [direct evidence queries](../AGENTS.md#readiness-evidence-in-this-repository).
+If you already have a complete packet, do not collect the same results again. For a standalone callback
+projection without the repository tools, run `yarn readiness:cases <story-family> <run.json>` in this workspace.
+
+Check the decisive assertion, attempts, flakiness and delivered input. Empty results are not passes; run-wide
+exclusions do not identify missing callbacks. Bind the receipt to the producing job's checkout (which can be
+a synthetic merge, not the PR head), renderer, host and patch set. Preserve the job permalink.
