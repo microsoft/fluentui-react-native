@@ -1,5 +1,14 @@
 # @fluentui-react-native/components
 
+## 0.10.1
+
+### Patch Changes
+
+- 380eaca: Give the compact and full Breadcrumb examples explicit container widths to stabilize overflow measurement in the Overview gallery.
+- 380eaca: Add spec-linked, individually capturable Overview examples for desktop components and primitives.
+- 14b18af: Add selective native Storybook element capture, spec-linked Overview authoring guidance and a story-only variation gallery.
+- @fluentui-react-native/native-core@0.3.0
+
 ## 0.10.0
 
 ### Minor Changes

@@ -1,5 +1,18 @@
 # @fluentui-react-native/desktop-test
 
+## 0.4.4
+
+### Patch Changes
+
+- 0d86990: Add the shared screen reader capture contract, protected WDIO and MCP reads, and per-endpoint and per-reader speech snapshots. Release interrupted captures without requiring session deletion. Native providers must be implemented and qualified separately.
+- 0d86990: Add opt-in, latest-only NVDA announcement sampling for tagged Windows desktop fixtures. Document the required reader profile and that Narrator remains unsupported.
+- Updated dependencies [0d86990]
+- Updated dependencies [0d86990]
+- Updated dependencies [0d86990]
+- Updated dependencies [0d86990]
+- Updated dependencies [380eaca]
+  - @fluentui-react-native/desktop-driver@0.5.8
+
 ## 0.4.3
 
 ### Patch Changes
