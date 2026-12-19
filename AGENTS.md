@@ -63,6 +63,9 @@ Classify the change with the [classification guide](references/agents/components
 | Storybook app catalog, Metro, CocoaPods, or native builds                           | [agentic-storybook-development](.github/skills/agentic-storybook-development/SKILL.md)                         |
 | Dependency vulnerability remediation                                                | [fix-security-issues](.github/skills/fix-security-issues/SKILL.md)                                             |
 
+Run [evidence queries](references/agents/repository/evidence.md) directly. `--detail agent` selects compact
+output, not a subagent. Parallelize independent reads, not assessment agents.
+
 Other repository work starts from the [reference index](references/agents/README.md): architecture, commands and
 validation, TypeScript, release, focus, and native guidance. Design tokens and theming start from the
 [design package](packages/agentic/design/AGENTS.md).
