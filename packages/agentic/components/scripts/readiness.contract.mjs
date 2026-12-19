@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { validate, verdict } from './readiness.mjs';
+import { report, validate, verdict, visualStatus } from './readiness.mjs';
 import { selectCases } from './readiness-cases.mjs';
 
 const pass = { outcome: 'passed', evidence: 'Observed the expected result in the named case.' };
@@ -61,6 +61,143 @@ test('a passive item can earn Beta only with evidence or reviewed exemptions, wi
   target.checks.manual = { ...pass, review: 'https://example.org/attestation' };
   validate(changed, 'Control');
   assert.equal(verdict(changed, 'macos-fabric').ceiling, 'Release');
+});
+
+const lane = 'macos-fabric';
+const image = `spec/visuals/${lane}/arm64/light/1x/primary.png`;
+function visualFixture() {
+  const assessment = structuredClone(record);
+  const target = assessment.targets[lane];
+  const visual = { revision: 'b'.repeat(40), decision: 'pending', variations: ['primary', 'small'] };
+  target.visualReview = visual;
+  const files = new Map(
+    [
+      'SPEC.md',
+      'spec/overview.json',
+      'control.stories.tsx',
+      image,
+      image.replace('primary', 'small'),
+      image.replace(lane, 'macos-paper'),
+    ].map((file) => [file, { sha256: '1'.repeat(64), blob: '1'.repeat(40) }]),
+  );
+  const tree = new Map([...files].map(([file, data]) => [file, data.blob]));
+  const snapshot = {
+    family: 'components/control',
+    inventory: [{ id: 'primary' }, { id: 'small' }, { id: 'busy', motion: true }],
+    files,
+    committed: () => tree,
+  };
+  function sign(decision = 'approved') {
+    visual.digest = visualStatus(snapshot, lane, target).current;
+    visual.review = 'https://example.org/reviews/17#decision';
+    visual.decision = decision;
+    validate(assessment, 'Control');
+  }
+  return { assessment, target, visual, snapshot, sign };
+}
+
+test('pending reviews show a reproducible digest, not an approval or image link in the published report', () => {
+  const { assessment, target, snapshot, sign } = visualFixture();
+  validate(assessment, 'Control');
+  const markdown = report({ name: 'Control', contract: 'SPEC.md' }, assessment, snapshot);
+  assert.match(markdown, /Static light review: pending/);
+  assert.match(markdown, /Current scope SHA-256: `[a-f0-9]{64}`/);
+  assert.doesNotMatch(markdown, /\.png|approved/);
+  sign();
+  assert(visualStatus(snapshot, lane, target).complete);
+  assert.equal(verdict(assessment, lane, snapshot).level, 'Alpha candidate');
+  assert.deepEqual(verdict(assessment, lane, snapshot).missing, [
+    'fidelity',
+    'types',
+    'coverage',
+    'semantics',
+    'inputFocus',
+    'color',
+    'alignment',
+  ]);
+});
+
+test('review identity, scope, decision and independent attestations are mandatory', () => {
+  const { assessment, visual, target, sign } = visualFixture();
+  const check = () => validate(assessment, 'Control');
+  for (const invalid of [
+    { revision: 'HEAD' },
+    { variations: [] },
+    { variations: ['small', 'small'] },
+    { variations: ['../primary'] },
+    { decision: 'passed' },
+    { decision: 'approved' },
+    { digest: 'e'.repeat(9) },
+    { review: 'https://example.org/x) [bad](https://example.org/y' },
+  ]) {
+    target.visualReview = { ...visual, ...invalid };
+    assert.throws(check);
+  }
+  target.visualReview = visual;
+  sign();
+  delete visual.review;
+  assert.throws(check, /permalink/);
+  sign();
+  visual.decision = 'approved-with-exceptions';
+  assert.throws(check, /exceptions/);
+  visual.exceptions = ['Clipped label'];
+  check();
+  target.approval = { level: 'Beta', review: visual.review };
+  assert.throws(check, /attestation/);
+});
+
+test('signed evidence is scoped to target, commit, contract, inventory, story and covered PNG bytes', () => {
+  const { target, snapshot, sign, visual } = visualFixture();
+  sign();
+  const status = () => visualStatus(snapshot, lane, target);
+  assert(!visualStatus(snapshot, 'macos-paper', target).complete);
+  snapshot.files.delete(image.replace(lane, 'macos-paper'));
+  assert(status().complete);
+  for (const file of ['SPEC.md', 'spec/overview.json', 'control.stories.tsx', image]) {
+    const data = snapshot.files.get(file);
+    snapshot.files.set(file, { ...data, sha256: '2'.repeat(64) });
+    assert.match(status().status, /stale digest/);
+    snapshot.files.set(file, data);
+  }
+  visual.revision = 'c'.repeat(40);
+  assert.match(status().status, /stale digest/);
+  snapshot.committed().delete(image);
+  sign();
+  assert.match(status().status, /stale revision/);
+  snapshot.files.delete(image);
+  sign();
+  assert.match(status().status, /missing images/);
+});
+
+test('unresolved reviews cannot ratify otherwise passing gates or substitute for an owner', () => {
+  const { assessment, target, visual, snapshot, sign } = visualFixture();
+  Object.assign(assessment.shared.checks, { fidelity: pass, types: pass, coverage: pass });
+  Object.assign(target.checks, { color: pass, alignment: pass, semantics: pass, inputFocus: pass });
+  const result = () => verdict(assessment, lane, snapshot);
+  sign();
+  assert.equal(result().level, 'Beta candidate');
+  target.approval = { level: 'Beta', review: 'https://example.org/owner' };
+  assert.equal(result().level, 'Beta');
+  assert.equal(verdict(assessment, lane).level, 'Alpha candidate');
+  const blocked = () => assert.deepEqual(result(), { level: 'Alpha candidate', ceiling: 'Alpha', missing: ['visualReview'] });
+  visual.digest = '0'.repeat(64);
+  blocked();
+  sign('changes-requested');
+  blocked();
+  visual.exceptions = ['Optical placement needs review.'];
+  sign('approved-with-exceptions');
+  blocked();
+  delete visual.exceptions;
+  for (const variations of [['primary'], ['primary', 'small', 'busy'], ['primary', 'small', 'removed']]) {
+    visual.variations = variations;
+    sign();
+    blocked();
+  }
+  visual.variations = ['small', 'primary'];
+  sign();
+  target.checks.manual = { ...pass, outcome: 'failed' };
+  blocked();
+  assert.match(visualStatus(snapshot, lane, target).status, /conflicting failed check/);
 });
 
 test('projects exact-family callbacks, not render traversal or similarly named stories', () => {

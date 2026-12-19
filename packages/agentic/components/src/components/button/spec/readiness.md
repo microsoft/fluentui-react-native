@@ -2,13 +2,13 @@
 
 [Contract](../SPEC.md) | [Policy](../../../../references/readiness.md) | [Assessment input](readiness.json)
 
-| Target         | Status          | Evidence ceiling | Missing gates above ceiling                              |
-| -------------- | --------------- | ---------------- | -------------------------------------------------------- |
-| macOS Fabric   | Alpha candidate | Alpha            | types, coverage, semantics, color, alignment             |
-| macOS Paper    | Alpha candidate | Alpha            | types, coverage, semantics, inputFocus, color, alignment |
-| Windows Fabric | Alpha candidate | Alpha            | types, coverage, semantics, inputFocus, color, alignment |
-| Win32 REX      | Alpha candidate | Alpha            | types, coverage, semantics, inputFocus, color, alignment |
-| Office Win32   | Unassessed      | Below Alpha      | primaryUse                                               |
+| Target         | Status          | Evidence ceiling | Missing gates above ceiling                                            |
+| -------------- | --------------- | ---------------- | ---------------------------------------------------------------------- |
+| macOS Fabric   | Alpha candidate | Alpha            | types, coverage, semantics, color, alignment, visualReview             |
+| macOS Paper    | Alpha candidate | Alpha            | types, coverage, semantics, inputFocus, color, alignment, visualReview |
+| Windows Fabric | Alpha candidate | Alpha            | types, coverage, semantics, inputFocus, color, alignment, visualReview |
+| Win32 REX      | Alpha candidate | Alpha            | types, coverage, semantics, inputFocus, color, alignment, visualReview |
+| Office Win32   | Unassessed      | Below Alpha      | primaryUse                                                             |
 
 ## Shared evidence (not native qualification)
 
@@ -23,6 +23,7 @@ Checked 2026-12-15 at `f8fbe56bbe7303c33aeb5c1b7c7a1c8ad9c6b132`. Components 0.9
 
 **Manual inspection still needed:**
 
+- Review the light 1x Overview crops for icon alignment and wrapping. The wrapped label breaks after 'Save a' on both macOS renderers and after 'Save a new' on Windows Fabric and REX. Check both lines for centering and clipping with design.
 - On each claimed host, open NativeNames with VoiceOver (macOS) or Narrator (Windows/Office). Traverse and invoke the ordinary and icon-only buttons; record name, role, disabled state, exactly one action and whether decorative icons make a second stop.
 - Extend the macOS Primary-at-rest samples to the other appearances, states, scales and ring treatments. In Size and WithLongText inspect icon insets, baselines, clipping and contrast, including high contrast. Record the expected optical tolerance with design; correct fill pixels do not qualify the whole visual contract.
 
@@ -37,6 +38,10 @@ Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Age
 - **color (incomplete):** Overview Primary at rest, Flex cool/standard, confirmed via toolbar. Visually identified two 136x64 element crops at 2x. Flat interior fill/text in sRGB were #242424/#ffffff in light and #ffffff/#242424 in dark, matching the resolved tokens after alpha compositing (15.52:1). Capture SHA-256: light 041c42d5a3a79a7bfb50431e796fcb32c47731f6bf146e052df7732eb08fe38c; dark 01cb18da1be7e998baa7f173aedd320de7cee450af5cb5170bfda282fd2aab57. No Fabric high-contrast or interaction-state pixel pass.
 - **alignment (incomplete):** The Primary target was 68x32 logical points. The bounding box of fully foreground-colored interior text pixels centered 0.25 pt right and 1.75 pt below the crop center in both schemes. Descriptive ink geometry, not an approved baseline or a check of icon/wrapped layouts.
 
+**Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `primary`, `secondary`, `outline`, `subtle`, `small`, `large`, `circular`, `leading`, `trailing`, `icon-only`, `wrapped`, `disabled`.
+
+Current scope SHA-256: `d2eda5a899771f44ad7ccdd425e89a06a24a676a52e3944c12a0570f1fe98e08`. This does not qualify color, alignment or shipping.
+
 ## macOS Paper
 
 Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Agent-operated protected MCP and direct driver, repository-patched RN macOS 0.81.9 Paper Storybook, macOS 27.3 arm64, 2x, compatibility input policy; launch bc67474f-8f8b-4cec-bf7e-8602e9d3c9d9. The [earlier CI job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615404) at `3fa1ad802541cdd75b7a5097a547144fc70ac195` passed three semantic cases and lacked physical-click for eight others; those cases were not retroactively passed.
@@ -47,6 +52,10 @@ Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Age
 - **actions (unsupported):** MCP default accessibility activation of Focus and activate was rejected with no effect; the counter stayed 0. Physical activation succeeded in a separate scenario.
 - **color (incomplete):** Overview Primary at rest, Flex cool: 136x64 scoped 2x crops matched fill/text #242424/#ffffff in light and the reverse in dark (15.52:1). Light with app-selected High contrast produced the same crop as Standard; the selection was verified and restored. Light/high SHA-256 8cccc220c4449ee6506ccf7d44fa1850dc65153a0ce960947c8e7748a2681209; dark f14e260764903ed054e1d6254d54298495b11c25495ea0e49f5539ba8e9c2396. Not an OS high-contrast or hover/pressed/disabled qualification.
 - **alignment (incomplete):** 68x32 pt medium target. Fully foreground-colored interior glyph pixels centered 0.5 pt right and 1.75 pt below target center in the sampled light, dark and high-contrast-light states. No optical approval or icon/wrap measurements.
+
+**Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `primary`, `secondary`, `outline`, `subtle`, `small`, `large`, `circular`, `leading`, `trailing`, `icon-only`, `wrapped`, `disabled`.
+
+Current scope SHA-256: `131537449b30bb2d39c8d04d035553785236a7fd27b88701b9b8b3050a8ce5a8`. This does not qualify color, alignment or shipping.
 
 ## Windows Fabric
 
@@ -59,6 +68,10 @@ Checked and tested 2026-12-15 at `bb8accc723f5d75b17343afbd0aa87c6d92b0602`. Liv
 - **color (incomplete):** Overview medium rounded Flex cool Primary rest at 96 DPI sampled #242424/#ffffff fill/ink in light and #ffffff/#242424 in dark, both 15.52:1, matching the dark alpha composited over white. REX dark ink sampled #000000 instead. Secondary light fill matched REX at #e6e6e6. App-selected High was verified and restored; its light Primary PNG equaled Standard. No OS high contrast or hover/pressed/disabled token comparison.
 - **alignment (incomplete):** Primary measured 67x32 DIP (REX 69x32). Fully colored light ink spanned x=12-54 and y=12-24 in the Fabric crop: pixel-center offset 0 DIP horizontally and 2.5 DIP down (REX +0.5 and +1.5). This is not a line box or optical approval; icon samples were captured, not exhaustively measured.
 - **manual (not-run):** No independent design or Narrator signoff.
+
+**Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `primary`, `secondary`, `outline`, `subtle`, `small`, `large`, `circular`, `leading`, `trailing`, `icon-only`, `wrapped`, `disabled`.
+
+Current scope SHA-256: `95ceb6b2241c5139a1d3f7201184cb0da71e8a9fce71bcd47d8c3817dce6052f`. This does not qualify color, alignment or shipping.
 
 **Manual inspection still needed:**
 
@@ -76,6 +89,11 @@ Checked and tested 2026-12-15 at `bb8accc723f5d75b17343afbd0aa87c6d92b0602`. Liv
 - **alignment (incomplete):** Primary measured 69x32 DIP; fully colored light ink spanned x=13-56 and y=11-23 in the crop (pixel-center offset +0.5 DIP horizontally and +1.5 DIP vertically). This is not a line box or optical approval. Leading icon samples are available for design review; wrap and scale were not qualified.
 - **manual (not-run):** No independent design or Narrator signoff, nor approval to remove the #4373 quarantine.
 
+**Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `primary`, `secondary`, `outline`, `subtle`, `small`, `large`, `circular`, `leading`, `trailing`, `icon-only`, `wrapped`, `disabled`.
+
+Current scope SHA-256: `1eae815a455868038eb062ed4773e83073ce900aa9733fa31913653e92ea5d4c`. This does not qualify color, alignment or shipping.
+
 **Manual inspection still needed:**
 
+- Check the light 1x disabled label and outline stroke against their intended colors. Both appear darker on REX than on the other three targets; the disabled label has black pixels where the other crops show gray.
 - Review the pictured Flex cool Primary and Secondary samples, icon/text alignment and Tab ring at 96 DPI. Require separate coverage for unpictured states and scaling; use Narrator on the interactive and disabled stops.

@@ -32,6 +32,7 @@
       }
     },
     "manualChecks": [
+      "Review the light 1x Overview crops for icon alignment and wrapping. The wrapped label breaks after 'Save a' on both macOS renderers and after 'Save a new' on Windows Fabric and REX. Check both lines for centering and clipping with design.",
       "On each claimed host, open NativeNames with VoiceOver (macOS) or Narrator (Windows/Office). Traverse and invoke the ordinary and icon-only buttons; record name, role, disabled state, exactly one action and whether decorative icons make a second stop.",
       "Extend the macOS Primary-at-rest samples to the other appearances, states, scales and ring treatments. In Size and WithLongText inspect icon insets, baselines, clipping and contrast, including high contrast. Record the expected optical tolerance with design; correct fill pixels do not qualify the whole visual contract."
     ]
@@ -67,6 +68,24 @@
           "outcome": "incomplete",
           "evidence": "The Primary target was 68x32 logical points. The bounding box of fully foreground-colored interior text pixels centered 0.25 pt right and 1.75 pt below the crop center in both schemes. Descriptive ink geometry, not an approved baseline or a check of icon/wrapped layouts."
         }
+      },
+      "visualReview": {
+        "revision": "380eaca144278f4030ea21b743cda0a5143dafdc",
+        "decision": "pending",
+        "variations": [
+          "primary",
+          "secondary",
+          "outline",
+          "subtle",
+          "small",
+          "large",
+          "circular",
+          "leading",
+          "trailing",
+          "icon-only",
+          "wrapped",
+          "disabled"
+        ]
       }
     },
     "macos-paper": {
@@ -99,6 +118,24 @@
           "outcome": "incomplete",
           "evidence": "68x32 pt medium target. Fully foreground-colored interior glyph pixels centered 0.5 pt right and 1.75 pt below target center in the sampled light, dark and high-contrast-light states. No optical approval or icon/wrap measurements."
         }
+      },
+      "visualReview": {
+        "revision": "380eaca144278f4030ea21b743cda0a5143dafdc",
+        "decision": "pending",
+        "variations": [
+          "primary",
+          "secondary",
+          "outline",
+          "subtle",
+          "small",
+          "large",
+          "circular",
+          "leading",
+          "trailing",
+          "icon-only",
+          "wrapped",
+          "disabled"
+        ]
       }
     },
     "windows-fabric": {
@@ -135,6 +172,24 @@
           "outcome": "not-run",
           "evidence": "No independent design or Narrator signoff."
         }
+      },
+      "visualReview": {
+        "revision": "380eaca144278f4030ea21b743cda0a5143dafdc",
+        "decision": "pending",
+        "variations": [
+          "primary",
+          "secondary",
+          "outline",
+          "subtle",
+          "small",
+          "large",
+          "circular",
+          "leading",
+          "trailing",
+          "icon-only",
+          "wrapped",
+          "disabled"
+        ]
       },
       "manualChecks": [
         "Review the paired 96 DPI Primary and Secondary samples, icon/text alignment and Tab ring. Evaluate unpictured states and scaling separately, and use Narrator on the interactive and disabled stops."
@@ -175,7 +230,26 @@
           "evidence": "No independent design or Narrator signoff, nor approval to remove the #4373 quarantine."
         }
       },
+      "visualReview": {
+        "revision": "380eaca144278f4030ea21b743cda0a5143dafdc",
+        "decision": "pending",
+        "variations": [
+          "primary",
+          "secondary",
+          "outline",
+          "subtle",
+          "small",
+          "large",
+          "circular",
+          "leading",
+          "trailing",
+          "icon-only",
+          "wrapped",
+          "disabled"
+        ]
+      },
       "manualChecks": [
+        "Check the light 1x disabled label and outline stroke against their intended colors. Both appear darker on REX than on the other three targets; the disabled label has black pixels where the other crops show gray.",
         "Review the pictured Flex cool Primary and Secondary samples, icon/text alignment and Tab ring at 96 DPI. Require separate coverage for unpictured states and scaling; use Narrator on the interactive and disabled stops."
       ]
     }

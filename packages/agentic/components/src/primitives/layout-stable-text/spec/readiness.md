@@ -2,13 +2,13 @@
 
 [Contract](../CONTRACT.md) | [Policy](../../../../references/readiness.md) | [Assessment input](readiness.json)
 
-| Target         | Status          | Evidence ceiling | Missing gates above ceiling                              |
-| -------------- | --------------- | ---------------- | -------------------------------------------------------- |
-| macOS Fabric   | Alpha candidate | Alpha            | types, coverage, semantics, inputFocus, color, alignment |
-| macOS Paper    | Alpha candidate | Alpha            | types, coverage, inputFocus, color, alignment            |
-| Windows Fabric | Alpha candidate | Alpha            | types, coverage, inputFocus, color, alignment            |
-| Win32 REX      | Alpha candidate | Alpha            | types, coverage, inputFocus, color, alignment            |
-| Office Win32   | Unassessed      | Below Alpha      | primaryUse                                               |
+| Target         | Status          | Evidence ceiling | Missing gates above ceiling                                            |
+| -------------- | --------------- | ---------------- | ---------------------------------------------------------------------- |
+| macOS Fabric   | Alpha candidate | Alpha            | types, coverage, semantics, inputFocus, color, alignment, visualReview |
+| macOS Paper    | Alpha candidate | Alpha            | types, coverage, inputFocus, color, alignment, visualReview            |
+| Windows Fabric | Alpha candidate | Alpha            | types, coverage, inputFocus, color, alignment, visualReview            |
+| Win32 REX      | Alpha candidate | Alpha            | types, coverage, inputFocus, color, alignment, visualReview            |
+| Office Win32   | Unassessed      | Below Alpha      | primaryUse                                                             |
 
 ## Shared evidence (not native qualification)
 
@@ -23,6 +23,7 @@ Checked 2026-12-15 at `6061332ea0538cf98805cec9ffe01d925984a58b`. Components 0.9
 
 **Manual inspection still needed:**
 
+- Compare the visible Stable label in the light 1x regular, large-reserve and matching crops on each target. Review the smaller label's vertical centering in the large reserve; static crops do not show a live transition or establish the reserve's line box.
 - On each renderer, constrain the parent and change the visible label/weight under a fixed larger reserve. At default and increased text scale, compare the parent's before/after size, visible leading edge, baseline, wrapping and clipping with a normal Text. Compare caller-supplied foreground against that same Text in light, dark and high contrast; do not require a primitive-owned brand color.
 - In Accessibility, compare the visible label against actual VoiceOver output on Fabric and Paper; the two local AX trees differed despite both displaying the same words. On Windows and Office repeat with Narrator. In an interactive composition, Tab and press/click through the overlay and observe exactly one owner activation.
 
@@ -35,6 +36,14 @@ Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Age
 - **semantics (failed):** Accessibility story: the scoped preview PNG visibly reads Accessible label, but complete MCP checks found neither its name nor text. The reserve was absent as expected. A separate direct all-nodes preview read contained only the root and scroll area (2 nodes). The required positive native label was missing on this Fabric fixture; this is not a diagnosis of the cause or a VoiceOver transcript. Preview PNG SHA-256 665b7177907dda078da237816039d7f6444df6e4cdd83f5765df062c0be31116.
 - **color (incomplete):** The capture confirms visible text but this fixture does not supply a distinct caller color and reference Text for comparison. No primitive-owned palette is expected.
 
+**Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `regular`, `large-reserve`, `matching`.
+
+Current scope SHA-256: `7f56ca0f949a62fda479582141299c10c724555f15c90a295e981eed3119bf2d`. This does not qualify color, alignment or shipping.
+
+**Manual inspection still needed:**
+
+- All three light 1x macOS Fabric crops have a dark top strip and grayer background than Paper. Verify the captured region and unobscured appearance before judging text color or alignment.
+
 ## macOS Paper
 
 Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Agent-operated protected MCP and direct driver, repository-patched RN macOS 0.81.9 Paper Storybook on macOS 27.3 arm64, 2x; launch bc67474f-8f8b-4cec-bf7e-8602e9d3c9d9. No input was needed to measure the line boxes. The [earlier CI geometry callback](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615404) ran at `3fa1ad802541cdd75b7a5097a547144fc70ac195`.
@@ -43,6 +52,10 @@ Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Age
 - **alignment (incomplete):** Leading x, width and vertical center matched exactly (0 pt error) in this fixture. Multiline, scaled and live-transition behaviors remain unqualified.
 - **semantics (passed):** In the marker-verified Accessibility preview, complete scoped searches found exactly one Accessible label and no Hidden reserve label. Direct inspection corroborated one text-bearing node (reported as textbox with the expected name/value) under the scroll area. The matching preview PNG visibly showed the label. This checks native projection in this composition, not spoken output. PNG SHA-256 c959dbc2dedfdaf72b24a4818be53f5c4d529006b42368c425ad2602e89a4e41.
 - **color (incomplete):** The visible label was captured, but caller-specified color preservation was not measured against a reference Text.
+
+**Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `regular`, `large-reserve`, `matching`.
+
+Current scope SHA-256: `1ae4e827b62af2b6e66b54f8fcabffe30741d1dd1b0977f09724ad2f427b6a7e`. This does not qualify color, alignment or shipping.
 
 ## Windows Fabric
 
@@ -53,6 +66,10 @@ Checked and tested 2026-12-15 at `bb8accc723f5d75b17343afbd0aa87c6d92b0602`. Liv
 - **semantics (passed):** In the same Accessibility preview, complete scoped MCP checks found no Hidden reserve label (5 ms, 352 bytes) and exactly one Accessible label (3 ms, 392 bytes); whole native source via WebDriver corroborated 0 and 1 (133 ms, 15,260 bytes). The visible label was also pictured. UIA inspection is not Narrator speech.
 - **color (not-run):** The pictured text is from an unstyled primitive; no caller-color preservation comparison with a reference Text was performed.
 - **manual (not-run):** No optical or Narrator signoff; input pass-through was not exercised.
+
+**Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `regular`, `large-reserve`, `matching`.
+
+Current scope SHA-256: `9b31bcd9f503b06ee176c75e76d54c337c073d030dca79e5d2e4c393ccd4efd2`. This does not qualify color, alignment or shipping.
 
 **Manual inspection still needed:**
 
@@ -67,6 +84,10 @@ Checked and tested 2026-12-15 at `bb8accc723f5d75b17343afbd0aa87c6d92b0602`. Liv
 - **semantics (passed):** In the same Accessibility preview, complete scoped MCP checks found no Hidden reserve label (6 ms, 352 bytes) and exactly one Accessible label (5 ms, 392 bytes); direct native source corroborated 0 and 1 (128 ms, 19,305 bytes). The visible label was present in the capture. UIA inspection is not Narrator speech.
 - **color (not-run):** The pictured text is from an unstyled primitive; no caller-color preservation comparison with a reference Text was performed.
 - **manual (not-run):** No optical or Narrator signoff; input pass-through was not exercised.
+
+**Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `regular`, `large-reserve`, `matching`.
+
+Current scope SHA-256: `f6dcf46e4f26d7a28b94d54e768ba3041021af2dab52bab44e62db10f4febfb4`. This does not qualify color, alignment or shipping.
 
 **Manual inspection still needed:**
 

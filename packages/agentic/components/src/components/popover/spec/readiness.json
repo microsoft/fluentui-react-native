@@ -29,6 +29,7 @@
       }
     },
     "manualChecks": [
+      "The light 1x Overview images show only the closed Details and About triggers on all four targets. Open each and review the actual popup window and anchor together; the side-placement crop does not demonstrate an open surface or its position.",
       "On each named host, open Default from the keyboard with VoiceOver or Narrator. Inspect the native trigger-to-popup relation and record the actual expanded/name announcements and entry focus. Escape should restore the trigger; outside input should leave focus with its destination. Repeat in a real Office host before making any Office claim.",
       "Place the trigger near each work-area edge in LTR and RTL at normal and increased scale. Verify start/center/end, flipping, clamping and the host-specific gap. Compare actual surface fill/stroke to surfaceNeutralNearer.rest and strokeNeutralSubtle.rest in light, dark and high contrast; inspect inset, silhouette and shadow. A defined backgroundColor is not a color match."
     ]
@@ -64,6 +65,11 @@
           "outcome": "incomplete",
           "evidence": "The surface element crop and selected-window capture both included scaled owner chrome and blank padding, despite matching the expected 350x272 raster dimensions. Rejected for surface fill/stroke, shadow and contrast; geometry and accessibility results remain usable."
         }
+      },
+      "visualReview": {
+        "revision": "380eaca144278f4030ea21b743cda0a5143dafdc",
+        "decision": "pending",
+        "variations": ["trigger", "side-placement"]
       }
     },
     "macos-paper": {
@@ -96,6 +102,11 @@
           "outcome": "incomplete",
           "evidence": "At default placement both the surface and selected-window images contained owner chrome, not an isolated rendering of the surface. Neither is evidence for its fill, stroke or contrast."
         }
+      },
+      "visualReview": {
+        "revision": "380eaca144278f4030ea21b743cda0a5143dafdc",
+        "decision": "pending",
+        "variations": ["trigger", "side-placement"]
       }
     },
     "windows-fabric": {
@@ -132,6 +143,11 @@
           "outcome": "not-run",
           "evidence": "No independent design or Narrator signoff."
         }
+      },
+      "visualReview": {
+        "revision": "380eaca144278f4030ea21b743cda0a5143dafdc",
+        "decision": "pending",
+        "variations": ["trigger", "side-placement"]
       },
       "manualChecks": [
         "Review both hosts' light owned-window captures for silhouette, inset and contrast. Investigate Fabric's ineffective Expand separately from working Invoke and Collapse; verify the relation and announcements with Narrator, and test dark, high contrast, RTL and scaled edges separately."
@@ -171,6 +187,11 @@
           "outcome": "not-run",
           "evidence": "No independent design or Narrator signoff, and no Office host qualification."
         }
+      },
+      "visualReview": {
+        "revision": "380eaca144278f4030ea21b743cda0a5143dafdc",
+        "decision": "pending",
+        "variations": ["trigger", "side-placement"]
       },
       "manualChecks": [
         "Review the actual owned-window light captures for silhouette, inset and contrast. Recheck the 11 DIP horizontal offset against the 1 DIP expectation; verify the relation and announcements with Narrator, and test dark, high contrast, RTL and scaled edges separately."

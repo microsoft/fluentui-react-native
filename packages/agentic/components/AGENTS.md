@@ -29,6 +29,17 @@ V1 Win32 is the behavioral baseline for both Windows
 endpoints. Native views, codegen, or registration use the `implement-native-component` skill. Storybook application,
 Metro, bundle, or CocoaPods work follows `apps/storybook/AGENTS.md`.
 
+## Readiness evidence in this repository
+
+Start with the read-only `evidence-collector` agent when available, or run
+`yarn evidence --family components/button --detail summary` from the root. Use `standard`, `detailed` or `raw`
+only for targeted follow-up. For desktop receipts add `--story-family <exact-family>` and repeat
+`--run <run.json>` for each finalized run. Confirm the public export; not every Overview family is a readiness item.
+
+From the root, `yarn readiness:gallery components/button --revision <full sha>` generates per-component PR Markdown,
+including unchanged views, unlike the diff-only capture bot. Keep review pending until a human reviews the pinned
+gallery and current digest. Record the decision permalink per policy; agents do not sign off or merge.
+
 ## Invariants
 
 - **R-AGENTIC-001:** Before implementing a higher-order component whose contract is absent, stale, still a draft, or

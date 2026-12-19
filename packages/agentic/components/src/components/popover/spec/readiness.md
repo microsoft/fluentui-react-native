@@ -2,13 +2,13 @@
 
 [Contract](../SPEC.md) | [Policy](../../../../references/readiness.md) | [Assessment input](readiness.json)
 
-| Target         | Status          | Evidence ceiling | Missing gates above ceiling                                 |
-| -------------- | --------------- | ---------------- | ----------------------------------------------------------- |
-| macOS Fabric   | Alpha candidate | Alpha            | fidelity, coverage, semantics, inputFocus, color, alignment |
-| macOS Paper    | Alpha candidate | Alpha            | fidelity, coverage, semantics, inputFocus, color, alignment |
-| Windows Fabric | Alpha candidate | Alpha            | fidelity, coverage, semantics, inputFocus, color, alignment |
-| Win32 REX      | Alpha candidate | Alpha            | fidelity, coverage, semantics, inputFocus, color, alignment |
-| Office Win32   | Unassessed      | Below Alpha      | primaryUse                                                  |
+| Target         | Status          | Evidence ceiling | Missing gates above ceiling                                               |
+| -------------- | --------------- | ---------------- | ------------------------------------------------------------------------- |
+| macOS Fabric   | Alpha candidate | Alpha            | fidelity, coverage, semantics, inputFocus, color, alignment, visualReview |
+| macOS Paper    | Alpha candidate | Alpha            | fidelity, coverage, semantics, inputFocus, color, alignment, visualReview |
+| Windows Fabric | Alpha candidate | Alpha            | fidelity, coverage, semantics, inputFocus, color, alignment, visualReview |
+| Win32 REX      | Alpha candidate | Alpha            | fidelity, coverage, semantics, inputFocus, color, alignment, visualReview |
+| Office Win32   | Unassessed      | Below Alpha      | primaryUse                                                                |
 
 ## Shared evidence (not native qualification)
 
@@ -23,6 +23,7 @@ Checked 2026-12-15 at `e07485349f0d93eea65a08daa188192f6d09238f`. Components 0.9
 
 **Manual inspection still needed:**
 
+- The light 1x Overview images show only the closed Details and About triggers on all four targets. Open each and review the actual popup window and anchor together; the side-placement crop does not demonstrate an open surface or its position.
 - On each named host, open Default from the keyboard with VoiceOver or Narrator. Inspect the native trigger-to-popup relation and record the actual expanded/name announcements and entry focus. Escape should restore the trigger; outside input should leave focus with its destination. Repeat in a real Office host before making any Office claim.
 - Place the trigger near each work-area edge in LTR and RTL at normal and increased scale. Verify start/center/end, flipping, clamping and the host-specific gap. Compare actual surface fill/stroke to surfaceNeutralNearer.rest and strokeNeutralSubtle.rest in light, dark and high contrast; inspect inset, silhouette and shadow. A defined backgroundColor is not a color match.
 
@@ -37,6 +38,10 @@ Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Age
 - **alignment (incomplete):** Default bottom/center: after translating the anchor to screen coordinates, horizontal center error was 0 pt and vertical gap was 4 pt (expected 4). No edge, RTL, alternate scale or internal baseline comparison.
 - **color (incomplete):** The surface element crop and selected-window capture both included scaled owner chrome and blank padding, despite matching the expected 350x272 raster dimensions. Rejected for surface fill/stroke, shadow and contrast; geometry and accessibility results remain usable.
 
+**Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `trigger`, `side-placement`.
+
+Current scope SHA-256: `8f99a7eb05a27d203f1a24d15d63e595c1b466f3f8e8f65bd756cc3bf4173c1d`. This does not qualify color, alignment or shipping.
+
 ## macOS Paper
 
 Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Agent-operated protected MCP and direct WebDriver, patched RN macOS 0.81.9 Paper Storybook, macOS 27.3 arm64, 2x, compatibility input policy; launch bc67474f-8f8b-4cec-bf7e-8602e9d3c9d9. All five [earlier CI callbacks](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615404) at `3fa1ad802541cdd75b7a5097a547144fc70ac195` lacked physical-click. The local scenarios are separate observations, not a rerun of those five cases.
@@ -47,6 +52,10 @@ Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Age
 - **actions (incomplete):** Invoked the published AXPress on Default and Placement. Each direct scenario recorded one accessibility-action and one keyboard receipt. This does not establish duplicate callback counts or speech.
 - **alignment (incomplete):** Default bottom/center measured -0.5 pt horizontal center offset and a 4 pt gap. The separate top/start Placement story had 0 pt leading offset and a 4 pt gap above the trigger. Both match their intended placements within 1 pt; no RTL, flipping, clamping or scaled layouts qualified.
 - **color (incomplete):** At default placement both the surface and selected-window images contained owner chrome, not an isolated rendering of the surface. Neither is evidence for its fill, stroke or contrast.
+
+**Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `trigger`, `side-placement`.
+
+Current scope SHA-256: `08208ebbf8bd430fa7f76c5ecbebdf8e737a2d953b25d71bcf4c679b8a446d96`. This does not qualify color, alignment or shipping.
 
 ## Windows Fabric
 
@@ -59,6 +68,10 @@ Checked and tested 2026-12-15 at `bb8accc723f5d75b17343afbd0aa87c6d92b0602`. Liv
 - **color (incomplete):** MCP and direct element crops measured 228x116 px but showed owner status/chrome and were rejected. After selecting the additional owned popup window, both originals showed Quarterly report, Open and Share (identical PNG SHA-256 13cd33094864953d58efc91e3b4a9e13dd70c2a93647a2a7fc0f1b5a76c131fd). The Flex cool light interior sampled #ffffff on both hosts. Other themes, shadow and optical review are open.
 - **actions (incomplete):** MCP sent published UIA Expand, but the reason stayed None and no surface appeared (1917 ms, 1039-byte reply). Named Invoke independently opened into First (108 ms, 1262-byte reply); a second Invoke closed with trigger. Named Collapse on an Invoke-opened popup closed with dismiss and focused Details. Each direct open/close sequence delivered two accessibility actions and no pointer or keyboard input.
 - **manual (not-run):** No independent design or Narrator signoff.
+
+**Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `trigger`, `side-placement`.
+
+Current scope SHA-256: `3123fb8c2e9e236c7e6471f2fb2e79d75ac11311756865ebe04619f23de0010a`. This does not qualify color, alignment or shipping.
 
 **Manual inspection still needed:**
 
@@ -75,6 +88,10 @@ Checked and tested 2026-12-15 at `bb8accc723f5d75b17343afbd0aa87c6d92b0602`. Liv
 - **color (incomplete):** MCP and direct element crops measured 229x114 px but contained owner status/chrome and were rejected. After switching to the additional owned popup window, both original 229x114 captures visibly showed Quarterly report, Open and Share (identical PNG SHA-256 595407b17b14773f186d47cc678074dda88976801feb23d8bb6b4a31536991ce). The light Flex cool interior sampled #ffffff; REX draws the shell. Stroke, shadow, other themes and optical review are open.
 - **actions (passed):** MCP performed the published UIA Expand then Collapse: 129 ms / 1263 bytes and 121 ms / 981 bytes, respectively. Both delivered accessibility, changed reason and expanded state, and Expand entered First. Direct default activation independently delivered one accessibility receipt and opened into First; no pointer receipt was added.
 - **manual (not-run):** No independent design or Narrator signoff, and no Office host qualification.
+
+**Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `trigger`, `side-placement`.
+
+Current scope SHA-256: `53de7484bdb15125f96000f9dceaa995679db6bcb2d92ae34c30113f36614857`. This does not qualify color, alignment or shipping.
 
 **Manual inspection still needed:**
 

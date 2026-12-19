@@ -29,6 +29,7 @@
       }
     },
     "manualChecks": [
+      "Compare the visible Stable label in the light 1x regular, large-reserve and matching crops on each target. Review the smaller label's vertical centering in the large reserve; static crops do not show a live transition or establish the reserve's line box.",
       "On each renderer, constrain the parent and change the visible label/weight under a fixed larger reserve. At default and increased text scale, compare the parent's before/after size, visible leading edge, baseline, wrapping and clipping with a normal Text. Compare caller-supplied foreground against that same Text in light, dark and high contrast; do not require a primitive-owned brand color.",
       "In Accessibility, compare the visible label against actual VoiceOver output on Fabric and Paper; the two local AX trees differed despite both displaying the same words. On Windows and Office repeat with Narrator. In an interactive composition, Tab and press/click through the overlay and observe exactly one owner activation."
     ]
@@ -56,7 +57,15 @@
           "outcome": "incomplete",
           "evidence": "The capture confirms visible text but this fixture does not supply a distinct caller color and reference Text for comparison. No primitive-owned palette is expected."
         }
-      }
+      },
+      "visualReview": {
+        "revision": "380eaca144278f4030ea21b743cda0a5143dafdc",
+        "decision": "pending",
+        "variations": ["regular", "large-reserve", "matching"]
+      },
+      "manualChecks": [
+        "All three light 1x macOS Fabric crops have a dark top strip and grayer background than Paper. Verify the captured region and unobscured appearance before judging text color or alignment."
+      ]
     },
     "macos-paper": {
       "checkedAt": "2026-12-15",
@@ -80,6 +89,11 @@
           "outcome": "incomplete",
           "evidence": "The visible label was captured, but caller-specified color preservation was not measured against a reference Text."
         }
+      },
+      "visualReview": {
+        "revision": "380eaca144278f4030ea21b743cda0a5143dafdc",
+        "decision": "pending",
+        "variations": ["regular", "large-reserve", "matching"]
       }
     },
     "windows-fabric": {
@@ -108,6 +122,11 @@
           "outcome": "not-run",
           "evidence": "No optical or Narrator signoff; input pass-through was not exercised."
         }
+      },
+      "visualReview": {
+        "revision": "380eaca144278f4030ea21b743cda0a5143dafdc",
+        "decision": "pending",
+        "variations": ["regular", "large-reserve", "matching"]
       },
       "manualChecks": [
         "Review both hosts' 96 DPI Overview and Accessibility samples for optical alignment. Verify stable neighbor positions and caller color through a state change, and use Narrator to hear the visible label once without the reserve label."
@@ -139,6 +158,11 @@
           "outcome": "not-run",
           "evidence": "No optical or Narrator signoff; input pass-through was not exercised."
         }
+      },
+      "visualReview": {
+        "revision": "380eaca144278f4030ea21b743cda0a5143dafdc",
+        "decision": "pending",
+        "variations": ["regular", "large-reserve", "matching"]
       },
       "manualChecks": [
         "Review the pictured Overview and Accessibility cases at 96 DPI for optical alignment. Verify stable neighbor positions and caller color through a state change, and use Narrator to hear the visible label once without the reserve label."

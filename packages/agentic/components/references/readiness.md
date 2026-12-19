@@ -71,6 +71,45 @@ reserve wrapper), the axis, units and tolerance. Do not copy one renderer branch
 A test of static geometry does not establish stability during a state change. Verify caller-color preservation,
 hidden/decorative semantics, and input passing through to the owner rather than inventing product appearance gates.
 
+## Record a scoped visual review
+
+`targets[id].visualReview` is optional for older records. Once present, it is an additional Beta requirement
+for that target, **not** an alternative to `color`, `alignment` or `manual`. It covers static light Overview
+images only. A pass cannot grant a level, clear a failed check or qualify another host. `win32-rex` uses
+the `win32-paper` capture lane, never Office. Keep native run provenance unchanged.
+
+1. From a source checkout with the committed images and Git history, set `revision` to the full lowercase
+   commit SHA containing the images, `decision` to `pending` and `variations` to the unique static IDs from
+   `spec/overview.json` in inventory order. Run `yarn readiness:update` in the components workspace.
+   The report shows the current scope SHA-256 even before a decision. Do not treat it as a signature.
+2. For a repository pilot, run `yarn readiness:gallery components/button --revision <full-sha>`
+   from the repository root, substituting `components/popover` or `primitives/layout-stable-text` as needed.
+   It checks the named commit and prints Markdown for one PR comment; it does not post or upload anything.
+   Include unchanged samples. Confirm the links resolve and compare each image with the contract, caption and
+   expected state. Note gaps explicitly: a closed trigger cannot demonstrate popup placement; a still cannot
+   demonstrate a transition. Inspect other themes, motion, interaction and scaling separately.
+3. Ask the authorized design reviewer to state the family, target, revision, static IDs, digest, decision
+   and exceptions in a durable review. For a subset, first regenerate the pending report for those exact IDs
+   and use that digest, not the whole gallery digest. Record the review's HTTPS permalink in `review`, its
+   64-character lowercase SHA-256 in `digest` and its `decision`: `approved`, `changes-requested`, or
+   `approved-with-exceptions` (include a nonempty `exceptions` array of specific descriptions only for this
+   last case). Verify authorship and content by hand; the checker cannot authenticate a reviewer. Keep the
+   manual and owner attestations separate. A capture bot, matching hash or agent cannot sign.
+4. Regenerate and check the report. Only an unqualified, current approval of **all** static IDs can clear
+   this review. Missing images, unknown or motion IDs, unresolved exceptions, an unavailable commit, stale
+   evidence or contradictory failed checks leave the gate open. Preserve the original decision and permalink
+   when reporting a mismatch. Request fresh review for the affected scope; never copy a replacement digest
+   into an old approval. Do not remove the review field to bypass the gate.
+
+The digest binds family, target, image revision and selected IDs to the exact local contract and companions,
+Overview inventory, item implementation and story, and each covered PNG path and content hash (including
+architecture and scale). Changing a covered image affects its target, not other targets; shared item inputs
+affect all its reviews. Unrelated commits and generated assessment text are not evidence changes. Reassess
+external dependencies, host and token changes independently. Published packages contain the reports, not
+the baseline PNGs or repository gallery tooling. Without the image tree, a local recomputation cannot approve.
+
+## Project native receipts
+
 For existing desktop CI artifacts, select the terminal `kind: tests` aggregate `run.json` under the run ID, not
 the lifecycle summary or the nested single-story result. Run `yarn readiness:cases <story-family> <run.json>`
 (for example, family `components-button`). This read-only projection returns exact-family **callbacks**, attempts,
