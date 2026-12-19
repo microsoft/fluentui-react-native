@@ -7,21 +7,27 @@ owner_paths:
 
 # Read-only evidence collection
 
-Use `yarn evidence` at the repository root. It reads the checkout and supplied local JSON, writes one versioned
-JSON packet to stdout, and does not launch an app, fetch artifacts, run tests, or decide if an item is ready.
-The [evidence collector](../../../.github/agents/evidence-collector.agent.md) has read/search tools only. A
-coordinator runs the command and supplies the compact packet, or the agent reads the requested repository files
-directly. For deterministic lookups, skip the model call. For independent scopes, prepare packets in parallel,
-assign each collector a disjoint question and return only exceptions and citations to the assessor. Join by
-run ID and case, not by position. Keep one owner for any live desktop; parallel reads do not authorize actions.
+Use one assessor for collection, interpretation and reporting. In Copilot CLI the recommended setup is
+**Astra 6.3, high reasoning, default context**. Run `yarn evidence` directly at the repository root.
+`--detail agent` is a JSON format; it makes no model call. The [read-only collector](../../../.github/agents/evidence-collector.agent.md)
+is for a separately requested investigation, not an assessment prerequisite.
 
-```sh
-yarn evidence --family components/button --detail agent
-yarn evidence --family components/button --requirement BTN-003 --detail standard
-yarn evidence --family primitives/layout-stable-text --kind visual --endpoint windows --detail detailed
-yarn evidence --run fabric.json --run paper.json --story-family components-button --detail agent
-yarn evidence --file scripts/package.json --file package.json --detail detailed
-```
+## Start narrow
+
+Run independent queries and source reads in parallel. Reuse each result instead of asking another model to
+summarize it. The CLI reads local inputs only; it does not fetch artifacts, run tests or control a desktop.
+
+| Need                                      | Root command                                                                                           |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Contract mappings without decoding images | `yarn evidence --family components/button --kind requirement --detail agent`                           |
+| Test and source inventory                 | `yarn evidence --family components/button --kind file --detail agent`                                  |
+| Named callbacks across jobs               | `yarn evidence --run fabric.json --run paper.json --story-family components-button --detail agent`     |
+| One visual scope                          | `yarn evidence --family primitives/layout-stable-text --kind visual --endpoint windows --detail agent` |
+| Repository checksums                      | `yarn evidence --file scripts/package.json --file package.json --detail detailed`                      |
+
+Start with the relevant row, not every command. Read the counts and exceptions first. Expand only the
+specific requirement, callback or image that decides the question. Do not read a whole report to confirm
+a complete packet. For live work keep one desktop owner.
 
 ## Choose the input
 
