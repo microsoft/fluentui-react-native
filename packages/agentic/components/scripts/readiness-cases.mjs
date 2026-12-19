@@ -7,7 +7,7 @@ export function selectCases(family, run) {
   assert(run.schemaVersion === 1 && run.kind === 'tests' && run.terminal === true, 'Expected a finalized desktop-test tests/run.json');
   const cases = [];
   for (const test of run.tests) {
-    const attempt = test.attempts.at(-1);
+    const attempt = test.attempts.findLast((entry) => entry.status === test.status) ?? test.attempts.at(-1);
     const { story, test: name, endpoint } = attempt?.context ?? {};
     if (!name || !story?.startsWith(`${family}--`)) continue;
     cases.push({

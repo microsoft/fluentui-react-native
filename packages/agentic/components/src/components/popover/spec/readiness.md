@@ -42,6 +42,8 @@ Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Age
 
 Current scope SHA-256: `8f99a7eb05a27d203f1a24d15d63e595c1b466f3f8e8f65bd756cc3bf4173c1d`. This does not qualify color, alignment or shipping.
 
+[Browse the pinned target images](https://github.com/microsoft/fluentui-react-native/tree/380eaca144278f4030ea21b743cda0a5143dafdc/packages/agentic/components/src/components/popover/spec/visuals/macos-fabric).
+
 ## macOS Paper
 
 Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Agent-operated protected MCP and direct WebDriver, patched RN macOS 0.81.9 Paper Storybook, macOS 27.3 arm64, 2x, compatibility input policy; launch bc67474f-8f8b-4cec-bf7e-8602e9d3c9d9. All five [earlier CI callbacks](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615404) at `3fa1ad802541cdd75b7a5097a547144fc70ac195` lacked physical-click. The local scenarios are separate observations, not a rerun of those five cases.
@@ -56,6 +58,8 @@ Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Age
 **Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `trigger`, `side-placement`.
 
 Current scope SHA-256: `08208ebbf8bd430fa7f76c5ecbebdf8e737a2d953b25d71bcf4c679b8a446d96`. This does not qualify color, alignment or shipping.
+
+[Browse the pinned target images](https://github.com/microsoft/fluentui-react-native/tree/380eaca144278f4030ea21b743cda0a5143dafdc/packages/agentic/components/src/components/popover/spec/visuals/macos-paper).
 
 ## Windows Fabric
 
@@ -72,6 +76,8 @@ Checked and tested 2026-12-15 at `bb8accc723f5d75b17343afbd0aa87c6d92b0602`. Liv
 **Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `trigger`, `side-placement`.
 
 Current scope SHA-256: `3123fb8c2e9e236c7e6471f2fb2e79d75ac11311756865ebe04619f23de0010a`. This does not qualify color, alignment or shipping.
+
+[Browse the pinned target images](https://github.com/microsoft/fluentui-react-native/tree/380eaca144278f4030ea21b743cda0a5143dafdc/packages/agentic/components/src/components/popover/spec/visuals/windows-fabric).
 
 **Manual inspection still needed:**
 
@@ -92,6 +98,8 @@ Checked and tested 2026-12-15 at `bb8accc723f5d75b17343afbd0aa87c6d92b0602`. Liv
 **Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `trigger`, `side-placement`.
 
 Current scope SHA-256: `53de7484bdb15125f96000f9dceaa995679db6bcb2d92ae34c30113f36614857`. This does not qualify color, alignment or shipping.
+
+[Browse the pinned target images](https://github.com/microsoft/fluentui-react-native/tree/380eaca144278f4030ea21b743cda0a5143dafdc/packages/agentic/components/src/components/popover/spec/visuals/win32-paper).
 
 **Manual inspection still needed:**
 

@@ -96,12 +96,15 @@ function visualFixture() {
   return { assessment, target, visual, snapshot, sign };
 }
 
-test('pending reviews show a reproducible digest, not an approval or image link in the published report', () => {
+test('pending reviews link to the pinned target directory without shipping images or claiming approval', () => {
   const { assessment, target, snapshot, sign } = visualFixture();
   validate(assessment, 'Control');
   const markdown = report({ name: 'Control', contract: 'SPEC.md' }, assessment, snapshot);
   assert.match(markdown, /Static light review: pending/);
   assert.match(markdown, /Current scope SHA-256: `[a-f0-9]{64}`/);
+  assert(
+    markdown.includes(`/tree/${target.visualReview.revision}/packages/agentic/components/src/components/control/spec/visuals/macos-fabric`),
+  );
   assert.doesNotMatch(markdown, /\.png|approved/);
   sign();
   assert(visualStatus(snapshot, lane, target).complete);
@@ -212,14 +215,32 @@ test('projects exact-family callbacks, not render traversal or similarly named s
       {
         status: 'unsupported',
         flaky: false,
-        attempts: [{ context: { story: 'components-button--default', test: 'activates' }, gap: 'quarantine', reason: 'No input' }],
+        attempts: [
+          {
+            context: { story: 'components-button--default', test: 'activates' },
+            status: 'unsupported',
+            gap: 'quarantine',
+            reason: 'No input',
+          },
+        ],
+      },
+      {
+        status: 'failed',
+        flaky: false,
+        attempts: [
+          { context: { story: 'components-button--default', test: 'presses' }, status: 'failed', reason: 'wrong state' },
+          { context: { story: 'components-button--default', test: 'presses' }, status: 'skipped', reason: 'no retry' },
+        ],
       },
     ],
   };
   const { cases } = selectCases('components-button', run);
   assert.deepEqual(
     cases.map(({ name, status, reason }) => [name, status, reason]),
-    [['activates', 'unsupported', 'No input']],
+    [
+      ['activates', 'unsupported', 'No input'],
+      ['presses', 'failed', 'wrong state'],
+    ],
   );
   assert.equal(selectCases('components-tag', run).cases.length, 0);
   assert.throws(() => selectCases('components-button', { ...run, terminal: false }), /finalized/);

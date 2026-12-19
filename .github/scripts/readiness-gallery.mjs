@@ -37,6 +37,14 @@ export function gallery(snapshot, revision, evidence) {
     'Review only the pictured states; this is not color, alignment or shipping approval.',
   ];
   if (family === 'components/popover') lines.push('**Trigger only** in both samples; no open popup or placement evidence.');
+  if (family === 'components/button')
+    lines.push(
+      'Check the wrapped label, icon spacing, and differences in disabled text and outlines on REX. Focus and pressed states need separate review.',
+    );
+  if (family === 'primitives/layout-stable-text')
+    lines.push(
+      'Check the macOS Fabric top strip and background before judging alignment. A still cannot verify stability across label changes.',
+    );
   lines.push(
     '',
     '| Variation / requirements | macOS Fabric | macOS Paper | Windows Fabric | Win32 REX (Paper) |',
@@ -70,7 +78,11 @@ export function gallery(snapshot, revision, evidence) {
     }
     lines.push(`| ${cells.join(' | ')} |`);
   }
-  lines.push('', 'Record a decision per target with revision, static IDs, scope SHA-256, review permalink and any exceptions:', '');
+  lines.push(
+    '',
+    'Reply with **approved**, **approved with exceptions**, or **changes requested**. Identify the target(s), revision, pictured IDs and corresponding digest(s) below. List any exceptions. For a subset, request its own digest first.',
+    '',
+  );
   for (const [id] of targets) {
     assert(matchesRevision(snapshot, revision, id, variations), `Inventory or image mismatch at ${revision}: ${id}`);
     const target = { checks: {}, visualReview: { revision, variations, decision: 'pending' } };

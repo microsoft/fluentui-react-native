@@ -40,6 +40,8 @@ Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Age
 
 Current scope SHA-256: `7f56ca0f949a62fda479582141299c10c724555f15c90a295e981eed3119bf2d`. This does not qualify color, alignment or shipping.
 
+[Browse the pinned target images](https://github.com/microsoft/fluentui-react-native/tree/380eaca144278f4030ea21b743cda0a5143dafdc/packages/agentic/components/src/primitives/layout-stable-text/spec/visuals/macos-fabric).
+
 **Manual inspection still needed:**
 
 - All three light 1x macOS Fabric crops have a dark top strip and grayer background than Paper. Verify the captured region and unobscured appearance before judging text color or alignment.
@@ -57,6 +59,8 @@ Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Age
 
 Current scope SHA-256: `1ae4e827b62af2b6e66b54f8fcabffe30741d1dd1b0977f09724ad2f427b6a7e`. This does not qualify color, alignment or shipping.
 
+[Browse the pinned target images](https://github.com/microsoft/fluentui-react-native/tree/380eaca144278f4030ea21b743cda0a5143dafdc/packages/agentic/components/src/primitives/layout-stable-text/spec/visuals/macos-paper).
+
 ## Windows Fabric
 
 Checked and tested 2026-12-15 at `bb8accc723f5d75b17343afbd0aa87c6d92b0602`. Live RN Windows 0.81.38 Fabric in the registered React Native Test App Storybook, run 7e09e047-5c1c-4278-b6e6-692fc5500fef. Protected MCP and separately delegated WebDriver marker-verified Overview and Accessibility. The earlier [accessible CI](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615321) at 3fa1ad802541cdd75b7a5097a547144fc70ac195 measured native wrapper and visible Text height and vertical center only.
@@ -70,6 +74,8 @@ Checked and tested 2026-12-15 at `bb8accc723f5d75b17343afbd0aa87c6d92b0602`. Liv
 **Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `regular`, `large-reserve`, `matching`.
 
 Current scope SHA-256: `9b31bcd9f503b06ee176c75e76d54c337c073d030dca79e5d2e4c393ccd4efd2`. This does not qualify color, alignment or shipping.
+
+[Browse the pinned target images](https://github.com/microsoft/fluentui-react-native/tree/380eaca144278f4030ea21b743cda0a5143dafdc/packages/agentic/components/src/primitives/layout-stable-text/spec/visuals/windows-fabric).
 
 **Manual inspection still needed:**
 
@@ -88,6 +94,8 @@ Checked and tested 2026-12-15 at `bb8accc723f5d75b17343afbd0aa87c6d92b0602`. Liv
 **Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `regular`, `large-reserve`, `matching`.
 
 Current scope SHA-256: `f6dcf46e4f26d7a28b94d54e768ba3041021af2dab52bab44e62db10f4febfb4`. This does not qualify color, alignment or shipping.
+
+[Browse the pinned target images](https://github.com/microsoft/fluentui-react-native/tree/380eaca144278f4030ea21b743cda0a5143dafdc/packages/agentic/components/src/primitives/layout-stable-text/spec/visuals/win32-paper).
 
 **Manual inspection still needed:**
 

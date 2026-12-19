@@ -42,6 +42,8 @@ Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Age
 
 Current scope SHA-256: `d2eda5a899771f44ad7ccdd425e89a06a24a676a52e3944c12a0570f1fe98e08`. This does not qualify color, alignment or shipping.
 
+[Browse the pinned target images](https://github.com/microsoft/fluentui-react-native/tree/380eaca144278f4030ea21b743cda0a5143dafdc/packages/agentic/components/src/components/button/spec/visuals/macos-fabric).
+
 ## macOS Paper
 
 Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Agent-operated protected MCP and direct driver, repository-patched RN macOS 0.81.9 Paper Storybook, macOS 27.3 arm64, 2x, compatibility input policy; launch bc67474f-8f8b-4cec-bf7e-8602e9d3c9d9. The [earlier CI job](https://github.com/microsoft/fluentui-react-native/actions/runs/48887654061/job/150345615404) at `3fa1ad802541cdd75b7a5097a547144fc70ac195` passed three semantic cases and lacked physical-click for eight others; those cases were not retroactively passed.
@@ -56,6 +58,8 @@ Checked and tested 2026-12-15 at `a163528b9a251b80fa1a9f4d311ef70e9cf0bbac`. Age
 **Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `primary`, `secondary`, `outline`, `subtle`, `small`, `large`, `circular`, `leading`, `trailing`, `icon-only`, `wrapped`, `disabled`.
 
 Current scope SHA-256: `131537449b30bb2d39c8d04d035553785236a7fd27b88701b9b8b3050a8ce5a8`. This does not qualify color, alignment or shipping.
+
+[Browse the pinned target images](https://github.com/microsoft/fluentui-react-native/tree/380eaca144278f4030ea21b743cda0a5143dafdc/packages/agentic/components/src/components/button/spec/visuals/macos-paper).
 
 ## Windows Fabric
 
@@ -72,6 +76,8 @@ Checked and tested 2026-12-15 at `bb8accc723f5d75b17343afbd0aa87c6d92b0602`. Liv
 **Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `primary`, `secondary`, `outline`, `subtle`, `small`, `large`, `circular`, `leading`, `trailing`, `icon-only`, `wrapped`, `disabled`.
 
 Current scope SHA-256: `95ceb6b2241c5139a1d3f7201184cb0da71e8a9fce71bcd47d8c3817dce6052f`. This does not qualify color, alignment or shipping.
+
+[Browse the pinned target images](https://github.com/microsoft/fluentui-react-native/tree/380eaca144278f4030ea21b743cda0a5143dafdc/packages/agentic/components/src/components/button/spec/visuals/windows-fabric).
 
 **Manual inspection still needed:**
 
@@ -92,6 +98,8 @@ Checked and tested 2026-12-15 at `bb8accc723f5d75b17343afbd0aa87c6d92b0602`. Liv
 **Static light review: pending.** [380eaca14](https://github.com/microsoft/fluentui-react-native/commit/380eaca144278f4030ea21b743cda0a5143dafdc) · `primary`, `secondary`, `outline`, `subtle`, `small`, `large`, `circular`, `leading`, `trailing`, `icon-only`, `wrapped`, `disabled`.
 
 Current scope SHA-256: `1eae815a455868038eb062ed4773e83073ce900aa9733fa31913653e92ea5d4c`. This does not qualify color, alignment or shipping.
+
+[Browse the pinned target images](https://github.com/microsoft/fluentui-react-native/tree/380eaca144278f4030ea21b743cda0a5143dafdc/packages/agentic/components/src/components/button/spec/visuals/win32-paper).
 
 **Manual inspection still needed:**
 

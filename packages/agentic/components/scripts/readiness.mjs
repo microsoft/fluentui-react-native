@@ -201,7 +201,7 @@ export function visualStatus(snapshot, id, target) {
     issues.push('conflicting failed check');
   const complete = decision === 'approved' && issues.length === 0;
   const status = issues.length ? `${decision === 'pending' ? 'pending; ' : ''}${issues.join('; ')} — not cleared` : decision;
-  return { current, complete, status };
+  return { current, complete, status, directory: `packages/agentic/components/src/${family}/spec/visuals/${visualLanes[id]}` };
 }
 
 export function verdict(record, id, snapshot) {
@@ -284,6 +284,11 @@ function details(title, scope, visual) {
       '',
       `Current scope SHA-256: \`${visual.current ?? 'unavailable'}\`. This does not qualify color, alignment or shipping.`,
     );
+    if (visual.directory)
+      lines.push(
+        '',
+        `[Browse the pinned target images](https://github.com/microsoft/fluentui-react-native/tree/${revision}/${visual.directory}).`,
+      );
     if (review) lines.push('', `[Recorded decision: ${decision}](${review}).`);
     if (digest && digest !== visual.current) lines.push('', `Recorded scope SHA-256: \`${digest}\`.`);
     if (exceptions) lines.push('', ...exceptions.map((item) => `- Exception: ${item}`));
