@@ -42,6 +42,7 @@
     "format:check": "oxfmt --check",
     "lint-lockfile": "lint-lockfile",
     "lint-repo": "node ./scripts/src/tasks/lintRepo.ts",
+    "readiness:gallery": "node .github/scripts/readiness-gallery.mjs",
     "test-links": "markdown-link-check",
     "test:agent-permissions": "node --test .github/scripts/agent-permissions.test.mjs"
   },
