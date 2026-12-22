@@ -218,7 +218,8 @@ foreign text is never returned, and a reset, replaced reader or detected
 desktop-context loss invalidates the mark. The helper does not start the
 reader, open or focus its window, send it shortcuts, use the clipboard or
 loopback audio, or modify the reader's settings. Captures from either reader
-share one desktop-wide reservation.
+share one desktop-wide reservation. If a newer tagged utterance is still being
+written, the helper waits instead of returning an earlier match.
 
 #### NVDA Speech Viewer
 
