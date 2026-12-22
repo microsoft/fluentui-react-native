@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { sameVisual } from './visual-comparison.mjs';
 
 const root = path.resolve(import.meta.dirname, '../../..');
 const source = 'packages/agentic/components/src';
@@ -161,6 +162,11 @@ function previousPack(lane) {
 
 async function pack(runId) {
   const { default: sharp } = await import('sharp');
+  const decode = (bytes) =>
+    sharp(bytes, { limitInputPixels: 4096 * 4096 })
+      .toColourspace('srgb')
+      .ensureAlpha();
+  const pixels = (bytes) => decode(bytes).raw().toBuffer({ resolveWithObject: true });
   const { targets, excluded } = read(path.join(output, 'selection.json'));
   const reports = path.join(output, '../desktop');
   const runs = fs
@@ -186,17 +192,15 @@ async function pack(runId) {
       assert(/^[a-f0-9]{64}$/.test(row.sha256) && row.path === `tests/visual/${row.sha256}.png`);
       const raw = fs.readFileSync(path.join(dir, row.path));
       assert.equal(digest(raw), row.sha256);
-      const png = await sharp(raw, { limitInputPixels: 4096 * 4096 })
-        .toColourspace('srgb')
-        .ensureAlpha()
-        .png({ compressionLevel: 9 })
-        .toBuffer();
+      const png = await decode(raw).png({ compressionLevel: 9 }).toBuffer();
       const sha = digest(png);
       const lane = `${meta.platform}-${meta.renderer}/${meta.arch}/light/${row.scaleFactor}x`;
       const file = `${source}/${target.family}/spec/visuals/${lane}/${row.id}.png`;
       const baseline = path.join(root, file);
-      const previous = fs.existsSync(baseline) ? digest(fs.readFileSync(baseline)) : null;
-      const change = previous === sha ? 'unchanged' : previous ? 'changed' : 'added';
+      const before = fs.existsSync(baseline) ? fs.readFileSync(baseline) : null;
+      const previous = before && digest(before);
+      let change = previous === sha ? 'unchanged' : previous ? 'changed' : 'added';
+      if (change === 'changed' && !target.motion && sameVisual(await pixels(before), await pixels(png))) change = 'unchanged';
       if (change !== 'unchanged') {
         const previousFile = prior && path.join(prior.dir, `${sha}.png`);
         if (previousFile && fs.existsSync(previousFile) && digest(fs.readFileSync(previousFile)) === sha) result.fromRun = prior.run;
