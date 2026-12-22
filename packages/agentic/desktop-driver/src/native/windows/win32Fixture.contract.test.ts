@@ -204,14 +204,24 @@ async function sampleFixtureAnnouncement(provider: keyof typeof fixtureReaders):
     });
 
     // The foreground leaves and returns before the fixture speaks again. The mark must not survive the switch, so the
-    // fresh tagged phrase is not returned for it.
+    // fresh tagged phrase is not returned for it. Windows does not always notify a switch, so the other window stays in
+    // front long enough for the helper to sample it.
     const interrupted = await mark(session);
     await other.call('activate', { windowId: other.main.id });
+    await new Promise((resolve) => setTimeout(resolve, 250));
     await session.call('activate', { windowId: session.main.id });
     await session.press(announcement);
     await requested(2);
     expect(await read(session, interrupted, 4000)).toEqual({ available: false, reason: 'screen-reader-context-lost' });
     expect(await read(session, interrupted, 0)).toEqual({ available: false, reason: 'announcement-mark-expired' });
+
+    // The reader can speak request 2 after its mark was lost. A settling mark takes that speech, if any, so the fresh
+    // mark below sees only the request made after it.
+    const settled = await read(session, await mark(session), 4000);
+    expect(settled).toMatchObject({ available: true });
+    if (settled.phrases?.length) {
+      expect(reader.phrase.exec(settled.phrases[0])?.[1]).toBe('2');
+    }
 
     // A new mark still samples, and only the request made after it.
     const fresh = await mark(session);

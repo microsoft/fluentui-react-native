@@ -111,10 +111,15 @@ class WindowEventMonitor {
   json::Value Diagnostic(DWORD processId, std::size_t limit = kDiagnosticEventLimit) const;
 
   // Counts the foreground and desktop switches of every application since the
-  // first call, which registers the hooks. Each call first has the hook thread
-  // deliver the notifications already queued for it, so a switch that
-  // completed before the call is counted. Returns nullopt when the hooks are
-  // not registered or the hook thread does not answer, so callers fail closed.
+  // first call, which registers the hooks. Windows does not always notify a
+  // switch, so the hook thread also samples the foreground about every 16 ms;
+  // a switch away and back shorter than that, and not notified, is missed.
+  // Focus moving inside the foreground window is not a switch; a different
+  // top-level window, or a notification without a window, is. Each call first
+  // has the hook thread deliver the notifications already queued for it and
+  // sample the foreground, so a switch that completed before the call is
+  // counted. Returns nullopt when the hooks or the sampling timer are not
+  // registered or the hook thread does not answer, so callers fail closed.
   std::optional<std::uint64_t> ForegroundChanges();
 
   void UseHookInstallerForTesting(HookInstaller installer) { installer_ = installer; }
@@ -122,6 +127,10 @@ class WindowEventMonitor {
   // without announcing a foreground switch to assistive technology. Call
   // before the first ForegroundChanges.
   void UseForegroundEventsForTesting(std::vector<DWORD> events) { foregroundEvents_ = std::move(events); }
+  // Test seam: samples this instead of GetForegroundWindow. It runs on the
+  // hook thread. Call before the first ForegroundChanges.
+  using ForegroundReader = HWND (*)();
+  void UseForegroundReaderForTesting(ForegroundReader reader) { foregroundReader_ = reader; }
 
  private:
   struct Event {
@@ -159,6 +168,9 @@ class WindowEventMonitor {
   void RegisterHooks(DWORD processId);
   void UnhookProcess(DWORD processId);
   bool RegisterForegroundHooks();
+  HWND ReadForeground() const;
+  void PollForeground();
+  static void CALLBACK ForegroundTimerProc(HWND window, UINT message, UINT_PTR timer, DWORD time);
   void OnWinEvent(HWINEVENTHOOK hook, DWORD event, HWND window, LONG objectId, LONG childId);
   bool TakeKnownWindow(HWND window);
   void RememberWindow(HWND window, DWORD processId);
@@ -189,9 +201,15 @@ class WindowEventMonitor {
   std::unordered_map<HWINEVENTHOOK, DWORD> hookProcesses_;
   std::unordered_map<DWORD, std::vector<HWINEVENTHOOK>> hooksByProcess_;
   std::vector<HWINEVENTHOOK> foregroundHooks_;
+  UINT_PTR foregroundTimer_{0};
   std::uint64_t foregroundChanges_{0};
+  // The top-level windows last notified and last sampled. Each source counts
+  // its own changes, so a notification that lags the sample cannot hide one.
+  HWND notifiedRoot_{nullptr};
+  HWND polledRoot_{nullptr};
 
   HookInstaller installer_{nullptr};
+  ForegroundReader foregroundReader_{nullptr};
   std::vector<DWORD> foregroundEvents_{EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_DESKTOPSWITCH};
 };
 

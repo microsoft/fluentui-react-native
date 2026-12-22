@@ -19,6 +19,8 @@ constexpr std::size_t kMaximumCommandBytes = 128;
 constexpr UINT kTaskMessage = WM_APP + 1;
 // Never posted, so peeking for it only delivers pending hook notifications.
 constexpr UINT kDrainMessage = WM_APP + 2;
+// Windows rounds the interval up to its timer resolution, usually 15.6 ms.
+constexpr UINT kForegroundPollMs = 10;
 
 struct HookRange {
   DWORD first;
@@ -42,6 +44,12 @@ thread_local WindowEventMonitor* hookThreadMonitor = nullptr;
 
 HWINEVENTHOOK InstallHook(DWORD firstEvent, DWORD lastEvent, DWORD processId, WINEVENTPROC callback) {
   return SetWinEventHook(firstEvent, lastEvent, nullptr, callback, processId, 0, WINEVENT_OUTOFCONTEXT);
+}
+
+// The top-level window that contains a foreground notification's window, or
+// null when there is none, such as for a desktop switch or a destroyed window.
+HWND ForegroundRoot(HWND window) {
+  return window != nullptr ? GetAncestor(window, GA_ROOT) : nullptr;
 }
 
 bool IsTopLevelWindow(HWND window) {
@@ -254,6 +262,10 @@ void WindowEventMonitor::ThreadMain() {
     UnhookWinEvent(hook);
   }
   foregroundHooks_.clear();
+  if (foregroundTimer_ != 0) {
+    KillTimer(nullptr, foregroundTimer_);
+    foregroundTimer_ = 0;
+  }
   hookThreadMonitor = nullptr;
 }
 
@@ -384,19 +396,49 @@ bool WindowEventMonitor::RegisterForegroundHooks() {
     return true;
   }
   const HookInstaller install = installer_ != nullptr ? installer_ : &InstallHook;
+  const auto abandon = [this]() {
+    // A partial registration could miss a switch, so none is kept.
+    for (const HWINEVENTHOOK registered : foregroundHooks_) {
+      UnhookWinEvent(registered);
+    }
+    foregroundHooks_.clear();
+    return false;
+  };
   for (const DWORD event : foregroundEvents_) {
     const HWINEVENTHOOK hook = install(event, event, 0, &WindowEventMonitor::HookProc);
     if (hook == nullptr) {
-      // A partial registration could miss a switch, so none is kept.
-      for (const HWINEVENTHOOK registered : foregroundHooks_) {
-        UnhookWinEvent(registered);
-      }
-      foregroundHooks_.clear();
-      return false;
+      return abandon();
     }
     foregroundHooks_.push_back(hook);
   }
+  // Windows can move the foreground without a notification, so the foreground
+  // is also sampled on this thread.
+  foregroundTimer_ = SetTimer(nullptr, 0, kForegroundPollMs, &WindowEventMonitor::ForegroundTimerProc);
+  if (foregroundTimer_ == 0) {
+    return abandon();
+  }
+  // Read after the hooks exist, so a switch between the two is counted rather than missed.
+  notifiedRoot_ = ForegroundRoot(ReadForeground());
+  polledRoot_ = notifiedRoot_;
   return true;
+}
+
+HWND WindowEventMonitor::ReadForeground() const {
+  return foregroundReader_ != nullptr ? foregroundReader_() : GetForegroundWindow();
+}
+
+void WindowEventMonitor::PollForeground() {
+  const HWND root = ForegroundRoot(ReadForeground());
+  if (root != polledRoot_) {
+    foregroundChanges_ += 1;
+    polledRoot_ = root;
+  }
+}
+
+void CALLBACK WindowEventMonitor::ForegroundTimerProc(HWND, UINT, UINT_PTR, DWORD) {
+  if (WindowEventMonitor* const monitor = hookThreadMonitor) {
+    monitor->PollForeground();
+  }
 }
 
 std::optional<std::uint64_t> WindowEventMonitor::ForegroundChanges() {
@@ -416,6 +458,7 @@ std::optional<std::uint64_t> WindowEventMonitor::ForegroundChanges() {
             // message delivered every queued notification first.
             MSG pending{};
             PeekMessageW(&pending, nullptr, kDrainMessage, kDrainMessage, PM_NOREMOVE);
+            PollForeground();
             *changes = foregroundChanges_;
           },
           kMarshalTimeoutMs)) {
@@ -439,7 +482,14 @@ void CALLBACK WindowEventMonitor::HookProc(HWINEVENTHOOK hook, DWORD event, HWND
 
 void WindowEventMonitor::OnWinEvent(HWINEVENTHOOK hook, DWORD event, HWND window, LONG objectId, LONG childId) {
   if (std::find(foregroundHooks_.begin(), foregroundHooks_.end(), hook) != foregroundHooks_.end()) {
-    foregroundChanges_ += 1;
+    // UI Automation invoking a child control raises a foreground event for the
+    // child, so only a change of top-level window counts. A notification without
+    // a window, such as a desktop switch, always counts.
+    const HWND root = ForegroundRoot(window);
+    if (root == nullptr || root != notifiedRoot_) {
+      foregroundChanges_ += 1;
+    }
+    notifiedRoot_ = root;
     return;
   }
   const auto owner = hookProcesses_.find(hook);

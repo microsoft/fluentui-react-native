@@ -217,8 +217,11 @@ transcript entry can be returned. Pre-mark text is excluded, untagged and
 foreign text is never returned, and a reset, replaced reader or detected
 desktop-context loss invalidates the mark. Any foreground or desktop switch
 the helper observes after the mark is a context loss, even when the fixture is
-back in the foreground by the read. The helper does not start the
-reader, open or focus its window, send it shortcuts, use the clipboard or
+back in the foreground by the read. Focus moving inside the fixture window is
+not a switch. Windows does not notify every foreground switch, so the helper
+also samples the foreground about every 16 ms; a switch away and back that is
+both shorter than that and not notified goes unseen. The helper does not start
+the reader, open or focus its window, send it shortcuts, use the clipboard or
 loopback audio, or modify the reader's settings. Captures from either reader
 share one desktop-wide reservation.
 
