@@ -10,6 +10,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <thread>
@@ -109,7 +110,18 @@ class WindowEventMonitor {
 
   json::Value Diagnostic(DWORD processId, std::size_t limit = kDiagnosticEventLimit) const;
 
+  // Counts the foreground and desktop switches of every application since the
+  // first call, which registers the hooks. Each call first has the hook thread
+  // deliver the notifications already queued for it, so a switch that
+  // completed before the call is counted. Returns nullopt when the hooks are
+  // not registered or the hook thread does not answer, so callers fail closed.
+  std::optional<std::uint64_t> ForegroundChanges();
+
   void UseHookInstallerForTesting(HookInstaller installer) { installer_ = installer; }
+  // Test seam: counts these events instead, so a self-test can raise one
+  // without announcing a foreground switch to assistive technology. Call
+  // before the first ForegroundChanges.
+  void UseForegroundEventsForTesting(std::vector<DWORD> events) { foregroundEvents_ = std::move(events); }
 
  private:
   struct Event {
@@ -146,6 +158,7 @@ class WindowEventMonitor {
   bool RunOnThread(std::function<void()> task, unsigned int timeoutMs);
   void RegisterHooks(DWORD processId);
   void UnhookProcess(DWORD processId);
+  bool RegisterForegroundHooks();
   void OnWinEvent(HWINEVENTHOOK hook, DWORD event, HWND window, LONG objectId, LONG childId);
   bool TakeKnownWindow(HWND window);
   void RememberWindow(HWND window, DWORD processId);
@@ -175,8 +188,11 @@ class WindowEventMonitor {
   // Only the hook thread touches these, so they need no lock.
   std::unordered_map<HWINEVENTHOOK, DWORD> hookProcesses_;
   std::unordered_map<DWORD, std::vector<HWINEVENTHOOK>> hooksByProcess_;
+  std::vector<HWINEVENTHOOK> foregroundHooks_;
+  std::uint64_t foregroundChanges_{0};
 
   HookInstaller installer_{nullptr};
+  std::vector<DWORD> foregroundEvents_{EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_DESKTOPSWITCH};
 };
 
 // A bounded journal of recent helper commands on the same monotonic clock as

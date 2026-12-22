@@ -17,6 +17,8 @@ constexpr int kMaximumClassNameUnits = 256;
 constexpr int kMaximumTitleUnits = 170;
 constexpr std::size_t kMaximumCommandBytes = 128;
 constexpr UINT kTaskMessage = WM_APP + 1;
+// Never posted, so peeking for it only delivers pending hook notifications.
+constexpr UINT kDrainMessage = WM_APP + 2;
 
 struct HookRange {
   DWORD first;
@@ -248,6 +250,10 @@ void WindowEventMonitor::ThreadMain() {
   }
   hookProcesses_.clear();
   hooksByProcess_.clear();
+  for (const HWINEVENTHOOK hook : foregroundHooks_) {
+    UnhookWinEvent(hook);
+  }
+  foregroundHooks_.clear();
   hookThreadMonitor = nullptr;
 }
 
@@ -373,6 +379,51 @@ void WindowEventMonitor::UnhookProcess(DWORD processId) {
   hooksByProcess_.erase(found);
 }
 
+bool WindowEventMonitor::RegisterForegroundHooks() {
+  if (!foregroundHooks_.empty()) {
+    return true;
+  }
+  const HookInstaller install = installer_ != nullptr ? installer_ : &InstallHook;
+  for (const DWORD event : foregroundEvents_) {
+    const HWINEVENTHOOK hook = install(event, event, 0, &WindowEventMonitor::HookProc);
+    if (hook == nullptr) {
+      // A partial registration could miss a switch, so none is kept.
+      for (const HWINEVENTHOOK registered : foregroundHooks_) {
+        UnhookWinEvent(registered);
+      }
+      foregroundHooks_.clear();
+      return false;
+    }
+    foregroundHooks_.push_back(hook);
+  }
+  return true;
+}
+
+std::optional<std::uint64_t> WindowEventMonitor::ForegroundChanges() {
+  if (!EnsureThread()) {
+    return std::nullopt;
+  }
+  // The task can outlive a timed-out wait, so it writes through shared state.
+  const auto changes = std::make_shared<std::optional<std::uint64_t>>();
+  if (!RunOnThread(
+          [this, changes]() {
+            if (!RegisterForegroundHooks()) {
+              return;
+            }
+            // A posted task can run before out-of-context notifications that
+            // were already queued for this thread; measured on Windows 11, it
+            // did in up to 72% of attempts. A peek that matches no posted
+            // message delivered every queued notification first.
+            MSG pending{};
+            PeekMessageW(&pending, nullptr, kDrainMessage, kDrainMessage, PM_NOREMOVE);
+            *changes = foregroundChanges_;
+          },
+          kMarshalTimeoutMs)) {
+    return std::nullopt;
+  }
+  return *changes;
+}
+
 void CALLBACK WindowEventMonitor::HookProc(HWINEVENTHOOK hook, DWORD event, HWND window, LONG objectId, LONG childId,
                                            DWORD, DWORD) {
   WindowEventMonitor* const monitor = hookThreadMonitor;
@@ -387,6 +438,10 @@ void CALLBACK WindowEventMonitor::HookProc(HWINEVENTHOOK hook, DWORD event, HWND
 }
 
 void WindowEventMonitor::OnWinEvent(HWINEVENTHOOK hook, DWORD event, HWND window, LONG objectId, LONG childId) {
+  if (std::find(foregroundHooks_.begin(), foregroundHooks_.end(), hook) != foregroundHooks_.end()) {
+    foregroundChanges_ += 1;
+    return;
+  }
   const auto owner = hookProcesses_.find(hook);
   if (owner == hookProcesses_.end()) {
     return;

@@ -58,7 +58,8 @@ contracts into the owning references and remove completed work here.
 
 [Infrastructure #4549](https://github.com/microsoft/fluentui-react-native/issues/4549)
 tracks the remaining work for [announcement capture](operations.md#announcements):
-invalidate NVDA marks across foreground loss and return, requalify the signed
+run the foreground-loss regression live with NVDA
+([#4550](https://github.com/microsoft/fluentui-react-native/issues/4550)), requalify the signed
 VoiceOver fixture, qualify the beta [Narrator Speech Recap](../native/windows/README.md#narrator-speech-recap)
 profile end to end at Narrator's integrity and beyond a local console session
 ([#4548](https://github.com/microsoft/fluentui-react-native/issues/4548)),

@@ -89,6 +89,7 @@ HWND mainWindow = nullptr;
 HWND statusLabel = nullptr;
 HWND dialogWindow = nullptr;
 int activations = 0;
+int announcementRequests = 0;
 int renames = 0;
 int stuckApplications = 0;
 int toolActivations = 0;
@@ -157,11 +158,15 @@ void SpeakFixtureName(HWND window) {
       })) {
     return;
   }
-  const std::wstring envelope = std::wstring(L"furnfixture ") + token + L" phrase Fixture ready!";
+  // Numbered, so a test can tell each request's speech from an earlier one's.
+  const std::wstring request = std::to_wstring(++announcementRequests);
+  const std::wstring envelope = std::wstring(L"furnfixture ") + token + L" phrase Fixture ready " + request + L"!";
   const HWND output = GetDlgItem(window, kAnnouncementOutput);
+  // Focus enters the output afresh on every request, so a reader announces it again.
+  if (GetFocus() == output) SetFocus(GetDlgItem(window, kAnnouncementButton));
   if (SetWindowTextW(output, envelope.c_str())) {
     SetFocus(output);
-    if (GetFocus() == output) SetStatus(L"Announcement requested");
+    if (GetFocus() == output) SetStatus(L"Announcement requested " + request);
   }
 }
 
