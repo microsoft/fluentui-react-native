@@ -223,7 +223,8 @@ also samples the foreground about every 16 ms; a switch away and back that is
 both shorter than that and not notified goes unseen. The helper does not start
 the reader, open or focus its window, send it shortcuts, use the clipboard or
 loopback audio, or modify the reader's settings. Captures from either reader
-share one desktop-wide reservation.
+share one desktop-wide reservation. If a newer tagged utterance is still being
+written, the helper waits instead of returning an earlier match.
 
 #### NVDA Speech Viewer
 

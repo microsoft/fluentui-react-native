@@ -356,7 +356,8 @@ std::wstring_view LatestTaggedPhrase(std::wstring_view appended, std::wstring_vi
 // Speech Recap appends each utterance as "\r<utterance>" with no terminator. An utterance is complete once the next
 // begins, and the last one only once the caller has seen the transcript stop growing. Narrator may precede the tagged
 // element with the exact target window context ("<title> window, ") when focus enters that window. Text that does not
-// start a new utterance changed one from before the mark, so the context is lost.
+// start a new utterance changed one from before the mark, so the context is lost. A newer tagged tail takes precedence
+// over an earlier complete match until the tail settles.
 std::optional<std::wstring_view> LatestRecapPhrase(std::wstring_view appended, std::wstring_view tag, bool lastComplete,
                                                    std::wstring_view windowContext) {
   if (appended.empty()) return std::wstring_view{};
@@ -366,12 +367,11 @@ std::optional<std::wstring_view> LatestRecapPhrase(std::wstring_view appended, s
   appended.remove_prefix(1);
   for (;;) {
     const auto end = appended.find(L'\r');
-    if (end == std::wstring_view::npos && !lastComplete) break;
     auto utterance = appended.substr(0, end);
     if (!windowContext.empty() && utterance.starts_with(windowContext)) utterance.remove_prefix(windowContext.size());
-    if (utterance.starts_with(tag) && utterance.size() > tag.size() &&
-        utterance.find(token, tag.size()) == std::wstring_view::npos) {
-      latest = utterance.substr(tag.size());
+    if (utterance.starts_with(tag) && utterance.find(token, tag.size()) == std::wstring_view::npos) {
+      const auto phrase = utterance.substr(tag.size());
+      latest = end == std::wstring_view::npos && !lastComplete ? std::wstring_view{} : phrase;
     }
     if (end == std::wstring_view::npos) break;
     appended.remove_prefix(end + 1);
@@ -622,6 +622,15 @@ void RunAnnouncementSelfTests(void (*check)(bool, const std::string&)) {
   check(LatestRecapPhrase(L"\rfurnfixture test phrase Last., button, ", tag, false, L"") == L"" &&
             LatestRecapPhrase(L"\rfurnfixture test phrase Last., button, ", tag, true, L"") == L"Last., button, ",
         "Narrator sampling counts the final utterance only once the transcript has stopped growing");
+  const auto pendingLatest =
+      LatestRecapPhrase(L"\rfurnfixture test phrase First., button, "
+                        L"\rfurnfixture test phrase Again!, button, ",
+                        tag, false, L"");
+  check(pendingLatest.has_value() && pendingLatest->empty() &&
+            LatestRecapPhrase(L"\rfurnfixture test phrase First., button, "
+                              L"\rfurnfixture test phrase Again!, button, ",
+                              tag, true, L"") == L"Again!, button, ",
+        "Narrator waits for the newest tagged utterance instead of returning an earlier match");
   check(LatestRecapPhrase(L"\rforeign furnfixture test phrase Leaked.\rfurnfixture another phrase Foreign."
                           L"\rfurnfixture test phrase token test repeated.\rfurnfixture test phrase ",
                           tag, true, L"") == L"",
