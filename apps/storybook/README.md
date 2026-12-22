@@ -35,7 +35,9 @@ See `agent-map.yaml` for the current command contract and paths.
 
 - macOS defaults to Fabric; `--paper` selects Paper. Run bundle before prep
   when CocoaPods must embed the bundle. Regenerate Pods/project with prep when
-  switching renderer.
+  switching renderer. Driver launches pass `--storybook-disable-dev-loading-view`
+  to suppress the Metro sheet before the embedded bundle loads. Interactive
+  launches without this argument keep the usual development UI.
 - Windows uses the generated RN Test App project.
 - Win32 uses the prebuilt REX Paper host. Bundle before run; building a native
   host is unsupported.
@@ -45,6 +47,19 @@ See `agent-map.yaml` for the current command contract and paths.
 
 Generated projects, Pods, manifests, reports, and build products are disposable.
 Change the owning config or source instead of generated output.
+
+## Visual capture
+
+`yarn visuals pack <run-id>` compares normalized static captures with the
+matching endpoint, renderer, architecture and scale. If the PNG hash differs,
+it tolerates one extra uniform padding row at the top or bottom and sparse
+antialiasing differences along opaque neutral edges. The latter must fit both
+0.2% of the crop and 32 pixels, with a total intensity difference of at most
+six black-to-white pixels. Color and alpha changes still require review.
+
+An equivalent capture keeps the existing baseline. The receipt records
+`unchanged` with the actual capture and previous hashes; raw evidence is not
+resized or rewritten. Motion samples do not use this comparison.
 
 ## Package guidance
 

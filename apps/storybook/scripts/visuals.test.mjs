@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
+import { sameVisual } from './visual-comparison.mjs';
 import { affected, plan, validateInventory } from './visuals.mjs';
 import { canPublish, destination, validatePng, visualComments } from '../../../.github/scripts/visual-review.mjs';
 
@@ -10,6 +11,58 @@ const families = new Map([
   ['components/menu-button', { name: 'menu-button', items }],
   ['components/field', { name: 'field', items }],
 ]);
+
+function crop(width = 80, height = 40) {
+  const data = Buffer.alloc(width * height * 4, 255);
+  const paint = (x, y, value) => data.fill(value, (y * width + x) * 4, (y * width + x) * 4 + 3);
+  for (let y = 10; y < 30; y++) {
+    paint(10, y, 32);
+    paint(11, y, 128);
+  }
+  return { data, info: { width, height }, paint };
+}
+
+test('packing accepts only a single extra padding row, on either edge, without resizing content', () => {
+  const original = crop();
+  const taller = crop(80, 41);
+  assert(sameVisual(original, taller));
+  taller.data.copyWithin(80 * 4, 0, original.data.length);
+  assert(sameVisual(taller, original));
+  taller.paint(10, 0, 0);
+  assert(!sameVisual(original, taller));
+  assert(!sameVisual(original, crop(80, 42)));
+  assert(!sameVisual(original, crop(81)));
+});
+
+test('sparse edge coverage can vary with crop rounding, but a changed stroke or fill is significant', () => {
+  const original = crop();
+  const next = crop(80, 41);
+  next.paint(11, 10, 119);
+  next.paint(11, 11, 35);
+  next.paint(12, 11, 32);
+  assert(sameVisual(original, next));
+  assert(sameVisual(next, original));
+  next.paint(40, 20, 254);
+  assert(!sameVisual(original, next));
+  next.paint(40, 20, 255);
+  for (let y = 10; y < 30; y++) next.paint(11, y, 127);
+  assert(!sameVisual(original, next));
+});
+
+test('preserves new marks, color and alpha changes, and sheet dimming', () => {
+  const original = crop();
+  const next = crop();
+  next.paint(12, 12, 32);
+  assert(!sameVisual(original, next));
+  next.paint(12, 12, 255);
+  const edge = (12 * 80 + 11) * 4;
+  next.data[edge]--;
+  assert(!sameVisual(original, next));
+  next.data[edge]++;
+  next.data[edge + 3]--;
+  assert(!sameVisual(original, next));
+  assert(!sameVisual(original, { ...original, data: original.data.map((v, i) => (i % 4 === 3 ? v : 199)) }));
+});
 
 test('selection follows composition, skips baseline-only changes and broadens shared edits', () => {
   const files = ['packages/agentic/components/src/components/button/button.ts'];

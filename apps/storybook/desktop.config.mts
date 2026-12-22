@@ -93,6 +93,7 @@ export default defineDesktopConfig({
     ],
     platformOptions: {
       macos: {
+        nativeDriver: { application: { arguments: ['--storybook-disable-dev-loading-view'] } },
         // Native smoke builds an instance-specific bundle. Test that bundle rather than starting a second, cold Metro build at launch.
         smoke: { native: { kind: 'macos' }, metro: false },
       },

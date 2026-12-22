@@ -37,7 +37,20 @@ end
 # react-native-test-app runs codegen before autolinking, so seed its clean-install input first.
 write_storybook_autolinking_config!(File.expand_path('..', __dir__))
 
-use_test_app!(:fabric_enabled => ENV.fetch('RCT_NEW_ARCH_ENABLED', '1') != '0', :bridgeless_enabled => false) do |target|
+def add_storybook_launch_settings(installer)
+  app = installer.aggregate_targets.flat_map(&:user_targets).find { |target| target.name == 'ReactTestApp' }
+  raise Pod::Informative, 'Missing Storybook application target' unless app
+
+  project = app.project
+  source = File.join(__dir__, 'StorybookLaunchSettings.m')
+  reference = project.files.find { |file| file.real_path.to_s == source } || project.main_group.new_file(source)
+  app.add_file_references([reference])
+  project.save
+end
+
+use_test_app!(:fabric_enabled => ENV.fetch('RCT_NEW_ARCH_ENABLED', '1') != '0',
+              :bridgeless_enabled => false,
+              :post_install => method(:add_storybook_launch_settings)) do |target|
   target.app do
     platform :osx, '14'
   end
