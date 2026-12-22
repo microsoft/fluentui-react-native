@@ -10,6 +10,7 @@
 
 #include <winrt/base.h>
 
+#include "inputauthority.h"
 #include "winsecurity.h"
 
 namespace furn {
@@ -46,5 +47,10 @@ class SpeechRecap {
 
 // The unavailable reason when no verified Recap window can be opened.
 const char* MissingSpeechRecap();
+
+// The reason MissingSpeechRecap reports once Narrator is known to run in this session. Narrator is a UI Access
+// application, so Windows starts it at high integrity for an administrator; UIPI then hides Recap's XAML content
+// from a lower-integrity UI Automation client, so that case is a permission failure rather than a setup mismatch.
+const char* RecapUnavailableReason(const ProcessIntegrity& reader, const ProcessIntegrity& helper);
 
 }  // namespace furn

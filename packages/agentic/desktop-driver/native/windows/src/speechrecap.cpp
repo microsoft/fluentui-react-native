@@ -162,6 +162,12 @@ std::optional<std::wstring> SpeechRecap::Text(ReadStatus* status) const {
   return transcript;
 }
 
+const char* RecapUnavailableReason(const ProcessIntegrity& reader, const ProcessIntegrity& helper) {
+  if (reader.known && helper.known && reader.level > helper.level) return "screen-reader-permission";
+  // Narrator runs here, but its Speech Recap is closed, minimized, duplicated or unverified.
+  return "screen-reader-profile-mismatch";
+}
+
 const char* MissingSpeechRecap() {
   DWORD helperSession = 0;
   const ScopedHandle processes(CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0));
@@ -174,8 +180,9 @@ const char* MissingSpeechRecap() {
     if (_wcsicmp(entry.szExeFile, kNarratorExecutable) != 0) continue;
     DWORD session = 0;
     if (!ProcessSession(entry.th32ProcessID, session)) return "screen-reader-permission";
-    // Narrator runs here, but its Speech Recap is closed, minimized, duplicated or unverified.
-    if (session == helperSession) return "screen-reader-profile-mismatch";
+    if (session == helperSession) {
+      return RecapUnavailableReason(ReadProcessIntegrity(entry.th32ProcessID), HelperIntegrity());
+    }
   } while (Process32NextW(processes.Get(), &entry));
   return GetLastError() == ERROR_NO_MORE_FILES ? "screen-reader-not-running" : "screen-reader-permission";
 }

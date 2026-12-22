@@ -627,6 +627,13 @@ void RunAnnouncementSelfTests(void (*check)(bool, const std::string&)) {
   check(!LatestRecapPhrase(L"continued earlier speech\rfurnfixture test phrase Late.", tag, true, L"").has_value() &&
             LatestRecapPhrase(L"", tag, true, L"") == L"",
         "Narrator sampling loses context when text extends an utterance from before the mark");
+  const ProcessIntegrity medium{true, SECURITY_MANDATORY_MEDIUM_RID, 0};
+  const ProcessIntegrity high{true, SECURITY_MANDATORY_HIGH_RID, 0};
+  check(std::string(RecapUnavailableReason(high, medium)) == "screen-reader-permission" &&
+            std::string(RecapUnavailableReason(medium, medium)) == "screen-reader-profile-mismatch" &&
+            std::string(RecapUnavailableReason(medium, high)) == "screen-reader-profile-mismatch" &&
+            std::string(RecapUnavailableReason(ProcessIntegrity{}, medium)) == "screen-reader-profile-mismatch",
+        "Narrator above the helper's integrity is a permission failure, not a Recap setup mismatch");
   check(IsCaptureId("b3c5642a-aaaa-4bbc-9d98-e23dbc864203") && !IsCaptureId("b3c5642a-aaaa-4bbc-9d98-e23dbc86420x"),
         "Windows capture IDs reject malformed values");
 }

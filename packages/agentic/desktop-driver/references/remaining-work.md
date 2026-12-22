@@ -60,7 +60,8 @@ contracts into the owning references and remove completed work here.
 tracks the remaining work for [announcement capture](operations.md#announcements):
 invalidate NVDA marks across foreground loss and return, requalify the signed
 VoiceOver fixture, qualify the beta [Narrator Speech Recap](../native/windows/README.md#narrator-speech-recap)
-profile beyond a local console session ([#4548](https://github.com/microsoft/fluentui-react-native/issues/4548)),
+profile end to end at Narrator's integrity and beyond a local console session
+([#4548](https://github.com/microsoft/fluentui-react-native/issues/4548)),
 and qualify protected
 WDIO and MCP consumers on real desktop endpoints. The current tagged fixtures
 do not establish renderer parity or general application capture.

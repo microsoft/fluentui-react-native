@@ -258,6 +258,14 @@ minimized, for the whole run and out of the way of the fixture. The fixture
 must be in the foreground during capture. Remote desktop sessions are not
 qualified.
 
+Narrator is a UI Access application, so for an administrator account under
+UAC, Windows starts it at high integrity. Windows (UIPI) then hides Recap's
+history from a lower-integrity UI Automation client and keeps a
+lower-integrity helper from taking the foreground back from Recap. Run the
+helper and its runner at Narrator's integrity: as a standard user, or elevated
+(as on a hosted CI image with UAC disabled). While Narrator runs above the
+helper's integrity, probe, mark and read report `screen-reader-permission`.
+
 Use the protected runner with
 `screenReader: { provider: 'narrator', locale: 'en-US', profile: 'furn-fixture-speech-recap-v1' }`.
 The helper reads the read-only `SpeechHistoryTextBox` of the single
@@ -272,7 +280,7 @@ entries) or restarting Narrator invalidates a mark. Reopen Recap before the
 test if its transcript exceeds 262,144 characters.
 
 With that desktop and Narrator provisioned, run the separately opted-in live
-contract:
+contract, from an elevated terminal on an administrator account:
 
 ```powershell
 $env:FURN_NATIVE_DRIVER_TEST = '1'
