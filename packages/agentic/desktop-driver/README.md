@@ -17,9 +17,10 @@ implemented capabilities, incomplete lifecycle guarantees, the latest
 per-endpoint qualification results, and measured token/latency results.
 
 **Screen-reader capture is a work in progress.** It is opt-in and limited to
-tagged synthetic fixtures: [NVDA Speech Viewer](native/windows/README.md#screen-reader-fixture-sampling)
-samples the latest phrase, while the [signed VoiceOver fixture voice](native/macos/README.md#voiceover-fixture-voice)
-supports ordered capture. Narrator and production application coverage are not
+tagged synthetic fixtures: [NVDA Speech Viewer](native/windows/README.md#nvda-speech-viewer)
+and beta [Narrator Speech Recap](native/windows/README.md#narrator-speech-recap) sample the latest phrase,
+while the [signed VoiceOver fixture voice](native/macos/README.md#voiceover-fixture-voice)
+supports ordered capture. Production application coverage is not
 qualified. See [remaining work](references/remaining-work.md#screen-reader-announcement-capture).
 
 Story providers use the existing `/storybook` subpath for `StoryProviderContext`,

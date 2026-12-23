@@ -10,6 +10,7 @@
 #include <string>
 
 #include "inputauthority.h"
+#include "speechrecap.h"
 #include "winsecurity.h"
 
 namespace furn {
@@ -23,6 +24,7 @@ constexpr wchar_t kTokenEnvironment[] = L"FURN_DESKTOP_WINDOWS_FIXTURE_TOKEN";
 constexpr std::wstring_view kFixturePrefix = L"furnfixture ";
 constexpr std::wstring_view kFixtureSuffix = L" phrase ";
 constexpr char kProfile[] = "furn-fixture-speech-viewer-v1";
+constexpr char kRecapProfile[] = "furn-fixture-speech-recap-v1";
 constexpr DWORD kViewerTimeoutMs = 75;
 constexpr std::size_t kMaxViewerChars = 16'384;
 constexpr ULONGLONG kLifetimeMs = 15'000;
@@ -157,6 +159,16 @@ bool IsForegroundTarget(ApplicationManager& applications, const Request& request
     return lease != nullptr && lease->id == request.lease && info.window == GetForegroundWindow();
   } catch (const HelperError&) {
     return false;
+  }
+}
+
+// The context Narrator speaks before an element when focus enters the target window.
+std::wstring NarratorWindowContext(ApplicationManager& applications, const Request& request) {
+  try {
+    const auto title = ReadWindowTitle(applications.RequireWindow(std::string(request.window)).window);
+    return title.empty() ? std::wstring() : title + L" window, ";
+  } catch (const HelperError&) {
+    return {};
   }
 }
 
@@ -341,6 +353,32 @@ std::wstring_view LatestTaggedPhrase(std::wstring_view appended, std::wstring_vi
   return latest;
 }
 
+// Speech Recap appends each utterance as "\r<utterance>" with no terminator. An utterance is complete once the next
+// begins, and the last one only once the caller has seen the transcript stop growing. Narrator may precede the tagged
+// element with the exact target window context ("<title> window, ") when focus enters that window. Text that does not
+// start a new utterance changed one from before the mark, so the context is lost. A newer tagged tail takes precedence
+// over an earlier complete match until the tail settles.
+std::optional<std::wstring_view> LatestRecapPhrase(std::wstring_view appended, std::wstring_view tag, bool lastComplete,
+                                                   std::wstring_view windowContext) {
+  if (appended.empty()) return std::wstring_view{};
+  if (appended.front() != L'\r') return std::nullopt;
+  const auto token = tag.substr(kFixturePrefix.size(), tag.size() - kFixturePrefix.size() - kFixtureSuffix.size());
+  std::wstring_view latest;
+  appended.remove_prefix(1);
+  for (;;) {
+    const auto end = appended.find(L'\r');
+    auto utterance = appended.substr(0, end);
+    if (!windowContext.empty() && utterance.starts_with(windowContext)) utterance.remove_prefix(windowContext.size());
+    if (utterance.starts_with(tag) && utterance.find(token, tag.size()) == std::wstring_view::npos) {
+      const auto phrase = utterance.substr(tag.size());
+      latest = end == std::wstring_view::npos && !lastComplete ? std::wstring_view{} : phrase;
+    }
+    if (end == std::wstring_view::npos) break;
+    appended.remove_prefix(end + 1);
+  }
+  return latest;
+}
+
 // Existence, not the signaled state, reserves the desktop. Expiry closes the
 // sole retained handle even when the owner sends no further commands.
 class Reservation {
@@ -380,8 +418,13 @@ class Reservation {
 }  // namespace
 
 struct WindowsAnnouncements::Mark {
-  std::string lease, capture, window, cursor;
-  Viewer viewer;
+  bool IsCurrent() const { return recap ? recap->IsCurrent() : viewer && viewer->IsCurrent(); }
+  std::optional<std::wstring> Text() const { return recap ? recap->Text() : viewer ? ViewerText(*viewer) : std::nullopt; }
+
+  std::string provider, lease, capture, window, cursor;
+  std::wstring windowContext;
+  std::optional<Viewer> viewer;
+  std::optional<SpeechRecap> recap;
   std::size_t start{0};
   Digest baseline{};
   ULONGLONG expires{0};
@@ -411,7 +454,7 @@ void WindowsAnnouncements::Cancel(const json::Value& params) noexcept {
   const auto* provider = reader == nullptr ? nullptr : reader->Find("provider");
   const auto* lease = params.Find("leaseId");
   const auto* capture = params.Find("captureId");
-  if (mark_ && provider != nullptr && provider->AsString() == "nvda" && lease != nullptr &&
+  if (mark_ && provider != nullptr && provider->AsString() == mark_->provider && lease != nullptr &&
       lease->AsString() == mark_->lease && capture != nullptr && capture->AsString() == mark_->capture) {
     Close();
   }
@@ -424,9 +467,10 @@ json::Value WindowsAnnouncements::Execute(std::string_view command, const json::
     Cancel(params);
     return json::Value::Null();
   }
-  if (request.provider != "nvda") return Unavailable("announcements-unsupported");
+  if (request.provider != "nvda" && request.provider != "narrator") return Unavailable("announcements-unsupported");
+  const bool narrator = request.provider == "narrator";
   const auto tag = FixtureTag();
-  if (request.profile != kProfile || request.locale != "en-US" || tag.empty()) {
+  if (request.profile != (narrator ? kRecapProfile : kProfile) || request.locale != "en-US" || tag.empty()) {
     return Unavailable("screen-reader-profile-mismatch");
   }
   if (!InteractiveDesktop() || !LeaseIsLive(applications, request)) {
@@ -435,11 +479,21 @@ json::Value WindowsAnnouncements::Execute(std::string_view command, const json::
   }
   token.ThrowIfCancelled();
   if (command == "announcementProbe") {
-    const auto viewer = OpenViewer();
-    if (!viewer) return Unavailable(MissingViewer());
-    const auto length = ViewerLength(viewer->text);
-    if (!length) return Unavailable("screen-reader-permission");
-    if (*length > kMaxViewerChars) return Unavailable("screen-reader-profile-mismatch");
+    if (narrator) {
+      const auto recap = SpeechRecap::Open();
+      if (!recap) return Unavailable(MissingSpeechRecap());
+      auto status = SpeechRecap::ReadStatus::Failed;
+      if (!recap->Text(&status)) {
+        return Unavailable(status == SpeechRecap::ReadStatus::TooLarge ? "screen-reader-profile-mismatch"
+                                                                       : "screen-reader-permission");
+      }
+    } else {
+      const auto viewer = OpenViewer();
+      if (!viewer) return Unavailable(MissingViewer());
+      const auto length = ViewerLength(viewer->text);
+      if (!length) return Unavailable("screen-reader-permission");
+      if (*length > kMaxViewerChars) return Unavailable("screen-reader-profile-mismatch");
+    }
     auto result = Available();
     auto modes = json::Value::Array();
     modes.Append(json::Value::String("latest"));
@@ -457,13 +511,21 @@ json::Value WindowsAnnouncements::Execute(std::string_view command, const json::
       return Unavailable("screen-reader-busy");
     }
     Close();
-    auto viewer = OpenViewer();
-    if (!viewer) return Unavailable(MissingViewer());
     auto mark = std::make_unique<Mark>();
+    if (narrator) {
+      mark->recap = SpeechRecap::Open();
+      if (!mark->recap) return Unavailable(MissingSpeechRecap());
+    } else {
+      mark->viewer = OpenViewer();
+      if (!mark->viewer) return Unavailable(MissingViewer());
+    }
     mark->expires = GetTickCount64() + kLifetimeMs;
     if (const char* reason = mark->reservation.Acquire()) return Unavailable(reason);
-    const auto text = ViewerText(*viewer);
-    if (!text || (!text->empty() && text->back() != L'\n' && text->back() != L'\r')) {
+    const auto text = mark->Text();
+    // Speech Viewer lines end with a newline; Speech Recap utterances each begin with a carriage return.
+    const bool aligned = text && (text->empty() || (narrator ? text->front() == L'\r'
+                                                             : text->back() == L'\n' || text->back() == L'\r'));
+    if (!aligned) {
       return Unavailable("screen-reader-context-lost");
     }
     const auto digest = Fingerprint(*text);
@@ -473,7 +535,8 @@ json::Value WindowsAnnouncements::Execute(std::string_view command, const json::
     token.ThrowIfCancelled();
     mark->baseline = *digest;
     mark->start = text->size();
-    mark->viewer = std::move(*viewer);
+    mark->provider = request.provider;
+    if (narrator) mark->windowContext = NarratorWindowContext(applications, request);
     mark->lease = request.lease;
     mark->capture = request.capture;
     mark->window = request.window;
@@ -483,26 +546,40 @@ json::Value WindowsAnnouncements::Execute(std::string_view command, const json::
     mark_ = std::move(mark);
     return result;
   }
-  if (!mark_ || mark_->lease != request.lease || mark_->window != request.window ||
-      mark_->capture != request.capture || mark_->cursor != request.cursor) {
+  if (!mark_ || mark_->provider != request.provider || mark_->lease != request.lease ||
+      mark_->window != request.window || mark_->capture != request.capture || mark_->cursor != request.cursor) {
     return Unavailable("announcement-mark-expired");
   }
   const auto mark = std::move(mark_);
   const Deadline deadline(request.waitMs);
   const auto contextIsCurrent = [&]() {
-    return IsForegroundTarget(applications, request) && InteractiveDesktop() && mark->viewer.IsCurrent();
+    return IsForegroundTarget(applications, request) && InteractiveDesktop() && mark->IsCurrent();
   };
+  std::optional<std::size_t> previousSize;
+  bool finalPoll = false;
   for (;;) {
     token.ThrowIfCancelled();
     if (GetTickCount64() >= mark->expires) return Unavailable("announcement-mark-expired");
     if (!contextIsCurrent()) return Unavailable("screen-reader-context-lost");
-    const auto text = ViewerText(mark->viewer);
+    const auto text = mark->Text();
     if (!text || text->size() < mark->start ||
         Fingerprint(std::wstring_view(*text).substr(0, mark->start)) != mark->baseline) {
       return Unavailable("screen-reader-context-lost");
     }
-    const auto phrase = LatestTaggedPhrase(std::wstring_view(*text).substr(mark->start), tag);
-    if (!phrase.empty() || deadline.Expired()) {
+    const auto appended = std::wstring_view(*text).substr(mark->start);
+    std::wstring_view phrase;
+    // Recap's last utterance counts once a poll interval passes without growth; the deadline allows one more poll.
+    bool settled = true;
+    if (mark->recap) {
+      settled = previousSize == text->size();
+      previousSize = text->size();
+      const auto latest = LatestRecapPhrase(appended, tag, settled, mark->windowContext);
+      if (!latest) return Unavailable("screen-reader-context-lost");
+      phrase = *latest;
+    } else {
+      phrase = LatestTaggedPhrase(appended, tag);
+    }
+    if (!phrase.empty() || (deadline.Expired() && (settled || finalPoll))) {
       token.ThrowIfCancelled();
       if (GetTickCount64() >= mark->expires) return Unavailable("announcement-mark-expired");
       if (!contextIsCurrent()) return Unavailable("screen-reader-context-lost");
@@ -512,6 +589,7 @@ json::Value WindowsAnnouncements::Execute(std::string_view command, const json::
       if (utf8.size() > request.maxBytes) return Sample("overflow");
       return Sample("sampled", std::move(utf8));
     }
+    finalPoll = deadline.Expired();
     token.Wait(20);
   }
 }
@@ -530,6 +608,41 @@ void RunAnnouncementSelfTests(void (*check)(bool, const std::string&)) {
         "NVDA sampling excludes foreign, embedded and unfinished lines");
   check(Fingerprint(L"same").has_value() && Fingerprint(L"same") != Fingerprint(L"reset"),
         "NVDA freshness fingerprint detects a replaced transcript prefix");
+  check(LatestRecapPhrase(L"\rUnrelated, button, \rfurnfixture test phrase First., button, "
+                          L"\rfurnfixture test phrase Again!, button, \rOther window, ",
+                          tag, false, L"") == L"Again!, button, ",
+        "Narrator sampling returns only the latest matching utterance that another has followed");
+  check(LatestRecapPhrase(L"\rfurnfixture test phrase Last., button, ", tag, false, L"") == L"" &&
+            LatestRecapPhrase(L"\rfurnfixture test phrase Last., button, ", tag, true, L"") == L"Last., button, ",
+        "Narrator sampling counts the final utterance only once the transcript has stopped growing");
+  const auto pendingLatest =
+      LatestRecapPhrase(L"\rfurnfixture test phrase First., button, "
+                        L"\rfurnfixture test phrase Again!, button, ",
+                        tag, false, L"");
+  check(pendingLatest.has_value() && pendingLatest->empty() &&
+            LatestRecapPhrase(L"\rfurnfixture test phrase First., button, "
+                              L"\rfurnfixture test phrase Again!, button, ",
+                              tag, true, L"") == L"Again!, button, ",
+        "Narrator waits for the newest tagged utterance instead of returning an earlier match");
+  check(LatestRecapPhrase(L"\rforeign furnfixture test phrase Leaked.\rfurnfixture another phrase Foreign."
+                          L"\rfurnfixture test phrase token test repeated.\rfurnfixture test phrase ",
+                          tag, true, L"") == L"",
+        "Narrator sampling excludes foreign, embedded and empty utterances");
+  check(LatestRecapPhrase(L"\rTarget window, furnfixture test phrase Entered., button, ", tag, true, L"Target window, ") ==
+                L"Entered., button, " &&
+            LatestRecapPhrase(L"\rOther window, furnfixture test phrase Elsewhere., button, ", tag, true,
+                              L"Target window, ") == L"",
+        "Narrator sampling accepts only the exact target window context before the tagged element");
+  check(!LatestRecapPhrase(L"continued earlier speech\rfurnfixture test phrase Late.", tag, true, L"").has_value() &&
+            LatestRecapPhrase(L"", tag, true, L"") == L"",
+        "Narrator sampling loses context when text extends an utterance from before the mark");
+  const ProcessIntegrity medium{true, SECURITY_MANDATORY_MEDIUM_RID, 0};
+  const ProcessIntegrity high{true, SECURITY_MANDATORY_HIGH_RID, 0};
+  check(std::string(RecapUnavailableReason(high, medium)) == "screen-reader-permission" &&
+            std::string(RecapUnavailableReason(medium, medium)) == "screen-reader-profile-mismatch" &&
+            std::string(RecapUnavailableReason(medium, high)) == "screen-reader-profile-mismatch" &&
+            std::string(RecapUnavailableReason(ProcessIntegrity{}, medium)) == "screen-reader-profile-mismatch",
+        "Narrator above the helper's integrity is a permission failure, not a Recap setup mismatch");
   check(IsCaptureId("b3c5642a-aaaa-4bbc-9d98-e23dbc864203") && !IsCaptureId("b3c5642a-aaaa-4bbc-9d98-e23dbc86420x"),
         "Windows capture IDs reject malformed values");
 }
