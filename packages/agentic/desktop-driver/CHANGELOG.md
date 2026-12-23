@@ -1,5 +1,18 @@
 # @fluentui-react-native/desktop-driver
 
+## 0.5.8
+
+### Patch Changes
+
+- 640d77d: Windows NVDA and Narrator announcement marks now end when the foreground or desktop switches after the mark, even if the fixture is back in the foreground before the read.
+- 0d86990: Sign the opt-in macOS VoiceOver fixture helper and voice extension for the same App Group. Local macOS testing can use a group scoped to the signing team without provisioning profiles; the registered group uses one profile per bundle.
+- 0d86990: Add the shared screen reader capture contract, protected WDIO and MCP reads, and per-endpoint and per-reader speech snapshots. Release interrupted captures without requiring session deletion. Native providers must be implemented and qualified separately.
+- a743da9: Add beta, latest-only Narrator announcement sampling for tagged Windows desktop fixtures. The helper reads Narrator's own Speech Recap through UI Automation, and the documentation covers the required reader profile. When Narrator runs at a higher integrity level than the helper, as it does for administrator accounts, the helper reports `screen-reader-permission`.
+- 0d86990: Add opt-in, latest-only NVDA announcement sampling for tagged Windows desktop fixtures. Document the required reader profile and that Narrator remains unsupported.
+- 0d86990: Add an opt-in macOS VoiceOver fixture voice and protected, ordered capture for tagged synthetic announcements. Normal helper builds and the system voice are unchanged.
+- 380eaca: Use the full themed story canvas for selected native captures on constrained desktops and wait for stable layout while preserving normal Storybook chrome and startup verification.
+  Release temporary macOS accessibility records after element searches so repeated preview changes do not exhaust the helper's handle table.
+
 ## 0.5.7
 
 ### Patch Changes
