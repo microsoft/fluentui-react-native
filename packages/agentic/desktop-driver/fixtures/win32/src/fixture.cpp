@@ -59,6 +59,7 @@ constexpr int kToolButton = 1012;
 constexpr int kPassiveControl = 1013;
 constexpr int kAnnouncementButton = 1014;
 constexpr int kAnnouncementOutput = 1015;
+constexpr int kAnnouncementAlternateOutput = 1016;
 constexpr int kMenuIncrement = 2001;
 constexpr int kMenuExit = 2002;
 constexpr int kMenuAbout = 2003;
@@ -89,6 +90,7 @@ HWND mainWindow = nullptr;
 HWND statusLabel = nullptr;
 HWND dialogWindow = nullptr;
 int activations = 0;
+int announcementRequests = 0;
 int renames = 0;
 int stuckApplications = 0;
 int toolActivations = 0;
@@ -157,11 +159,16 @@ void SpeakFixtureName(HWND window) {
       })) {
     return;
   }
-  const std::wstring envelope = std::wstring(L"furnfixture ") + token + L" phrase Fixture ready!";
-  const HWND output = GetDlgItem(window, kAnnouncementOutput);
+  // Numbered, so a test can tell each request's speech from an earlier one's.
+  const std::wstring request = std::to_wstring(++announcementRequests);
+  const std::wstring envelope = std::wstring(L"furnfixture ") + token + L" phrase Fixture ready " + request + L"!";
+  // Successive requests use different outputs. UI Automation focuses the button before invoking it, and Narrator says
+  // nothing when focus passes through the button back to the element it last announced.
+  const HWND output =
+      GetDlgItem(window, announcementRequests % 2 == 1 ? kAnnouncementOutput : kAnnouncementAlternateOutput);
   if (SetWindowTextW(output, envelope.c_str())) {
     SetFocus(output);
-    if (GetFocus() == output) SetStatus(L"Announcement requested");
+    if (GetFocus() == output) SetStatus(L"Announcement requested " + request);
   }
 }
 
@@ -505,7 +512,9 @@ void CreateMainControls(HWND window) {
   if (options.announcements) {
     AddChild(window, L"BUTTON", L"Request fixture announcement", WS_TABSTOP | BS_PUSHBUTTON, kAnnouncementButton, 10,
              220, 220, 28);
-    AddChild(window, L"BUTTON", L"Fixture output", WS_TABSTOP | BS_PUSHBUTTON, kAnnouncementOutput, 10, 252, 440, 26);
+    AddChild(window, L"BUTTON", L"Fixture output", WS_TABSTOP | BS_PUSHBUTTON, kAnnouncementOutput, 10, 252, 215, 26);
+    AddChild(window, L"BUTTON", L"Fixture output", WS_TABSTOP | BS_PUSHBUTTON, kAnnouncementAlternateOutput, 235, 252,
+             215, 26);
   }
 }
 

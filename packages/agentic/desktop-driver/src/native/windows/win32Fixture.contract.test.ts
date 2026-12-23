@@ -25,10 +25,11 @@ const captureTest = windowsContractTest('capture');
 const nvdaTest = process.env.FURN_NATIVE_DRIVER_NVDA_TEST === '1' ? windowsTest : test.skip;
 const narratorTest = process.env.FURN_NATIVE_DRIVER_NARRATOR_TEST === '1' ? windowsTest : test.skip;
 
-// Each reader samples its own transcript under an operator-provisioned profile; the fixture speaks the same phrase.
+// Each reader samples its own transcript under an operator-provisioned profile. The fixture numbers the phrase of each
+// request, and the pattern captures that number.
 const fixtureReaders = {
-  nvda: { profile: 'furn-fixture-speech-viewer-v1', other: 'narrator', phrase: /^Fixture ready!(?: {2}button)?$/ },
-  narrator: { profile: 'furn-fixture-speech-recap-v1', other: 'nvda', phrase: /^Fixture ready!, button, $/ },
+  nvda: { profile: 'furn-fixture-speech-viewer-v1', other: 'narrator', phrase: /^Fixture ready (\d+)!(?: {2}button)?$/ },
+  narrator: { profile: 'furn-fixture-speech-recap-v1', other: 'nvda', phrase: /^Fixture ready (\d+)!, button, $/ },
 } as const;
 
 const megabyte = 1024 * 1024;
@@ -155,7 +156,10 @@ async function sampleFixtureAnnouncement(provider: keyof typeof fixtureReaders):
   }
   const reader = fixtureReaders[provider];
   const session = await FixtureSession.start(`${provider}-announcement`, { args: ['--announcements', '1'], onscreen: true });
+  let other: FixtureSession | undefined;
   try {
+    // A second verified window that the foreground can move to between a mark and its read.
+    other = await FixtureSession.start(`${provider}-announcement-other`, { args: ['--announcements', '1'], onscreen: true });
     await session.call('activate', { windowId: session.main.id });
     const context = { leaseId: session.lease.id, screenReader: { provider, locale: 'en-US', profile: reader.profile } };
     expect(await session.call('announcementProbe', context)).toEqual({ available: true, modes: ['latest'] });
@@ -170,17 +174,27 @@ async function sampleFixtureAnnouncement(provider: keyof typeof fixtureReaders):
       return required(marked.cursor, 'announcement cursor');
     };
     const read = (fixture: FixtureSession, cursor: string, waitMs: number) =>
-      fixture.call('announcementRead', { ...capture, cursor, maxEntries: 4, maxBytes: 128, waitMs });
+      fixture.call<{ phrases?: string[] }>('announcementRead', { ...capture, cursor, maxEntries: 4, maxBytes: 128, waitMs });
+    const requested = (request: number) =>
+      waitFor(`the fixture to focus its tagged control for request ${request}`, async () => {
+        return (await session.status()) === `Announcement requested ${request}`;
+      });
+    // Only the phrase of this request counts, so speech left over from an earlier request cannot pass for it.
+    const sampled = async (cursor: string, request: number) => {
+      const result = await read(session, cursor, 4000);
+      expect(result).toEqual({
+        available: true,
+        complete: false,
+        phrases: [expect.stringMatching(reader.phrase)],
+        truncation: 'sampled',
+      });
+      expect(reader.phrase.exec(result.phrases?.[0] ?? '')?.[1]).toBe(String(request));
+    };
 
     const cursor = await mark(session);
     await session.press(announcement);
-    await waitFor('the fixture to focus its tagged control', async () => (await session.status()) === 'Announcement requested');
-    expect(await read(session, cursor, 4000)).toEqual({
-      available: true,
-      complete: false,
-      phrases: [expect.stringMatching(reader.phrase)],
-      truncation: 'sampled',
-    });
+    await requested(1);
+    await sampled(cursor, 1);
     expect(await read(session, cursor, 0)).toEqual({ available: false, reason: 'announcement-mark-expired' });
     expect(await read(session, await mark(session), 100)).toEqual({
       available: true,
@@ -188,7 +202,34 @@ async function sampleFixtureAnnouncement(provider: keyof typeof fixtureReaders):
       phrases: [],
       truncation: 'deadline',
     });
+
+    // The foreground leaves and returns before the fixture speaks again. The mark must not survive the switch, so the
+    // fresh tagged phrase is not returned for it. Windows does not always notify a switch, so the other window stays in
+    // front long enough for the helper to sample it.
+    const interrupted = await mark(session);
+    await other.call('activate', { windowId: other.main.id });
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await session.call('activate', { windowId: session.main.id });
+    await session.press(announcement);
+    await requested(2);
+    expect(await read(session, interrupted, 4000)).toEqual({ available: false, reason: 'screen-reader-context-lost' });
+    expect(await read(session, interrupted, 0)).toEqual({ available: false, reason: 'announcement-mark-expired' });
+
+    // The reader can speak request 2 after its mark was lost. A settling mark takes that speech, if any, so the fresh
+    // mark below sees only the request made after it.
+    const settled = await read(session, await mark(session), 4000);
+    expect(settled).toMatchObject({ available: true });
+    if (settled.phrases?.length) {
+      expect(reader.phrase.exec(settled.phrases[0])?.[1]).toBe('2');
+    }
+
+    // A new mark still samples, and only the request made after it.
+    const fresh = await mark(session);
+    await session.press(announcement);
+    await requested(3);
+    await sampled(fresh, 3);
   } finally {
+    await other?.dispose();
     await session.dispose();
   }
 }

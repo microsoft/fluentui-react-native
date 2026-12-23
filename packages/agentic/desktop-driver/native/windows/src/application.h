@@ -115,6 +115,10 @@ class ApplicationManager {
   // Receives each tracked window close once, on the event thread.
   void SetWindowClosedPublisher(std::function<void(const std::string&)> publisher);
 
+  // Foreground and desktop switches observed in the session; see
+  // WindowEventMonitor::ForegroundChanges.
+  std::optional<std::uint64_t> ForegroundChanges() { return windowEvents_.ForegroundChanges(); }
+
   // Test seams: adopt a window of this process as an attached lease so the real
   // lease paths run against windows the self-test creates, and reach the
   // monitor to inject notifications.

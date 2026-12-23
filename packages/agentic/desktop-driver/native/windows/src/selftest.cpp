@@ -1302,6 +1302,78 @@ void TestWindowEventRegistration() {
         "refusing the lifetime hook ends close detection and reports the refusal");
 }
 
+HWINEVENTHOOK RefuseDesktopSwitchHooks(DWORD first, DWORD last, DWORD processId, WINEVENTPROC callback) {
+  return first == EVENT_SYSTEM_DESKTOPSWITCH ? RefuseHook() : InstallRealHook(first, last, processId, callback);
+}
+
+// The foreground that monitor self-tests sample instead of the real one, so a test controls every switch.
+std::atomic<HWND> sampledForeground{nullptr};
+
+HWND SampledForeground() {
+  return sampledForeground.load();
+}
+
+void TestForegroundChanges() {
+  WindowEventMonitor refused;
+  refused.UseHookInstallerForTesting(&RefuseAllHooks);
+  Check(!refused.ForegroundChanges().has_value(), "foreground switches are unknown when their hooks are refused");
+
+  WindowEventMonitor partial;
+  partial.UseHookInstallerForTesting(&RefuseDesktopSwitchHooks);
+  const bool partialUnknown = !partial.ForegroundChanges().has_value();
+  partial.UseHookInstallerForTesting(nullptr);
+  Check(partialUnknown && partial.ForegroundChanges().has_value(),
+        "a partial foreground registration is not kept, and a later count registers every hook");
+
+  // A private OEM event stands in for a switch, so assistive technology sees no foreground change.
+  constexpr DWORD kStandIn = EVENT_OEM_DEFINED_END;
+  WindowThread windows;
+  const HWND first = windows.Create(L"FurnSelfTestForeground", L"Foreground stand-in");
+  const HWND second = windows.Create(L"FurnSelfTestForeground", L"Second foreground stand-in");
+  const HWND child = first != nullptr ? windows.CreateChild(first, L"BUTTON", L"Child stand-in", 1) : nullptr;
+  sampledForeground = nullptr;
+  WindowEventMonitor monitor;
+  monitor.UseForegroundEventsForTesting({kStandIn});
+  monitor.UseForegroundReaderForTesting(&SampledForeground);
+  const auto initial = monitor.ForegroundChanges();
+  int missed = 0;
+  for (std::uint64_t raised = 1; initial && first != nullptr && second != nullptr && raised <= 200; raised += 1) {
+    NotifyWinEvent(kStandIn, raised % 2 == 1 ? first : second, OBJID_WINDOW, CHILDID_SELF);
+    if (monitor.ForegroundChanges() != *initial + raised) {
+      missed += 1;
+    }
+  }
+  Check(initial.has_value() && first != nullptr && second != nullptr && missed == 0,
+        "every switch raised before a foreground count is included in it");
+
+  NotifyWinEvent(kStandIn, first, OBJID_WINDOW, CHILDID_SELF);
+  const auto within = monitor.ForegroundChanges();
+  NotifyWinEvent(kStandIn, child, OBJID_WINDOW, CHILDID_SELF);
+  NotifyWinEvent(kStandIn, first, OBJID_WINDOW, CHILDID_SELF);
+  Check(within.has_value() && child != nullptr && monitor.ForegroundChanges() == within,
+        "a foreground notification for a window inside the current top-level window is not a switch");
+
+  // No notification reaches this monitor, so only sampling can see these switches.
+  sampledForeground = first;
+  WindowEventMonitor sampled;
+  sampled.UseForegroundEventsForTesting({kStandIn});
+  sampled.UseForegroundReaderForTesting(&SampledForeground);
+  const auto quiet = sampled.ForegroundChanges();
+  sampledForeground = child;
+  const auto inside = sampled.ForegroundChanges();
+  sampledForeground = second;
+  const auto away = sampled.ForegroundChanges();
+  Check(quiet && inside == quiet && away == *quiet + 1,
+        "a foreground switch without a notification is counted, and focus inside the window is not");
+
+  sampledForeground = first;
+  std::this_thread::sleep_for(std::chrono::milliseconds(200));
+  sampledForeground = second;
+  Check(away && sampled.ForegroundChanges() == *away + 2,
+        "a switch away and back between two counts is sampled while it lasts");
+  sampledForeground = nullptr;
+}
+
 void TestWindowCloseWithoutEvents() {
   WindowThread windows;
   const HWND window = windows.Create(L"FurnSelfTestPolling", L"Polling window");
@@ -4192,6 +4264,7 @@ int RunSelfTest() {
   TestWindowEventLog();
   TestWindowEventPublisher();
   TestWindowEventRegistration();
+  TestForegroundChanges();
   TestWindowCloseWithoutEvents();
   TestLeaseRegistrationFailure();
   TestAttachedCloseKeepsQuarantine();

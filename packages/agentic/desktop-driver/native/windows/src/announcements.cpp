@@ -427,6 +427,7 @@ struct WindowsAnnouncements::Mark {
   std::optional<SpeechRecap> recap;
   std::size_t start{0};
   Digest baseline{};
+  std::uint64_t foregroundChanges{0};
   ULONGLONG expires{0};
   Reservation reservation;
 };
@@ -521,6 +522,11 @@ json::Value WindowsAnnouncements::Execute(std::string_view command, const json::
     }
     mark->expires = GetTickCount64() + kLifetimeMs;
     if (const char* reason = mark->reservation.Acquire()) return Unavailable(reason);
+    // Counted before the baseline, so any later switch loses the context even
+    // when the target is back in the foreground by the read.
+    const auto foreground = applications.ForegroundChanges();
+    if (!foreground) return Unavailable("screen-reader-context-lost");
+    mark->foregroundChanges = *foreground;
     const auto text = mark->Text();
     // Speech Viewer lines end with a newline; Speech Recap utterances each begin with a carriage return.
     const bool aligned = text && (text->empty() || (narrator ? text->front() == L'\r'
@@ -553,7 +559,8 @@ json::Value WindowsAnnouncements::Execute(std::string_view command, const json::
   const auto mark = std::move(mark_);
   const Deadline deadline(request.waitMs);
   const auto contextIsCurrent = [&]() {
-    return IsForegroundTarget(applications, request) && InteractiveDesktop() && mark->IsCurrent();
+    return IsForegroundTarget(applications, request) && InteractiveDesktop() && mark->IsCurrent() &&
+           applications.ForegroundChanges() == mark->foregroundChanges;
   };
   std::optional<std::size_t> previousSize;
   bool finalPoll = false;
