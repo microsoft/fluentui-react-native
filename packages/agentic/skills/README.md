@@ -3,6 +3,7 @@
 Portable, task-oriented workflows for Copilot CLI, Codex, and Claude:
 
 - `furn-choose-packages`
+- `furn-assess-component`
 - `furn-component-authoring`
 - `furn-component-contract-authoring`
 - `furn-desktop-testing`

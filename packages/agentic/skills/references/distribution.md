@@ -9,7 +9,7 @@ owner_paths:
 
 ## Ownership
 
-The four public workflows, shared portable references, and reviewed catalog are
+The public workflows, shared portable references, and reviewed catalog are
 authored and tracked inside this package. They ship byte-for-byte, without
 export-time path rewriting or copies from the repository knowledge base.
 Generation writes only root discovery adapters, plugin manifests, license, and
@@ -57,7 +57,7 @@ Do not install both targets for the same host: Copilot can discover multiple
 locations. The installer does not configure hooks, global settings, MCP, or
 client permissions. Review the copied guidance before trusting it.
 
-For a clean consumer, check all four discovered names, the activated file
+For a clean consumer, check all catalogued skill names, the activated file
 location, and shared reference reads. Separate static discovery from model
 invocation and from actual native qualification. Qualify plugin manifests,
 client versions, and claimed operating systems explicitly; no universal

@@ -56,6 +56,7 @@ Classify the change with the [classification guide](references/agents/components
 | Agentic contract-only or contract-feasibility work                                  | [furn-component-contract-authoring](packages/agentic/skills/skills/furn-component-contract-authoring/SKILL.md) |
 | Fix or maintain an existing v0 or v1 component (not native-core `/legacy`)          | [maintain-v0-v1-component](.github/skills/maintain-v0-v1-component/SKILL.md)                                   |
 | Review a component change of any generation                                         | [review-component](.github/skills/review-component/SKILL.md)                                                   |
+| Assess the ship readiness of a public component or primitive                        | [furn-assess-component](packages/agentic/skills/skills/furn-assess-component/SKILL.md)                         |
 | Native component, TurboModule, service, codegen, or a native-core `/legacy` wrapper | [implement-native-component](.github/skills/implement-native-component/SKILL.md)                               |
 | Cross-component agentic extraction or dependency direction                          | [agentic-component-optimization](.github/skills/agentic-component-optimization/SKILL.md)                       |
 | Desktop test configuration, execution, reporting, helpers, or CI                    | [furn-desktop-testing](packages/agentic/skills/skills/furn-desktop-testing/SKILL.md)                           |

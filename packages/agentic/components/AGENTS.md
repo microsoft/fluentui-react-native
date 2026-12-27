@@ -20,6 +20,7 @@ Read the [user guide](README.md), then select the narrowest topic in the [refere
 | Shared helpers, dependencies, or cross-component extraction             | [Source boundaries](references/source-boundaries.md)                                         |
 | Commands, source ownership, or open work                                | [Contributing](references/contributing.md) or [remaining work](references/remaining-work.md) |
 
+Ship-readiness assessments use `furn-assess-component` and the [readiness policy](references/readiness.md).
 Implementation and planning use the `furn-component-authoring` skill, contracts use the
 `furn-component-contract-authoring` skill, cross-component extraction uses the `agentic-component-optimization`
 skill, and reviews use the `review-component` skill. Focus work starts with `focus.common`,
@@ -27,6 +28,21 @@ then `focus.windows-win32` or `focus.macos`, indexed in `@fluentui-react-native/
 V1 Win32 is the behavioral baseline for both Windows
 endpoints. Native views, codegen, or registration use the `implement-native-component` skill. Storybook application,
 Metro, bundle, or CocoaPods work follows `apps/storybook/AGENTS.md`.
+
+## Readiness evidence in this repository
+
+Use one assessor (recommended: Astra 6.3, high reasoning, default context). Confirm the public export;
+not every Overview family is a readiness item. Run independent queries directly from the root in parallel:
+
+- Source: `yarn evidence --family components/button --kind requirement --detail agent`. Use `--kind file`
+  for fixture discovery. Both skip image decoding.
+- Receipts: `yarn evidence --story-family components-button --run <run.json> --detail agent`. Substitute the
+  observed story family; repeat `--run` for each job. Use `--job-index <jobs.json>` for verified job mappings.
+  Read `provenance.jobs` before grouped cases. Drill down with `--lane` or `--case` only for gaps.
+
+Use `repository.evidence` for other filters, `repository.evidence-desktop` for receipt interpretation and
+`repository.evidence-inventory` for inventory questions. Only for visual signoff, follow
+[scoped visual review](references/readiness.md#record-a-scoped-visual-review).
 
 ## Invariants
 

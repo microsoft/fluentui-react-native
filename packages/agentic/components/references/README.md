@@ -10,6 +10,7 @@ owner_paths:
 | ID                                                       | Document                                                     | Read when                                                                       |
 | -------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------- |
 | `components.higher-order-components`                     | [Higher-order components](higher-order-components.md)        | Adding or changing a component under `src/components`, or its focus visuals     |
+| `components.readiness`                                   | [Ship readiness](readiness.md)                               | Assessing a public item, interpreting levels, or recording evidence             |
 | `components.primitives`                                  | [Primitives](primitives.md)                                  | Adding, changing, or consuming a public primitive                               |
 | `components.source-boundaries`                           | [Source boundaries](source-boundaries.md)                    | Adding shared code, dependencies, or extractions across components              |
 | `components.contracts`                                   | [Contracts](contracts.md)                                    | Creating or reviewing `SPEC.md`, `spec/source.json`, lifecycle, or source drift |

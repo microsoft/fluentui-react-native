@@ -11,6 +11,7 @@ owner_paths:
 | ----------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------- |
 | `skills.distribution`                     | [Distribution](distribution.md)                                                | Installing, updating, exporting, or validating the suite        |
 | `portable.context`                        | [Consumer context](shared/portable/context.md)                                 | Resolving installed documentation or distinguishing host policy |
+| `skills.live-inspection`                  | [Live desktop inspection](shared/portable/live-inspection.md)                  | Inspecting a running story with the desktop driver or MCP       |
 | `portable.accessibility`                  | [Accessibility authoring](shared/portable/accessibility.md)                    | Defining semantics or qualifying native actions                 |
 | `accessibility.action-transport-evidence` | [Action transport evidence](shared/accessibility/action-transport-evidence.md) | Checking version-bound action delivery claims                   |
 | `focus.common`                            | [Common focus authoring](shared/focus/common.md)                               | Authoring a focusable control, scope, or popup                  |
