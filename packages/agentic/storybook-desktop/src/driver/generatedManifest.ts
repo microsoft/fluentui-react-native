@@ -7,6 +7,7 @@ import type { PrivateStorage } from '@fluentui-react-native/desktop-driver/autho
 import { verifyNativeDriverArtifact } from '@fluentui-react-native/desktop-driver/native';
 import type { NativeDriverArtifact } from '@fluentui-react-native/desktop-driver';
 import { validateDesktopCaseOptions, validateDesktopStoryTests } from '@fluentui-react-native/desktop-driver/authoring';
+import { resolveDesktopScreenReader } from '@fluentui-react-native/desktop-driver/authoring/screen-reader';
 import {
   credentialsVersion,
   generatedPathIdentity,
@@ -70,6 +71,7 @@ async function privateStorageRoot(directory: string, artifact: NativeDriverArtif
 
 export function parseStoredDriverManifest(value: unknown): StoredDriverManifest {
   const manifest = parseDriverManifest(value) as StoredDriverManifest;
+  if (manifest.agent?.screenReader) resolveDesktopScreenReader(manifest.agent.screenReader, manifest.endpoint);
   for (const entry of manifest.storyManifest.entries) {
     if (entry.tests !== undefined) validateDesktopStoryTests(entry.tests, `driver manifest story ${entry.id}`);
     for (const test of entry.wdio?.cases ?? []) {

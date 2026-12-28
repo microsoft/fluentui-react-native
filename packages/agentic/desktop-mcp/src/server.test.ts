@@ -2,10 +2,12 @@ import { createHash, randomBytes } from 'node:crypto';
 
 import { createDesktopDriverClient } from '@fluentui-react-native/desktop-driver/client';
 import { DesktopAuthority } from '@fluentui-react-native/desktop-driver/authority';
+import type { DesktopAnnouncementCapture, DesktopAnnouncementSnapshot } from '@fluentui-react-native/desktop-driver';
 import type { DesktopStoryManifest } from '@fluentui-react-native/desktop-driver/storybook';
 import {
   createDesktopDriverStoryHarness as createStoryHarness,
   createDesktopDriverTestHarness as createTestHarness,
+  createFakeStoryWindows,
 } from '@fluentui-react-native/desktop-driver/testing';
 import type { DesktopDriverTestHarness } from '@fluentui-react-native/desktop-driver/testing';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -13,8 +15,9 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 import type { ConnectDesktopDriver, DesktopDriverConnection } from './connection.js';
+import { connectSupervisorWithDescriptor } from './connection.js';
 import { DesktopController } from './controller.js';
-import { createDesktopDriverMcpServer } from './server.js';
+import { createDesktopDriverMcpServer, createDesktopMcpServer } from './server.js';
 
 type Fixture = { client: Client; harness: DesktopDriverTestHarness };
 
@@ -47,6 +50,10 @@ async function createDesktopDriverStoryHarness(
 
 async function connectClient(connect: ConnectDesktopDriver, progressIntervalMs?: number): Promise<Client> {
   const server = createDesktopDriverMcpServer({ connect, version: '0.0.0-test', ...(progressIntervalMs ? { progressIntervalMs } : {}) });
+  return linkClient(server);
+}
+
+async function linkClient(server: ReturnType<typeof createDesktopMcpServer>): Promise<Client> {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await server.connect(serverTransport);
   const client = new Client({ name: 'test', version: '1.0.0' });
@@ -111,7 +118,190 @@ async function open(client: Client, harness: DesktopDriverTestHarness): Promise<
   return json(opened).id as string;
 }
 
+const fixtureStory = 'desktop-announcements--tagged';
+
+async function exerciseAnnouncements(client: Client, target: string, mode: 'denied' | 'allowed' | 'focus', provider: 'nvda' | 'narrator') {
+  const openSession = async () => {
+    const opened = json(await call(client, 'desktop_session', { action: 'open', target, clickMode: 'accessibility' }));
+    expect(opened.target).toBe(target);
+    const rendered = json(await call(client, 'desktop_story', { story: { storyId: fixtureStory } }));
+    expect(rendered.result).toMatchObject({ disposition: 'applied', storyId: fixtureStory, verification: 'marker' });
+  };
+  const observe = async (announcements: object, options = {}) => json(await call(client, 'desktop_observe', { announcements }, options));
+  const mark = async () => {
+    const response = await observe({ action: 'mark', mode: 'latest' });
+    expect(response.reason).toBeUndefined();
+    const result = response.result as { mark: string; provider: string };
+    expect(result.provider).toBe(provider);
+    return result.mark;
+  };
+  const release = async () => {
+    expect(json(await call(client, 'desktop_session', { action: 'relinquish' })).relinquished).toBe(true);
+  };
+  await openSession();
+  if (mode === 'denied') {
+    expect((await observe({ action: 'mark', mode: 'latest' })).reason).toBe('announcements-not-authorized');
+    await release();
+    return;
+  }
+  const interrupted = await mark();
+  const read = { action: 'read', mark: interrupted, waitMs: 4000 };
+  if (mode === 'focus') {
+    if (liveMode === 'focus') process.stderr.write('Switch away from Storybook and back now.\n');
+    expect((await observe(read)).reason).toBe('screen-reader-context-lost');
+  } else {
+    const caller = new AbortController();
+    const pending = observe(read, { signal: caller.signal, onprogress: () => caller.abort() });
+    await expect(pending).rejects.toThrow();
+    expect(caller.signal.aborted).toBe(true);
+    const journal = json(await call(client, 'desktop_observe', { journal: {} }));
+    expect(journal.result).toMatchObject({
+      entries: expect.arrayContaining([
+        expect.objectContaining({ operation: 'announcements', error: expect.objectContaining({ reason: 'cancelled' }) }),
+      ]),
+    });
+  }
+  expect((await observe(read)).reason).toBe('announcement-mark-expired');
+  await release();
+  await openSession();
+  const fresh = await mark();
+  const acted = json(
+    await call(client, 'desktop_act', { steps: [{ act: { action: 'activate', find: { automationId: 'announcement-trigger' } } }] }),
+  );
+  expect(acted.result).toMatchObject({ status: 'completed' });
+  const response = await observe({ action: 'read', mark: fresh, waitMs: 4000, maxEntries: 1 });
+  expect(response.reason).toBeUndefined();
+  const sample = response.result as DesktopAnnouncementSnapshot;
+  const profile = provider === 'nvda' ? 'furn-fixture-speech-viewer-v1' : 'furn-fixture-speech-recap-v1';
+  expect([sample.provider, sample.profile, sample.locale, sample.mode, sample.complete, sample.truncation]).toEqual([
+    provider,
+    profile,
+    'en-US',
+    'latest',
+    false,
+    'sampled',
+  ]);
+  expect(sample.phrases.length === 1 && sample.phrases[0] === 'Storybook signal').toBe(true);
+  const history = await call(client, 'desktop_observe', { journal: {} });
+  expect(history.isError).toBeUndefined();
+  const journal = JSON.stringify(history);
+  expect([fresh, sample.phrases[0], 'furnfixture '].some((value) => journal.includes(value))).toBe(false);
+  await release();
+}
+
+const liveMode = process.env.FURN_STORYBOOK_MCP_TEST;
+(liveMode ? test : test.skip)(
+  'protected native Storybook announcements through verified supervisor discovery',
+  async () => {
+    const provider = process.env.FURN_STORYBOOK_READER;
+    if (liveMode !== 'allowed' && liveMode !== 'denied' && liveMode !== 'focus') throw new Error('Select allowed, denied or focus.');
+    if (provider !== 'nvda' && provider !== 'narrator') throw new Error('Select nvda or narrator.');
+    const client = await linkClient(
+      createDesktopMcpServer({
+        mode: 'supervisor',
+        connector: connectSupervisorWithDescriptor({ descriptor: 'supervisor-connection.json' }),
+        version: '0.0.0-test',
+      }),
+    );
+    try {
+      const { targets } = json(await call(client, 'desktop_session')) as { targets: { id: string; endpoint: string; renderer: string }[] };
+      expect(targets).toHaveLength(1);
+      const [target] = targets;
+      expect(['windows:fabric', 'win32:paper']).toContain(`${target.endpoint}:${target.renderer}`);
+      process.stderr.write(`Testing ${target.endpoint} ${target.renderer} with ${provider}. Focus Storybook within five seconds.\n`);
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+      await exerciseAnnouncements(client, target.id, liveMode, provider);
+    } finally {
+      await client.close();
+    }
+  },
+  90_000,
+);
+
 describe('desktop-mcp driver-only mode', () => {
+  test('protected Storybook denies before probing, drains a cancelled read and reacquires after context loss', async () => {
+    const authority = new DesktopAuthority();
+    const manifest: DesktopStoryManifest = {
+      endpoint: 'windows',
+      schemaVersion: 1,
+      platformManifestDigest: 'platform',
+      portablePlanDigest: 'portable',
+      entries: [
+        {
+          id: fixtureStory,
+          name: 'Tagged',
+          title: 'Desktop/Announcements',
+          tags: ['desktop-announcement-fixture'],
+          packageName: 'fixture',
+          sourcePath: 'announcements.stories.tsx',
+        },
+      ],
+    };
+    const [window] = createFakeStoryWindows(manifest);
+    const harness = await createStoryHarness(
+      manifest,
+      {
+        features,
+        windows: [
+          {
+            ...window,
+            elements: [
+              ...window.elements,
+              {
+                automationId: 'announcement-trigger',
+                id: 'trigger',
+                role: 'button',
+                scope: 'preview',
+                parentId: 'story-root',
+                windowId: window.id,
+                rect: { x: 20, y: 20, width: 160, height: 30 },
+              },
+            ],
+          },
+        ],
+      },
+      { authority },
+    );
+    const target = 'protected-storybook';
+    const close = jest.fn(async () => undefined);
+    const capture: DesktopAnnouncementCapture = {
+      modes: ['latest'],
+      mark: async () => ({ available: true, cursor: 'private-cursor' }),
+      read: async () => ({ available: true, phrases: ['Storybook signal'], complete: false, truncation: 'sampled' }),
+      close,
+    };
+    jest.spyOn(capture, 'read').mockImplementationOnce(async (_window, _cursor, _mode, _budget, signal) => {
+      await new Promise<void>((resolve) => signal.addEventListener('abort', () => resolve(), { once: true }));
+      signal.throwIfAborted();
+      throw new Error('Expected cancellation.');
+    });
+    const probe = jest.fn(async () => ({ available: true, capture }));
+    Object.assign(harness.host, { openAnnouncements: probe });
+    harness.server.targets.register({
+      ...harness.target,
+      id: target,
+      launchModes: ['attach'],
+      screenReader: { locale: 'en-US', profile: 'furn-fixture-speech-viewer-v1' },
+    });
+    try {
+      for (const mode of ['denied', 'allowed', 'focus'] as const) {
+        const grant = authority.issue({ label: 'agent', targets: [target], readAnnouncements: mode !== 'denied' });
+        connections.set(harness, { authority, token: grant.token });
+        const client = await connectClient(async () => testConnection(harness), 100);
+        try {
+          if (mode === 'focus') jest.mocked(capture.read).mockResolvedValueOnce({ available: false, reason: 'screen-reader-context-lost' });
+          await exerciseAnnouncements(client, target, mode, 'nvda');
+          if (mode === 'denied') expect(probe).not.toHaveBeenCalled();
+          if (mode === 'allowed') expect(close).toHaveBeenCalledTimes(3);
+        } finally {
+          await client.close();
+        }
+      }
+    } finally {
+      await harness.close();
+    }
+  });
+
   test('marks and reads reader-reported text through the existing protected observe tool', async () => {
     const authority = new DesktopAuthority();
     const harness = await createTestHarness({ features }, undefined, { authority });

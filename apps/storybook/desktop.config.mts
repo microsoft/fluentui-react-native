@@ -27,6 +27,21 @@ const win32Host = {
   windowTitle: 'Agentic Components Storybook (Win32)',
 } as const;
 
+const reader = process.env.FURN_STORYBOOK_READER;
+if (reader !== undefined && reader !== 'nvda' && reader !== 'narrator') {
+  throw new Error('FURN_STORYBOOK_READER must be nvda or narrator.');
+}
+const screenReader =
+  reader !== undefined
+    ? ({
+        provider: reader === 'nvda' ? 'nvda' : 'narrator',
+        locale: 'en-US',
+        profile: reader === 'nvda' ? 'furn-fixture-speech-viewer-v1' : 'furn-fixture-speech-recap-v1',
+        allowAgent: process.env.FURN_STORYBOOK_ALLOW_READER_AGENT === '1',
+      } as const)
+    : undefined;
+const ownership = screenReader ? { ownership: 'supervisor' as const } : {};
+
 const componentDirectories = readdirSync(new NodeURL('../../packages/agentic/components/src/components/', import.meta.url), {
   withFileTypes: true,
 })
@@ -46,18 +61,24 @@ export default defineDesktopConfig({
   targets: {
     macos: { host: { kind: 'react-native-test-app', renderer: 'fabric' } },
     windows: {
-      host: { kind: 'react-native-test-app', renderer: 'fabric' },
+      host: { kind: 'react-native-test-app', renderer: 'fabric', ...ownership },
+      ...(screenReader && { screenReader }),
       commands: {
         build: { command: 'rnc-cli', args: [...windowsArgs, '--no-deploy', '--no-launch'] },
         run: { command: 'rnc-cli', args: windowsArgs },
       },
     },
-    win32: { host: { kind: 'rex', renderer: 'paper', ...win32Host }, commands: { run: createWin32RunCommand(win32Host) } },
+    win32: {
+      host: { kind: 'rex', renderer: 'paper', ...win32Host, ...ownership },
+      ...(screenReader && { screenReader }),
+      commands: { run: createWin32RunCommand(win32Host) },
+    },
   },
   reporting: { artifactsRoot: './artifacts/desktop' },
   suites: { stories: { kind: 'csf-wdio', agent: { lanes: ['accessible', 'physical'] } } },
   integration: storybook({
     storyPackages: [
+      ...(screenReader ? [['.', { platforms: ['windows', 'win32'], storyPatterns: ['src/announcements.stories.tsx'] }] as const] : []),
       [
         '@fluentui-react-native/components',
         {

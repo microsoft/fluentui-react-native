@@ -2,7 +2,12 @@ import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { driverManifestVersion } from '../../config/generated-contract.cjs';
 
-import type { DesktopStoryManifest, NativeDesktopApplicationDescriptor, NativeDriverArtifact } from '@fluentui-react-native/desktop-driver';
+import type {
+  DesktopScreenReaderOptions,
+  DesktopStoryManifest,
+  NativeDesktopApplicationDescriptor,
+  NativeDriverArtifact,
+} from '@fluentui-react-native/desktop-driver';
 import type { DesktopInputLane } from '@fluentui-react-native/desktop-driver/authoring';
 import { selectDesktopRenderer } from '@fluentui-react-native/desktop-test/config';
 
@@ -24,6 +29,7 @@ export type DesktopStorybookAgentManifest = {
   root?: string;
   /** Public runner publication settings; the descriptor's bearer grant stays in private storage. */
   runner?: { allowPreempt: boolean; descriptor: string };
+  screenReader?: DesktopScreenReaderOptions;
   /**
    * The identity an agent's attach session verifies instead of the application lease. Windows and Win32 have no lease
    * maintainer, so the driver resolves the exact window title qualified by the app's AUMID or canonical executable.
@@ -48,7 +54,7 @@ export type DesktopStorybookDriverManifest = {
   platformManifestDigest: string;
   portablePlanDigest: string;
   renderer: 'fabric' | 'paper';
-  schemaVersion: 3 | 4;
+  schemaVersion: 3 | 4 | 5;
   /**
    * The scope domains and the values this target holds, which declared test `scope` selection reads. The driver's
    * CLI resolves them from the full desktop configuration, which a smoke control process does not have.
@@ -62,7 +68,7 @@ export type DesktopStorybookDriverManifest = {
 };
 
 export type CreateDesktopStorybookDriverManifestOptions = {
-  agent?: Omit<DesktopStorybookAgentManifest, 'readyPath'>;
+  agent?: Omit<DesktopStorybookAgentManifest, 'readyPath' | 'screenReader'>;
   bridgeNonce?: string;
   config: DesktopStorybookConfig;
   instance: DesktopStorybookInstance;
@@ -102,12 +108,14 @@ export function createDesktopStorybookDriverManifest({
     throw new Error(`Native Desktop Driver is disabled for ${platform}.`);
   }
   const generated = path.join(config.projectRoot, 'storybook-desktop.generated');
+  const screenReader = agent && config.getDesktopTarget?.(platform)?.screenReader;
   const leasePath = path.join(generated, '.private', `application-lease.${platform}.json`);
   return Object.freeze({
     ...(agent
       ? {
           agent: Object.freeze({
             descriptor: agent.descriptor,
+            ...(screenReader && { screenReader: Object.freeze({ ...screenReader }) }),
             readyPath: path.join(generated, `agent-ready.${platform}.json`),
             ...(agent.root === undefined ? {} : { root: agent.root }),
             ...(agent.runner === undefined ? {} : { runner: Object.freeze({ ...agent.runner }) }),

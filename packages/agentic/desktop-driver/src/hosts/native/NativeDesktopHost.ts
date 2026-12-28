@@ -53,6 +53,8 @@ export type NativeDesktopHostOptions = {
   cancellationTimeoutMs?: number;
   disabledInputFeatures?: readonly NativeDisabledInputFeature[];
   endpoint: DesktopEndpoint;
+  /** A service-local tag for synthetic Windows announcements, never an application argument. */
+  windowsFixtureToken?: string;
   onStderr?: (message: string) => void;
   onFailure?: (error: Error) => void;
 };
@@ -116,6 +118,7 @@ export class NativeDesktopHost implements DesktopHost {
   private readonly artifact: NativeDriverArtifact;
   private readonly cancellationTimeoutMs: number;
   private readonly disabledInputFeatures: ReadonlySet<NativeDisabledInputFeature>;
+  private readonly windowsFixtureToken?: string;
   private readonly onStderr?: (message: string) => void;
   private readonly onFailure?: (error: Error) => void;
   /** Aborted by `dispose`, so a helper still starting up is killed instead of outliving the host. */
@@ -139,6 +142,7 @@ export class NativeDesktopHost implements DesktopHost {
     cancellationTimeoutMs,
     disabledInputFeatures,
     endpoint,
+    windowsFixtureToken,
     onStderr,
     onFailure,
   }: NativeDesktopHostOptions) {
@@ -149,6 +153,10 @@ export class NativeDesktopHost implements DesktopHost {
     this.artifact = artifact;
     this.cancellationTimeoutMs = resolveCancellationTimeoutMs(cancellationTimeoutMs, defaultCancellationTimeoutMs[artifact.provider]);
     this.disabledInputFeatures = resolveDisabledInputFeatures(disabledInputFeatures);
+    if (windowsFixtureToken !== undefined && (artifact.provider !== 'windows' || !/^[0-9a-f]{32}$/.test(windowsFixtureToken))) {
+      throw new TypeError('Invalid Windows announcement fixture token.');
+    }
+    this.windowsFixtureToken = windowsFixtureToken;
     this.endpoint = endpoint;
     this.onStderr = onStderr;
     this.onFailure = onFailure;
@@ -537,6 +545,7 @@ export class NativeDesktopHost implements DesktopHost {
         artifact: this.artifact,
         cancellationTimeoutMs: this.cancellationTimeoutMs,
         inputLockOwner,
+        windowsFixtureToken: this.windowsFixtureToken,
         onStderr: this.onStderr,
         recoverInput: () => this.recoverInput(inputLockOwner),
         signal: this.lifetime.signal,

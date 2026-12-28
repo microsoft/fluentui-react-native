@@ -21,6 +21,12 @@ The adapter's driver tools, connection lifetime, grants, relinquish, and bounded
 Native qualification through the real descriptor path is partial and per endpoint.
 Generic AppKit and Win32 fixtures exercised supervisor-mode management; selected protected Storybook workloads also passed on macOS Fabric, macOS Paper, Windows Fabric and Win32 Paper.
 
+Those results do not qualify reader capture. The opt-in `FURN_STORYBOOK_MCP_TEST`
+contract in `src/server.test.ts` uses verified supervisor discovery for denial,
+read cancellation, foreground loss and reacquisition. See "Protected announcement
+fixture" in the repository's `apps/storybook/README.md` for the separate native
+results. Only the simulated reader runs by default.
+
 - **Tools and shared schemas:** Done. Six tools over shared driver schemas. See [Tools and discovery](#tools-and-discovery).
 
 - **Descriptor, identity and grants:** Done. Native identity is verified before a grant is sent, and each connection gets an attenuated child. See [Descriptor, identity and grants](#descriptor-identity-and-grants). Tracked by [#4441](https://github.com/microsoft/fluentui-react-native/issues/4441).

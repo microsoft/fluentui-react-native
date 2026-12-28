@@ -628,6 +628,24 @@ describe('NativeHostProcess failure paths', () => {
       }
     });
 
+    test('confines the Windows speech tag to the selected helper environment', async () => {
+      const inherited = process.env.FURN_DESKTOP_WINDOWS_FIXTURE_TOKEN;
+      const windowsFixtureToken = '1'.repeat(32);
+      const { host } = await startHost(() => undefined, {}, { windowsFixtureToken });
+      try {
+        expect(mockSpawn).toHaveBeenCalledWith(
+          'driver',
+          ['--stdio'],
+          expect.objectContaining({
+            env: expect.objectContaining({ FURN_DESKTOP_WINDOWS_FIXTURE_TOKEN: windowsFixtureToken }),
+          }),
+        );
+        expect(process.env.FURN_DESKTOP_WINDOWS_FIXTURE_TOKEN).toBe(inherited);
+      } finally {
+        await host.dispose();
+      }
+    });
+
     test('starts the helper over stdio with the shared spawn options', async () => {
       const { host } = await startHost(() => undefined);
 

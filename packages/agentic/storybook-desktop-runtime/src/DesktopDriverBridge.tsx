@@ -11,6 +11,7 @@ export const desktopStoryErrorEvent = 'furn:desktop:story-error';
 export const desktopStoryReadyEvent = 'furn:desktop:story-ready';
 
 type PrepareStoryPayload = {
+  windowsFixtureToken?: string;
   connectionEpoch: string;
   requestId: string;
   runId: string;
@@ -51,7 +52,8 @@ export function DesktopDriverBridge(): null {
     };
     const onPrepare = (payload: PrepareStoryPayload) => {
       if (isPrepareStoryPayload(payload) && payload.connectionEpoch === epoch) {
-        prepareStory(payload);
+        const { windowsFixtureToken, ...selection } = payload;
+        prepareStory(selection, runtimeInstance.endpoint === 'macos' ? undefined : windowsFixtureToken);
       }
     };
     const onCancel = (payload: unknown) => {
@@ -88,6 +90,8 @@ function isPrepareStoryPayload(value: unknown): value is PrepareStoryPayload {
   const payload = value as Record<string, unknown>;
   return (
     typeof payload.connectionEpoch === 'string' &&
+    (payload.windowsFixtureToken === undefined ||
+      (typeof payload.windowsFixtureToken === 'string' && /^[a-f0-9]{32}$/.test(payload.windowsFixtureToken))) &&
     Number.isSafeInteger(payload.selectionSequence) &&
     (payload.selectionSequence as number) > 0 &&
     typeof payload.requestId === 'string' &&

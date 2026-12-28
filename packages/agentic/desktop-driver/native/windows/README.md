@@ -226,6 +226,12 @@ loopback audio, or modify the reader's settings. Captures from either reader
 share one desktop-wide reservation. If a newer tagged utterance is still being
 written, the helper waits instead of returning an earlier match.
 
+For protected Storybook (see `apps/storybook/README.md` in the repository),
+the channel service supplies `windowsFixtureToken` to the native host.
+It scopes the environment variable to the helper launch instead of setting it
+on the supervisor, Metro or WDIO workers. The manual token commands below
+are only for the standalone Win32 fixture.
+
 #### NVDA Speech Viewer
 
 On an isolated, unlocked Windows test desktop, run the installed NVDA with a

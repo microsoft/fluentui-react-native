@@ -1,4 +1,5 @@
 const { createRequire } = require('node:module');
+const { randomBytes } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createControlledChannelServer } = require('./controlled-channel.cjs');
@@ -184,6 +185,7 @@ async function startDesktopStorybookServer({
         id: driverManifest.targetId,
         platformName: driverManifest.endpoint === 'macos' ? 'macos' : 'windows',
         renderer: driverManifest.renderer,
+        ...(agent?.screenReader && { screenReader: agent.screenReader }),
         storyRootTestId: `${driverManifest.testIDPrefix}-story-root`,
         launchModes: ['attach'],
       };
@@ -208,10 +210,18 @@ async function startDesktopStorybookServer({
         });
       } else {
         const ownedApplication = process.env.STORYBOOK_OWNED_APPLICATION ? JSON.parse(process.env.STORYBOOK_OWNED_APPLICATION) : undefined;
+        const windowsFixtureToken =
+          agent?.screenReader &&
+          driverManifest.endpoint !== 'macos' &&
+          driverManifest.storyManifest.entries.some((entry) => entry.tags.includes('desktop-announcement-fixture'))
+            ? randomBytes(16).toString('hex')
+            : undefined;
+        if (windowsFixtureToken) report.reporter.addSecret(windowsFixtureToken);
         const makeOrchestrator = (targetHost, recovery) =>
           createChannelOrchestrator({
             channelServer: server,
             driverManifest,
+            windowsFixtureToken,
             serverUrl: loopbackUrl(host, port),
             StorybookChannelOrchestrator,
             recovery: {
@@ -230,6 +240,7 @@ async function startDesktopStorybookServer({
           });
         driver = await startNativeDesktopService({
           signal: controller.signal,
+          windowsFixtureToken,
           // Windows agents verify the app's AUMID or executable; nothing maintains a lease there.
           application: ownedApplication ?? agent?.application ?? driverManifest.application,
           artifact: driverManifest.nativeDriver,
@@ -314,10 +325,18 @@ async function startDesktopStorybookServer({
   }
 }
 
-function createChannelOrchestrator({ channelServer, driverManifest, serverUrl, StorybookChannelOrchestrator, recovery }) {
+function createChannelOrchestrator({
+  channelServer,
+  driverManifest,
+  serverUrl,
+  StorybookChannelOrchestrator,
+  recovery,
+  windowsFixtureToken,
+}) {
   return new StorybookChannelOrchestrator({
     channelServer,
     driverManifest,
+    windowsFixtureToken,
     serverUrl,
     recovery,
     controlled: driverManifest.agent !== undefined,

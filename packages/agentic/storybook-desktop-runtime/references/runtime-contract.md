@@ -23,6 +23,12 @@ commit. Version-1 ready events and native marker JSON share the data-only
 `previewGeneration`, `requestId`, `runId`, and `storyId`. The driver tests
 the actual producer against its verifier without Node globals.
 
+On a tagged Windows or Win32 fixture, `useDesktopFixtureAnnouncement()`
+returns a callback for synthetic speech only. The bridge separates the tag
+from selection data before creating a marker. The callback is absent without
+a tag and stops working on cancellation, reselection or disconnect. Never put
+the tagged string in an accessible label, story args, ready event or diagnostic.
+
 Cancellation retains a canceled selection, hides its story content, and
 suppresses ready/error callbacks; old prepares cannot revive it. Channel
 disconnect cancels the current selection. A replacement epoch rejects
