@@ -1,6 +1,6 @@
 // Shared by the Node integration and Metro through the trusted parent handoff. Keep this contract independent of React.
 const path = require('node:path');
-const driverManifestVersion = 4;
+const driverManifestVersion = 5;
 const credentialsVersion = 1;
 const handoffVersion = 1;
 
@@ -96,6 +96,14 @@ const driverManifest = object({
       readyPath: text,
       root: optional(text),
       runner: optional(object({ allowPreempt: (value) => typeof value === 'boolean', descriptor: text })),
+      screenReader: optional(
+        object({
+          provider: optional(oneOf('nvda', 'narrator', 'voiceover')),
+          locale: text,
+          profile: text,
+          allowAgent: optional((value) => typeof value === 'boolean'),
+        }),
+      ),
     }),
   ),
   application: object({ ...applicationFields, leasePath: text }),
@@ -110,7 +118,7 @@ const driverManifest = object({
   platformManifestDigest: text,
   portablePlanDigest: text,
   renderer: oneOf('fabric', 'paper'),
-  schemaVersion: oneOf(3, driverManifestVersion),
+  schemaVersion: oneOf(3, 4, driverManifestVersion),
   scope: optional(object({ domains: record(array(text)), values: record(text) })),
   storyManifest,
   storybookPort: port,
@@ -153,6 +161,7 @@ function parseDriverManifest(value) {
   if (
     parsed.storyManifest.endpoint !== parsed.endpoint ||
     (parsed.schemaVersion === 3 && parsed.agent?.runner !== undefined) ||
+    (parsed.schemaVersion < 5 && parsed.agent?.screenReader !== undefined) ||
     parsed.storyManifest.platformManifestDigest !== parsed.platformManifestDigest ||
     parsed.storyManifest.portablePlanDigest !== parsed.portablePlanDigest ||
     !parsed.nativeDriver.endpoints.includes(parsed.endpoint) ||

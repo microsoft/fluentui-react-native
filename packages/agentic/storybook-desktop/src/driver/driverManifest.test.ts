@@ -38,6 +38,27 @@ const nativeDriver: NativeDriverArtifact = {
 };
 
 describe('Desktop Storybook driver manifest', () => {
+  test('forwards the configured reader only through the protected service', () => {
+    const config = makeDesktopStorybookConfig({ projectRoot: storybookRoot });
+    const screenReader = { locale: 'en-US', profile: 'furn-fixture-speech-viewer-v1', allowAgent: false };
+    jest.spyOn(config, 'getDesktopTarget').mockReturnValue({
+      configPath: 'desktop.config.mts',
+      projectRoot: storybookRoot,
+      endpoint: 'windows',
+      host: { kind: 'react-native-test-app' },
+      id: 'windows',
+      registrationId: 'windows',
+      instanceId: 'fixture',
+      screenReader,
+    });
+    const instance = createDesktopStorybookInstance({ bundleIdentifierPrefix: config.macosBundleIdentifier, projectRoot: storybookRoot });
+    const options = { config, instance, nativeDriver, platform: 'windows' as const, storyManifest };
+    expect(createDesktopStorybookDriverManifest(options).agent).toBeUndefined();
+    expect(createDesktopStorybookDriverManifest({ ...options, agent: { descriptor: 'agent.json' } }).agent?.screenReader).toEqual(
+      screenReader,
+    );
+  });
+
   test('records native helper and nonce-bound application identity', () => {
     const config = makeDesktopStorybookConfig({ projectRoot: storybookRoot, wdio: { timeoutMs: 12_345, tag: 'smoke', reporter: 'tap' } });
     const instance = createDesktopStorybookInstance({
@@ -60,7 +81,7 @@ describe('Desktop Storybook driver manifest', () => {
         windowTitle: 'Agentic Components Storybook',
       },
       nativeDriver,
-      schemaVersion: 4,
+      schemaVersion: 5,
       wdio: { timeoutMs: 12_345, tag: 'smoke', reporter: 'tap' },
     });
     expect(manifest.application.leaseNonce).not.toBe(manifest.bridgeNonce);
@@ -148,7 +169,7 @@ describe('Desktop Storybook driver manifest', () => {
       expect(fs.existsSync(manifest.application.leasePath)).toBe(false);
       expect(fs.existsSync(readyPath)).toBe(false);
       const serialized = fs.readFileSync(outputPath, 'utf8');
-      expect(JSON.parse(serialized)).toMatchObject({ schemaVersion: 4 });
+      expect(JSON.parse(serialized)).toMatchObject({ schemaVersion: 5 });
       expect(serialized).not.toContain('"leaseNonce"');
       expect(serialized).not.toContain('"bridgeNonce"');
       await expect(readDriverManifest(outputPath, undefined, createFixturePrivateStorage)).resolves.toMatchObject({

@@ -223,7 +223,60 @@ async function main() {
   try {
     if (mode === 'protected') {
       const authority = new DesktopAuthority();
-      const protectedHost = new FakeDesktopHost({ storyRootTestId: 'story-root' });
+      const appConfig = makeDesktopStorybookConfig({
+        projectRoot,
+        storyPackages: [['.', { storyPatterns: ['src/announcements.stories.tsx'] }]],
+      });
+      const manifest = await createDesktopStoryManifest(
+        {
+          projectRoot,
+          getStoryPackages: () => [storyPackage, ...appConfig.getStoryPackages('windows')],
+        },
+        'windows',
+      );
+      const windows = createFakeStoryWindows(manifest);
+      windows[0] = {
+        ...windows[0],
+        elements: [
+          ...windows[0].elements,
+          {
+            automationId: 'announcement-trigger',
+            id: 'trigger',
+            role: 'button',
+            scope: 'preview',
+            parentId: 'story-root',
+            windowId: windows[0].id,
+            rect: { x: 20, y: 20, width: 160, height: 30 },
+          },
+        ],
+      };
+      const cursor = randomUUID();
+      let marks = 0;
+      let reads = 0;
+      /** @type {import('@fluentui-react-native/desktop-driver').DesktopHost['openAnnouncements']} */
+      const openAnnouncements = async () => ({
+        available: true,
+        capture: {
+          modes: ['latest'],
+          mark: async () => {
+            assert.ok(!protectedHost.actions.some((action) => action.elementId === 'trigger'));
+            marks++;
+            return { available: true, cursor };
+          },
+          read: async (_window, issued) => {
+            assert.ok(issued === cursor && marks === 1);
+            assert.ok(
+              protectedHost.actions.some(
+                (action) => action.type === 'click' && action.elementId === 'trigger' && action.mode === 'accessibility',
+              ),
+            );
+            reads++;
+            return { available: true, complete: false, truncation: 'sampled', phrases: ['Storybook signal'] };
+          },
+          close: async () => undefined,
+        },
+      });
+      const protectedHost = Object.assign(new FakeDesktopHost({ storyRootTestId: 'story-root', windows }), { openAnnouncements });
       /** @type {import('@fluentui-react-native/desktop-driver').DesktopTarget} */
       const protectedTarget = {
         endpoint: 'windows',
@@ -232,12 +285,14 @@ async function main() {
         launchModes: ['attach'],
         platformName: 'windows',
         renderer: 'fabric',
+        screenReader: { locale: 'en-US', profile: 'furn-fixture-speech-viewer-v1' },
         storyOrchestrator: new FakeStoryOrchestrator(manifest, protectedHost),
         storyRootTestId: 'story-root',
       };
       const protectedServer = await createDesktopDriverServer({ authority, targets: [protectedTarget] });
       const runnerGrant = authority.issue({
         label: 'wdio',
+        readAnnouncements: true,
         targets: [protectedTarget.id],
         scopes: ['driver-control', 'declared-workload'],
       });
@@ -261,7 +316,8 @@ async function main() {
             assert.ok(token, 'The child grant must be passed through a private environment variable.');
             tokenKeys.push(token);
             const spec = fs.readFileSync(command.args.at(-1), 'utf8');
-            for (const secret of secrets) assert.ok(!spec.includes(secret), 'Generated specs must not contain grants.');
+            for (const secret of [...secrets, cursor])
+              assert.ok(!spec.includes(secret), 'Generated specs must not contain grants or native cursors.');
             protectedReport.emit({ kind: 'output', payload: { stream: 'stdout', text: `redaction probe ${token}` } });
             checks.push(
               contender.newSession(capabilities).then(
@@ -295,11 +351,42 @@ async function main() {
           ['passed', 'passed'],
         );
         assert.equal(new Set(tokenKeys).size, 2, 'Each worker must receive a distinct grant.');
+        const speech = await runStories(
+          {
+            config: { projectRoot: root, resolvePackage: (name) => appConfig.resolvePackage(name) },
+            manifest,
+            platform: 'windows',
+            input: 'accessible',
+            targetId: protectedTarget.id,
+            url: protectedServer.url,
+            story: 'desktop-announcements--tagged',
+            report: protectedReport,
+            runner: { connection: protectedConnection, addSecret: (secret) => secrets.push(secret) },
+          },
+          observingRunner,
+        );
+        await Promise.all(checks);
+        assert.deepEqual(
+          speech.map(({ status }) => status),
+          ['passed'],
+        );
+        assert.equal(reads, 1);
         const session = await contender.newSession(capabilities);
+        await assert.rejects(
+          session.operation('announcements', { action: 'mark', mode: 'latest' }),
+          (error) =>
+            error instanceof Error &&
+            'data' in error &&
+            typeof error.data === 'object' &&
+            error.data !== null &&
+            'reason' in error.data &&
+            error.data.reason === 'announcements-not-authorized',
+        );
+        assert.equal(marks, 1);
         await session.delete();
         await commandRunner.close();
         await protectedReport.finish();
-        assertNoSecrets(protectedReport.root, secrets);
+        assertNoSecrets(protectedReport.root, [...secrets, cursor, 'Storybook signal']);
 
         const leakReport = new DesktopRunReporter({ artifactsRoot: path.join(root, 'redaction-reports'), summary: false });
         const leakCommands = new NodeDesktopCommandRunner({ reporter: leakReport });

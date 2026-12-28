@@ -9,4 +9,5 @@ export {
   desktopStoryReadyEvent,
 } from './DesktopDriverBridge';
 export { DesktopStoryRoot } from './DesktopStoryRoot';
+export { useDesktopFixtureAnnouncement } from './DesktopStorybookConfig';
 export type { DesktopRuntimeSelection, DesktopStorybookRuntimeInstance } from './DesktopStorybookConfig';

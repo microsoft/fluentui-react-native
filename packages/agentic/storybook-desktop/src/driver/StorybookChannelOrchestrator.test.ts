@@ -123,6 +123,36 @@ function setup(
 }
 
 describe('driver-owned direct selection', () => {
+  test('only the authenticated tagged selection receives the ephemeral fixture tag', async () => {
+    const client = new Client();
+    const foreign = new Client();
+    const token = 'a'.repeat(32);
+    const entry = manifest.storyManifest.entries[0];
+    const tagged = { ...entry, id: 'desktop-announcements--tagged', tags: ['desktop-announcement-fixture'] };
+    const orchestrator = new StorybookChannelOrchestrator({
+      channelServer: Object.assign(new EventEmitter(), { clients: new Set([client, foreign]) }),
+      driverManifest: {
+        ...manifest,
+        schemaVersion: 5,
+        agent: { descriptor: 'agent.json', readyPath: 'ready.json', screenReader: { profile: 'fixture', locale: 'en-US' } },
+        storyManifest: { ...manifest.storyManifest, entries: [entry, tagged] },
+      },
+      windowsFixtureToken: token,
+      serverUrl: 'https://localhost',
+    });
+    client.authenticate();
+    const first = orchestrator.selectStory(request);
+    client.ready();
+    await first;
+    expect(JSON.stringify(client.sent)).not.toContain(token);
+    const next = { ...request, requestId: 'next', storyId: tagged.id };
+    const selection = orchestrator.selectStory(next);
+    expect(client.sent.at(-2)?.args[0].windowsFixtureToken).toBe(token);
+    expect(JSON.stringify([foreign.sent, client.sent.at(-1)])).not.toContain(token);
+    client.ready({ ...next, previewGeneration: 2 });
+    expect(JSON.stringify(await selection)).not.toContain(token);
+  });
+
   test.each(['fabric', 'paper'] as const)('%s uses only the authenticated socket and keeps normal args support', async (renderer) => {
     const { client, orchestrator, server, fetch } = setup(undefined, 100, undefined, renderer, false, 'direct');
     const foreign = new Client();

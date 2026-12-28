@@ -157,12 +157,26 @@ describe('generated manifest trust handoff', () => {
     await expect(readDriverManifest(manifestPath, undefined, createFixturePrivateStorage)).rejects.toThrow('distinct purposes');
   });
 
-  test('accepts strict v3 manifests while reserving runner publication for v4', () => {
+  test('accepts a protected reader profile only in v5 and rejects fixture secrets', () => {
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    const screenReader = { provider: 'nvda', locale: 'en-US', profile: 'fixture', allowAgent: false };
+    const agent = { descriptor: 'agent.json', readyPath: path.join(root, 'ready.json'), screenReader };
+    expect(parseStoredDriverManifest({ ...manifest, agent }).agent?.screenReader).toEqual(screenReader);
+    expect(() =>
+      parseStoredDriverManifest({ ...manifest, agent: { ...agent, screenReader: { ...screenReader, provider: 'voiceover' } } }),
+    ).toThrow('screenReader provider');
+    expect(() => parseStoredDriverManifest({ ...manifest, schemaVersion: 4, agent })).toThrow('driver manifest identity');
+    expect(() =>
+      parseStoredDriverManifest({ ...manifest, agent: { ...agent, screenReader: { ...screenReader, token: 'secret' } } }),
+    ).toThrow('driver manifest');
+  });
+
+  test('accepts strict v3 manifests while reserving runner publication for v4 and later', () => {
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     const agent = { descriptor: 'agent.json', readyPath: path.join(root, 'ready.json') };
     expect(parseStoredDriverManifest({ ...manifest, schemaVersion: 3, agent }).schemaVersion).toBe(3);
     const runner = { descriptor: 'runner.json', allowPreempt: false };
-    expect(parseStoredDriverManifest({ ...manifest, agent: { ...agent, runner } }).agent?.runner).toEqual(runner);
+    expect(parseStoredDriverManifest({ ...manifest, schemaVersion: 4, agent: { ...agent, runner } }).agent?.runner).toEqual(runner);
     expect(() => parseStoredDriverManifest({ ...manifest, schemaVersion: 3, agent: { ...agent, runner } })).toThrow(
       'driver manifest identity',
     );

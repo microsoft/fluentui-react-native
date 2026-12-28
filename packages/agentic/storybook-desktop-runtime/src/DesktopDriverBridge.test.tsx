@@ -1,10 +1,10 @@
-import { Text } from 'react-native';
+import { AccessibilityInfo, Text } from 'react-native';
 import { act, render } from '@testing-library/react-native';
 import { addons } from 'storybook/preview-api';
 
 import { DesktopDriverBridge } from './DesktopDriverBridge';
 import { DesktopStoryRoot } from './DesktopStoryRoot';
-import { DesktopStorybookConfigProvider, useDesktopStorybookConfig } from './DesktopStorybookConfig';
+import { DesktopStorybookConfigProvider, useDesktopFixtureAnnouncement, useDesktopStorybookConfig } from './DesktopStorybookConfig';
 
 jest.mock('storybook/preview-api', () => ({ addons: { getChannel: jest.fn() } }));
 jest.mock('storybook/internal/core-events', () => ({ CHANNEL_WS_DISCONNECT: 'channelWSDisconnect' }));
@@ -79,6 +79,40 @@ test('authenticates a challenge and produces versioned ready and native markers 
   expect(channel.emit).toHaveBeenCalledWith('furn:desktop:story-ready', { ...marker, portablePlanDigest: 'portable' });
   await scene.unmount();
   expect([...listeners.values()].every((set) => set.size === 0)).toBe(true);
+});
+
+test('only a current fixture can announce; neither native markers nor ready messages echo its tag', async () => {
+  const speech = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined);
+  const token = 'a'.repeat(32);
+  let announce: ReturnType<typeof useDesktopFixtureAnnouncement>;
+  function Fixture() {
+    announce = useDesktopFixtureAnnouncement();
+    return null;
+  }
+  const scene = await render(
+    <DesktopStorybookConfigProvider runtimeInstance={{ ...runtimeInstance, endpoint: 'windows' }} testIDPrefix="test">
+      <DesktopDriverBridge />
+      <DesktopStoryRoot storyId="a">
+        <Fixture />
+      </DesktopStoryRoot>
+    </DesktopStorybookConfigProvider>,
+  );
+  try {
+    expect(announce).toBeUndefined();
+    await receive('furn:desktop:request-hello', { version: 2, connectionEpoch: 'epoch' });
+    await receive('furn:desktop:prepare-story', { ...request, windowsFixtureToken: token });
+    const send = announce!;
+    send('signal');
+    expect(speech).toHaveBeenCalledWith(`furnfixture ${token} phrase signal`);
+    expect(scene.getByTestId('test-story-root').props.accessibilityLabel).not.toContain(token);
+    expect(JSON.stringify(channel.emit.mock.calls)).not.toContain(token);
+    await receive('furn:desktop:cancel-story', request);
+    send('stale');
+    expect(speech).toHaveBeenCalledTimes(1);
+  } finally {
+    await scene.unmount();
+    speech.mockRestore();
+  }
 });
 
 test('old prepares and old render trees cannot replace a newer selection; cancellation hides late content', async () => {

@@ -27,10 +27,15 @@ and release its driver session before authored test sessions start.
 ## Generated manifest trust
 
 `config/generated-contract.cjs` is the dependency-free source of the strict
-driver-manifest version 4 (with version 3 read compatibility), private-credential
+driver-manifest version 5 (with version 3 and 4 read compatibility), private-credential
 version 1, and parent-handoff version 1 schemas. Unknown generated fields fail, and authored plans and case
 options remain validated by their owning desktop-driver validators. Extracted
 case options retain their separately validated `inputSource` metadata.
+Only a protected v5 `agent` record can carry the target's `screenReader` profile.
+The verified channel service generates a separate temporary Windows fixture
+tag in memory, not in the manifest, runtime bundle, test arguments or worker
+environment. It passes the tag to the native helper and sends it over the
+authenticated socket only when preparing a `desktop-announcement-fixture` story.
 
 The public generated JSON contains credential references, never either nonce.
 `src/driver/generatedManifest.ts` publishes a credential record and bridge-only

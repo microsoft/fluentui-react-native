@@ -23,6 +23,7 @@ export type NativeHostProcessOptions = {
   /** How long a cancelled command may take to settle before the helper is killed. Defaults to 2000. */
   cancellationTimeoutMs?: number;
   inputLockOwner?: string;
+  windowsFixtureToken?: string;
   onStderr?: (message: string) => void;
   recoverInput?: () => Promise<void>;
   /** Cancels startup: the helper is killed and `start` rejects with an `AbortError`. */
@@ -137,7 +138,11 @@ export class NativeHostProcess extends EventEmitter<{
       this.rejectStarted = reject;
     });
 
-    const child = spawn(options.artifact.executablePath, ['--stdio'], nativeHelperSpawnOptions(options.inputLockOwner));
+    const spawnOptions = nativeHelperSpawnOptions(options.inputLockOwner);
+    if (options.windowsFixtureToken !== undefined) {
+      spawnOptions.env = { ...(spawnOptions.env ?? process.env), FURN_DESKTOP_WINDOWS_FIXTURE_TOKEN: options.windowsFixtureToken };
+    }
+    const child = spawn(options.artifact.executablePath, ['--stdio'], spawnOptions);
     child.on('error', (error) => {
       if (child.pid === undefined && (!child.stdin || !child.stdout || !child.stderr)) this.spawnFailed = true;
       void this.fail(error);

@@ -29,6 +29,7 @@ export type StorybookChannelServer = {
 export type StorybookChannelOrchestratorOptions = {
   channelServer: StorybookChannelServer;
   driverManifest: DesktopStorybookDriverManifest;
+  windowsFixtureToken?: string;
   fetch?: typeof globalThis.fetch;
   serverUrl: string;
   timeoutMs?: number;
@@ -49,6 +50,7 @@ type PendingSelection = {
 
 export class StorybookChannelOrchestrator implements StoryOrchestrator {
   private readonly driverManifest: DesktopStorybookDriverManifest;
+  private readonly windowsFixtureToken?: string;
   private readonly fetch: typeof globalThis.fetch;
   private readonly serverUrl: string;
   private readonly timeoutMs: number;
@@ -76,6 +78,7 @@ export class StorybookChannelOrchestrator implements StoryOrchestrator {
   constructor({
     channelServer,
     driverManifest,
+    windowsFixtureToken,
     fetch = globalThis.fetch,
     serverUrl,
     timeoutMs = 30_000,
@@ -85,6 +88,7 @@ export class StorybookChannelOrchestrator implements StoryOrchestrator {
     selectionTransport = 'legacy-http',
   }: StorybookChannelOrchestratorOptions) {
     this.driverManifest = driverManifest;
+    if (driverManifest.agent?.screenReader && driverManifest.endpoint !== 'macos') this.windowsFixtureToken = windowsFixtureToken;
     this.fetch = fetch;
     this.serverUrl = serverUrl.replace(/\/$/, '');
     this.timeoutMs = timeoutMs;
@@ -144,7 +148,7 @@ export class StorybookChannelOrchestrator implements StoryOrchestrator {
 
   private async selectAndPrepareStory(request: StorySelectionRequest, context?: StoryProviderContext): Promise<StoryReadyResult> {
     const started = performance.now();
-    this.requireStory(request.storyId);
+    const story = this.requireStory(request.storyId);
     if (context?.signal.aborted) throw new StoryProviderError('Story selection was cancelled before dispatch.', 'none');
     if (this.journal) await this.checkBridgeRecovery();
     if (context?.signal.aborted) throw new StoryProviderError('Story selection was cancelled before dispatch.', 'none');
@@ -181,7 +185,15 @@ export class StorybookChannelOrchestrator implements StoryOrchestrator {
       client.send(
         JSON.stringify({
           type: 'furn:desktop:prepare-story',
-          args: [{ ...request, connectionEpoch: epoch, selectionSequence: ++this.selectionSequence }],
+          args: [
+            {
+              ...request,
+              connectionEpoch: epoch,
+              selectionSequence: ++this.selectionSequence,
+              ...(this.windowsFixtureToken &&
+                story.tags.includes('desktop-announcement-fixture') && { windowsFixtureToken: this.windowsFixtureToken }),
+            },
+          ],
         }),
       );
       if (context?.diagnostics) {
@@ -437,10 +449,12 @@ export class StorybookChannelOrchestrator implements StoryOrchestrator {
     }
   }
 
-  private requireStory(storyId: string): void {
-    if (!this.driverManifest.storyManifest.entries.some(({ id }) => id === storyId)) {
+  private requireStory(storyId: string) {
+    const story = this.driverManifest.storyManifest.entries.find(({ id }) => id === storyId);
+    if (!story) {
       throw new StoryProviderError(`Story "${storyId}" is not present in the ${this.driverManifest.endpoint} manifest.`, 'none');
     }
+    return story;
   }
 
   private requireBridge(): ChannelClient {
