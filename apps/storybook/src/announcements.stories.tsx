@@ -1,4 +1,4 @@
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useDesktopFixtureAnnouncement } from '@fluentui-react-native/storybook-desktop-runtime';
 import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 
@@ -7,10 +7,21 @@ export default { title: 'Desktop/Announcements' };
 function AnnouncementFixture() {
   const announce = useDesktopFixtureAnnouncement();
   const send = () => announce?.('Storybook signal');
+  const label = 'Announce';
   return (
-    <Pressable accessibilityRole="button" disabled={!announce} onPress={send} onAccessibilityTap={send} testID="announcement-trigger">
-      <Text>Send test announcement</Text>
-    </Pressable>
+    // Narrator reads the nearest named group on focus. Don't make it read the story root's JSON marker.
+    <View accessible accessibilityLabel="Speech test">
+      <Pressable
+        accessibilityLabel={label}
+        accessibilityRole="button"
+        disabled={!announce}
+        onPress={send}
+        onAccessibilityTap={send}
+        testID="announcement-trigger"
+      >
+        <Text>{label}</Text>
+      </Pressable>
+    </View>
   );
 }
 
