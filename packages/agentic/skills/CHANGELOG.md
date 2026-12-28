@@ -1,5 +1,11 @@
 # @fluentui-react-native/skills
 
+## 0.1.5
+
+### Patch Changes
+
+- 14b18af: Add selective native Storybook element capture, spec-linked Overview authoring guidance and a story-only variation gallery.
+
 ## 0.1.4
 
 ### Patch Changes

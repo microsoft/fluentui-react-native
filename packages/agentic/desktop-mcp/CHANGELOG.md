@@ -1,5 +1,21 @@
 # @fluentui-react-native/desktop-mcp
 
+## 0.1.5
+
+### Patch Changes
+
+- 0d86990: Add the shared screen reader capture contract, protected WDIO and MCP reads, and per-endpoint and per-reader speech snapshots. Release interrupted captures without requiring session deletion. Native providers must be implemented and qualified separately.
+- a743da9: Add beta, latest-only Narrator announcement sampling for tagged Windows desktop fixtures. The helper reads Narrator's own Speech Recap through UI Automation, and the documentation covers the required reader profile. When Narrator runs at a higher integrity level than the helper, as it does for administrator accounts, the helper reports `screen-reader-permission`.
+- Updated dependencies [640d77d]
+- Updated dependencies [0d86990]
+- Updated dependencies [0d86990]
+- Updated dependencies [a743da9]
+- Updated dependencies [0d86990]
+- Updated dependencies [0d86990]
+- Updated dependencies [380eaca]
+  - @fluentui-react-native/desktop-driver@0.5.8
+  - @fluentui-react-native/desktop-test@0.4.4
+
 ## 0.1.4
 
 ### Patch Changes
