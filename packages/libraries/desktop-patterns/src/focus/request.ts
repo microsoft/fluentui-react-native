@@ -1,12 +1,21 @@
 import type { DesktopFocusState } from './types.ts';
 
+/** Adapted from HTML FocusOptions. An explicit undefined is equivalent to omission. */
 export interface FocusRequestOptions {
-  /** Show or suppress the focus cue when focus moves; omit to use native policy. */
-  readonly focusVisible?: boolean;
-  /** Skip scrolling the newly focused element into view. Defaults to false. */
-  readonly preventScroll?: boolean;
+  /**
+   * Prefer a visible (true) or hidden (false) focus indicator when focus moves.
+   * Renderers may honor this, document native policy (macOS accepts both and
+   * defers to AppKit), or fail with unsupported before mutation. Omit for
+   * native policy. A focused receipt reports the actual recommendation.
+   */
+  readonly focusVisible?: boolean | undefined;
+  /**
+   * True must suppress request-caused scrolling or fail with unsupported before
+   * moving focus. False or omission allows normal behavior, not a guaranteed scroll.
+   */
+  readonly preventScroll?: boolean | undefined;
   /** Finite positive integer budget in milliseconds; the renderer supplies a default. */
-  readonly timeoutMs?: number;
+  readonly timeoutMs?: number | undefined;
 }
 
 export type FocusFailureReason =

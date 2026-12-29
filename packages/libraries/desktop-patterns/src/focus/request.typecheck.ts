@@ -1,4 +1,4 @@
-import type { NativeMethods } from 'react-native';
+import type { NativeMethods, TextInput, View } from 'react-native';
 import type { DesktopFocusState, FocusRequest, FocusRequestTarget, FocusResult } from './index.ts';
 
 type Assert<T extends true> = T;
@@ -7,7 +7,22 @@ type FocusedState = Extract<FocusResult, { status: 'focused' }>['state'];
 type LocalFocus = { focused: true; windowActive: false | 'unknown'; visibility: 'visible' };
 type Options = NonNullable<Parameters<FocusRequestTarget['requestFocus']>[0]>;
 
+// Model the macOS declarations independently, without a fork dependency.
+type RendererOptions = {
+  readonly focusVisible?: boolean | undefined;
+  readonly preventScroll?: boolean | undefined;
+  readonly timeoutMs?: number | undefined;
+};
+type RendererRef<T> = T & { requestFocus?: ((options?: RendererOptions) => FocusRequest) | undefined };
+type ConsumerRef<T> = T & { requestFocus?: FocusRequestTarget['requestFocus'] | undefined };
+
 export type FocusRequestContract = [
+  Assert<RendererRef<View> extends ConsumerRef<View> ? true : false>,
+  Assert<RendererRef<TextInput> extends ConsumerRef<TextInput> ? true : false>,
+  Assert<ConsumerRef<View> extends FocusRequestTarget ? false : true>,
+  Assert<RendererOptions extends Options ? true : false>,
+  Assert<Options extends RendererOptions ? true : false>,
+  Assert<{ focusVisible: undefined; preventScroll: undefined; timeoutMs: undefined } extends Options ? true : false>,
   Assert<LegacyFocus extends FocusRequestTarget ? false : true>,
   Assert<FocusRequest extends PromiseLike<FocusResult> ? false : true>,
   Assert<{ timeoutMs: number } extends Options ? true : false>,
@@ -31,4 +46,5 @@ export type FocusRequestContract = [
   Assert<{ status: 'failed'; effect: 'none' } extends FocusResult ? false : true>,
   Assert<{ status: 'failed'; effect: 'none'; reason: 'transport-lost' } extends FocusResult ? false : true>,
   Assert<{ status: 'indeterminate'; effect: 'none'; reason: 'transport-lost' } extends FocusResult ? false : true>,
+  Assert<{ status: 'indeterminate'; effect: undefined; reason: 'transport-lost' } extends FocusResult ? false : true>,
 ];

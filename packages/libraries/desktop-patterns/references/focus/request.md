@@ -41,6 +41,8 @@ For consumer usage and interpreting results, see the
   mount/owner it targeted. A newer target reusing the same native tag has
   no claim to the request or receipt. Do not send the result to a replacement
   view or depend solely on a view event prop that disappears on unmount.
+  Preserve the original native verdict: detachment before JS delivery cannot
+  turn a known `not-ready` failure into `not-mounted`.
 - **DP-REQ-04:** Serialize arbitration on the owning UI executor. A newer
   admitted request in the same native input domain supersedes older
   uncommitted work, even if the newer target is already focused. Two React
@@ -75,29 +77,36 @@ For consumer usage and interpreting results, see the
 
 ## Options, cancellation, and deadlines
 
-`focusVisible` and `preventScroll` follow the HTML standard's
+`focusVisible` and `preventScroll` use the HTML standard's
 [FocusOptions](https://html.spec.whatwg.org/multipage/interaction.html#focusoptions)
-conventions and apply when the request moves focus:
+names and apply when the request moves focus. For all options, including
+`timeoutMs`, explicit `undefined` means omission.
 
-- **`focusVisible`:** Omit it to use native cue policy, set `true` to request
-  a visible indication, or `false` to suppress the indication from this
-  request. It does not simulate keyboard input, change physical modality,
-  or suppress a system-required accessibility cue. It applies only to the
-  resulting focus tenure and can be superseded by newer input or policy.
-  The receipt reports the actual recommendation.
-- **`preventScroll`:** Omit it or set `false` (the default) to allow the
-  renderer's normal scroll-into-view behavior. Set `true` to suppress
-  scrolling into view caused by this focus request, including in ancestor
-  scrollers. It does not freeze unrelated scrolling or layout changes.
-  Native renderers choose how to reveal the view; there is no required
-  web-style centering.
+**`focusVisible` is a preference.** Omission uses native policy. For `true`
+(prefer a visible focus indicator) and `false` (prefer no indicator), document
+which behavior applies:
+
+- Honor the preference for the resulting focus tenure, subject to required
+  accessibility indicators and subsequent input or policy changes.
+- Accept both values but leave the recommendation to native policy, as the
+  [macOS implementation](https://github.com/microsoft/react-native-macos/pull/3243)
+  does with AppKit. A different recommendation is not a failure.
+- Reject an unsupported override with `failed` / `unsupported` before any
+  focus, indicator or scroll change.
+
+Never rewrite physical input history. A focused receipt reports the actual
+`state.visibility` recommendation, not an echo of the option.
+
+**`preventScroll: true` is a requirement.** Suppress scrolling caused by
+the request, including in ancestor scrollers, or return `failed` with reason
+`unsupported` before moving focus or scrolling. Scrolling and restoring the
+offsets afterward is not suppression. Omission or `false` allows normal
+platform behavior without promising a scroll or prescribing its geometry.
+Unrelated scrolling and layout changes remain possible.
 
 An already-focused receiver still needs a fresh native receipt, but neither
 option asks native to reapply a cue, scroll, or synthesize blur/refocus when
-focus stays on the receiver. If an explicit override cannot be honored, return
-`failed` with reason `unsupported` before mutation. Do not treat
-`focusVisible: false` as omission or scroll and restore the offsets afterward
-to emulate `preventScroll`.
+focus stays on the receiver.
 
 Start a finite budget at the method call, using `timeoutMs` or a documented
 renderer default. Validate the timeout before dispatch. The renderer must

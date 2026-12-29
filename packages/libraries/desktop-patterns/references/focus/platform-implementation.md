@@ -81,9 +81,9 @@ If a host cannot implement a required case, do not claim that part qualified.
 platform's focus-indication policy.
 
 - A non-key window can retain or change its first responder. Confirm the
-  local responder independently of key-window state. Report focus, indication
-  policy and effective window activity separately. Application `AppState`
-  is not a substitute for window state.
+  local responder independently of `windowActive`, which maps to the target's
+  `NSWindow.isKeyWindow`, not application `AppState`. The macOS proposal
+  accepts either `focusVisible` value and reports AppKit's recommendation.
 - The source-inspected RNmacOS 0.81.9 Paper root synthesizes legacy blur/focus
   on key-window changes; Fabric differs. Preserve those legacy callbacks where
   required, but normalize retained-responder activity in the new stream.
@@ -137,9 +137,9 @@ island focus lifecycle, and native focus-indication policy.
 - Resolve targets in the correct mounted surface/island and validate identity
   at native execution time. Do not reuse Paper UIManager identifiers in Fabric
   or equate a reused tag with the original host instance.
-- Keep root focus, host window activity, and application activation separate.
-  Multiple islands may share one native window; two React roots are not
-  necessarily two independent keyboard-focus domains.
+- Derive `windowActive` from the window or input island receiving keys, not
+  the active top-level window. Multiple islands may share one native window;
+  two React roots are not necessarily two independent keyboard-focus domains.
 - Do not advertise traversal or modal isolation as part of the view method.
 - Validate native/custom ring ownership and high-contrast behavior. Scale and
   clipping requirements belong to the renderer, not to target identity or
@@ -179,6 +179,19 @@ production validation surfaces before implementation. This proposal imports
 no private source bodies and performs no fresh private Office audit.
 
 ## Evidence status
+
+[microsoft/react-native-macos#3243](https://github.com/microsoft/react-native-macos/pull/3243)
+was open against `0.81-stable` at `f464c07` on 2026-12-29. Its RNTester
+walkthrough is implementation evidence, not a release or native qualification:
+
+- **Bridgeless Fabric:** The mount-time request reported `not-ready`. The
+  offscreen input gained focus without scrolling with `preventScroll: true`;
+  the normal-scroll control revealed it.
+- **Paper:** The example rendered and reported initial state. The interactive
+  mount and scroll walkthrough was not completed.
+
+Neither walkthrough established key-window switching, physical-input or
+assistive-technology behavior. The following status is for this package:
 
 | Endpoint                            | Proposed-contract implementation   | Native qualification |
 | ----------------------------------- | ---------------------------------- | -------------------- |

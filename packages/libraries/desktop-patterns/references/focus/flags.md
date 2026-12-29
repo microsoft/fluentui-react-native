@@ -20,10 +20,21 @@ getter, or `false` means the capability is not advertised.
 These are capabilities, not a way to turn support on from JavaScript. They do
 not say that a specific event carries the payload, that a ref is mounted or
 focusable, or that a native operation succeeded. A request flag covers the base
-method and its native receipt. An unsupported `focusVisible` or `preventScroll`
-override can still yield `failed` with reason `unsupported`.
+method and its native receipt, not support for either [option](request.md#options-cancellation-and-deadlines).
+
+- `focusVisible` is a preference. Renderers may honor it, document native
+  policy (macOS accepts either boolean and defers to AppKit), or reject an
+  unsupported override before mutation with `failed` / `unsupported`.
+  The focused receipt reports the actual recommendation.
+- `preventScroll: true` requires suppression of request-caused scrolling
+  or `failed` / `unsupported` before moving focus or scrolling. Omission or
+  `false` allows normal behavior without guaranteeing a scroll.
 
 ## Renderer integration
+
+Expose a public reader like the `DesktopFocusFeatureFlags` value in the
+[macOS proposal](https://github.com/microsoft/react-native-macos/pull/3243).
+Apps pass it to the helpers; they must not import private RN flag modules.
 
 Forks can expose matching getters through their generated
 `ReactNativeFeatureFlags` infrastructure. Define them in the fork's flag

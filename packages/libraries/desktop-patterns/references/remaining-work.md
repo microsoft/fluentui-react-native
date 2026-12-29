@@ -34,6 +34,11 @@ Use the [planned cases](focus/conformance.md) to record the exact
 renderer build and evidence. A deterministic race fixture is useful before
 the native run but does not replace it.
 
+The [macOS walkthrough](focus/platform-implementation.md#evidence-status)
+does not close the receipt race observed during review. Fix and retest it
+in the renderer: if native reported `not-ready` and the ref detached before
+JS delivery, preserve `not-ready` rather than relabeling it `not-mounted`.
+
 ## 3. Migrate demonstrated FURN consumers
 
 Pilot the native cue in one control and confirmed requests in TabList. Keep

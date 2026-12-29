@@ -28,10 +28,17 @@ handle or authority to request focus.
   determine the recommendation; it does not mean hidden. A target that lost
   focus has hidden visibility. Disabling native ring _painting_ for a custom
   ring must not change the recommendation.
-- **Window activity:** Is the target's own window or input island actually
-  receiving keys? On macOS an inactive window can retain a focused, visible
-  first responder. Keep its recommendation, but do not paint an active ring
-  until the window is active again. App-wide activity is not a substitute.
+- **Keyboard routing (`windowActive`):** Are keys routed to the target's
+  window or input island (an embedded region with independent keyboard
+  routing)? Report `'unknown'` when the host cannot determine this. On macOS
+  use the target's `NSWindow.isKeyWindow`, not app foreground state. A non-key
+  window can retain its first responder and visibility recommendation without
+  drawing an active indicator. On Windows, identify the child window or island
+  receiving keys; activation of a shared top-level window is insufficient.
+
+The payload keeps `windowActive` distinct from `focused`: the former describes
+the keyboard route, the latter local ownership. `FocusVisibility` names the
+type of `visibility`, not a second field or the `focusVisible` request option.
 
 There is deliberately no required keyboard/pointer reason, focus-within bit,
 request ID or related-window handle. None is needed to paint this cue.
