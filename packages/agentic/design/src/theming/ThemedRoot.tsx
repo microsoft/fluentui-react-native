@@ -12,7 +12,8 @@ import { useRootInputProps } from './useRootInputProps';
 import { ThemeProvider } from './ThemeProvider';
 import type { ThemeProviderProps } from './ThemeProvider';
 
-export interface ThemedRootProps extends IViewProps, Pick<ThemeProviderProps, 'appearance' | 'appearanceSource' | 'fallbackAppearance'> {
+export interface ThemedRootProps
+  extends IViewProps, Pick<ThemeProviderProps, 'appearance' | 'appearanceSource' | 'fallbackAppearance' | 'plugins'> {
   /**
    * Inherits the nearest theme boundary when omitted, or uses the default Flex
    * theme when there is no boundary. An explicit theme starts a new appearance
@@ -27,7 +28,7 @@ const defaultTheme = new FlexThemeReference({ base: flexCoolTheme });
  * A View that provides a theme and tracks input modality once per scene.
  */
 export const ThemedRoot = React.forwardRef<View, ThemedRootProps>((props, ref) => {
-  const { theme, appearance, appearanceSource, fallbackAppearance, children, ...viewProps } = props;
+  const { theme, plugins, appearance, appearanceSource, fallbackAppearance, children, ...viewProps } = props;
   const parentTheme = useThemeBoundary();
   const parentController = React.useContext(RootInputContext);
   const [localController] = React.useState(createRootInputController);
@@ -42,6 +43,7 @@ export const ThemedRoot = React.forwardRef<View, ThemedRootProps>((props, ref) =
   return (
     <ThemeProvider
       theme={theme ?? inheritedTheme?.source ?? defaultTheme}
+      plugins={plugins}
       appearance={{ ...inheritedTheme?.appearance.requested, ...appearance }}
       appearanceSource={appearanceSource ?? inheritedTheme?.appearanceSource}
       fallbackAppearance={resolvedFallback}

@@ -27,9 +27,10 @@ repository reference `components.agentic.styles-and-tokens`.
 
 - Keep one `ThemeProvider` for both authoring models. Providers publish metadata; only hooks construct converted
   models, and neither hook constructs the model it does not return.
-- Key caches by source, revision, and resolved appearance, keep them outside author-owned objects, and give every new
+- Key caches by source, revision, resolved appearance, and (for conversions) adapter identity. Keep them outside author-owned objects, and give every new
   `ThemeState` a new style registry.
-- Keep the root entry point free of the legacy projection, deprecated token data, and color compositing; it reaches
+- Keep both converters behind opt-in subpaths; neither the root nor `theming` imports them. Keep the root
+  entry point free of deprecated token data and color compositing; it reaches
   the color library's interaction algorithm only through the Flex interaction policy. Legacy and optional APIs stay
   behind their subpaths.
 - Keep color resolution lazy: resolving, merging, and reading rest never run the interaction algorithm, and a derived

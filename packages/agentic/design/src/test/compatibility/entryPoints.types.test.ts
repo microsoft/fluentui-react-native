@@ -1,6 +1,7 @@
 import type { TextStyle } from 'react-native';
 
-import { flexTokensFromTheme, useThemeState } from '../../index';
+import { useThemeState } from '../../index';
+import { flexTokensFromTheme } from '../../interop';
 import type {
   FontSize as RootFontSize,
   FontWeight as RootFontWeight,

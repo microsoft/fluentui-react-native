@@ -1,7 +1,9 @@
+import * as React from 'react';
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 
 import { resolveThemeAppearance } from '../theming/appearance';
 import { useThemeBoundary } from '../theming/context';
+import { ThemePluginContext } from '../theming/themePlugins';
 import { getDefaultThemeState, getThemeState } from './themeState';
 import type { ThemeAppearanceState } from '../types/appearance.types';
 import type { ThemeState } from './themeState.types';
@@ -9,18 +11,15 @@ import type { ThemeState } from './themeState.types';
 export type ThemeStyleSheet = Record<string, ViewStyle | TextStyle | ImageStyle>;
 
 /**
- * Theme state should be consistent on object identity until a theme change or system appearance change occurs. Each new
- * theme state must own a new themeStyles registry so cached style sheets cannot leak across themes.
- */
-/**
- * Access the current theme state. Every consumer of the same source revision
- * and resolved appearance shares one state identity.
+ * Access the current theme state. Fluent sources require the fluentToFlex plugin.
+ * Consumers sharing a source, revision, resolved appearance and adapter share one state and style registry.
  *
  * @returns The current theme state, including flex tokens, high contrast mode status, and shared theme style sheets.
  */
 export function useThemeState(): ThemeState {
   const boundary = useThemeBoundary();
-  return boundary ? getThemeState(boundary.source, boundary.appearance.resolved) : getDefaultThemeState();
+  const plugins = React.useContext(ThemePluginContext);
+  return boundary ? getThemeState(boundary.source, boundary.appearance.resolved, plugins) : getDefaultThemeState();
 }
 
 /**

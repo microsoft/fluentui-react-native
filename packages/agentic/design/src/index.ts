@@ -37,7 +37,6 @@ export { flexColor, selectColorEntry } from './flex/colors/flexColor';
 export type { ColorSchemeSelector } from './flex/colors/flexColor';
 export { selectShadowEntry } from './flex/flexShadow';
 export type { InteractiveColorToken } from './flex/colors/interactiveTokens';
-export { flexTokensFromTheme } from './flex/adapters/flexTokensFromTheme';
 export {
   createThemeAppearanceSource,
   FlexThemeReference,
@@ -73,10 +72,14 @@ export type {
   ThemeColorScheme,
   ThemeContrast,
   ThemeInterfaceLevel,
+  ThemePlugin,
   ThemedRootProps,
   ThemeProviderProps,
   ThemeSource,
   ThemeSourceBase,
+  ThemeSourceFamily,
+  ToFlexAdapter,
+  ToFluentAdapter,
 } from './theming/modern';
 export type { ThemeStyleSheet } from './flex/useThemeState';
 export type { ThemeState } from './flex/themeState.types';

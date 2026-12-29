@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { createDefaultTheme } from '@fluentui-react-native/default-theme';
 import { FlexThemeReference, ThemedRoot, ThemeProvider, themedStyleSheetFactory, useThemeState } from '@fluentui-react-native/design';
 import type { ColorTone, ThemeAppearanceOptions, ThemeSource } from '@fluentui-react-native/design';
+import { flexToFluent, fluentToFlex } from '@fluentui-react-native/design/interop';
 
 import { useDesktopStorybookTestID } from './DesktopStorybookConfig';
 
@@ -69,6 +70,7 @@ const themeSources: Record<StorybookThemeSelection['source'], ThemeSource> = {
   flex: new FlexThemeReference(),
   fluent: createDefaultTheme({ appearance: 'dynamic' }),
 };
+const themePlugins = [fluentToFlex, flexToFluent];
 
 function appearanceFromSelection({ source, colorScheme, contrast, colorTone }: StorybookThemeSelection): ThemeAppearanceOptions {
   // Omitting tone for Fluent keeps the resolved appearance at its cool default.
@@ -96,7 +98,13 @@ export function StorybookThemeHost({ children }: React.PropsWithChildren) {
 
   // The chrome always uses Flex at the selected appearance; only story content follows the selected source.
   return (
-    <ThemedRoot appearance={storyTheme.appearance} style={layoutStyles.root} testID={testID} theme={themeSources.flex}>
+    <ThemedRoot
+      appearance={storyTheme.appearance}
+      plugins={themePlugins}
+      style={layoutStyles.root}
+      testID={testID}
+      theme={themeSources.flex}
+    >
       <StoryThemeContext.Provider value={storyTheme}>
         <StorybookThemeContent selection={selection} onSelectionChange={setSelection}>
           {children}

@@ -31,6 +31,8 @@ export type ThemeRecipe<TTheme extends Theme, TPartial extends PartialTheme> = T
 
 export interface ThemeReferenceOptions<TTheme extends Theme, TPartial extends PartialTheme> {
   base: TTheme | ThemeReference<TTheme, TPartial>;
+  /** Defaults to the parent reference's family, or Fluent for a plain Theme. */
+  family?: LegacyThemeSource['family'];
   recipes?: readonly ThemeRecipe<TTheme, TPartial>[];
   appearance?: ThemeAppearanceOptions;
   getAppearance?: () => ThemeAppearanceOptions | undefined;
@@ -55,6 +57,7 @@ function isThemeReferenceOptions<TTheme extends Theme, TPartial extends PartialT
  */
 export class ThemeReference<TTheme extends Theme = Theme, TPartial extends PartialTheme = PartialTheme> implements LegacyThemeSource {
   public readonly kind = 'legacy';
+  public readonly family: NonNullable<LegacyThemeSource['family']>;
   public readonly appearanceSource?: ThemeAppearanceSource;
 
   private revisionValue = 0;
@@ -86,6 +89,7 @@ export class ThemeReference<TTheme extends Theme = Theme, TPartial extends Parti
     const resolvedBase = options?.base ?? (base as TTheme | ThemeReference<TTheme, TPartial>);
     this.recipes = options?.recipes ? [...options.recipes] : recipes;
     this.parentRef = resolvedBase instanceof ThemeReference ? resolvedBase : undefined;
+    this.family = options?.family ?? this.parentRef?.family ?? 'fluent';
     const baseAppearance = this.parentRef
       ? () => this.parentRef?.appearanceOptions
       : () => appearanceOptionsFromLegacy((resolvedBase as TTheme).host.appearance);

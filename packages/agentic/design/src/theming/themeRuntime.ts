@@ -2,6 +2,8 @@ import { themeAppearanceKey } from './appearance';
 import type { FlexTokens } from '../flex/tokens.types';
 import type { ResolvedThemeAppearance } from '../types/appearance.types';
 import type { ThemeState } from '../flex/themeState.types';
+import type { Theme } from '../fluent/types/Theme.types';
+import type { ThemePlugin } from './themePlugins';
 import type { FlexThemeSource, ThemeSource } from './themeSource';
 
 /**
@@ -10,11 +12,14 @@ import type { FlexThemeSource, ThemeSource } from './themeSource';
 export type ThemeAppearanceCache = {
   flexTokens?: FlexTokens;
   themeState?: ThemeState;
+  legacyTheme?: Theme;
 };
+
+type AppearanceEntry = ThemeAppearanceCache & { byPlugin?: WeakMap<ThemePlugin, ThemeAppearanceCache> };
 
 type SourceCache = {
   revision: number;
-  byAppearance: Map<string, ThemeAppearanceCache>;
+  byAppearance: Map<string, AppearanceEntry>;
 };
 
 const sourceCaches = new WeakMap<ThemeSource, SourceCache>();
@@ -23,7 +28,11 @@ const sourceCaches = new WeakMap<ThemeSource, SourceCache>();
  * Return the revision-scoped cache for one source and appearance. A source
  * revision change replaces every entry for that source.
  */
-export function getThemeAppearanceCache(source: ThemeSource, appearance: ResolvedThemeAppearance): ThemeAppearanceCache {
+export function getThemeAppearanceCache(
+  source: ThemeSource,
+  appearance: ResolvedThemeAppearance,
+  plugin?: ThemePlugin,
+): ThemeAppearanceCache {
   let sourceCache = sourceCaches.get(source);
   if (!sourceCache || sourceCache.revision !== source.revision) {
     sourceCache = { revision: source.revision, byAppearance: new Map() };
@@ -36,7 +45,17 @@ export function getThemeAppearanceCache(source: ThemeSource, appearance: Resolve
     appearanceCache = {};
     sourceCache.byAppearance.set(key, appearanceCache);
   }
-  return appearanceCache;
+  if (!plugin) {
+    return appearanceCache;
+  }
+  // Roots can share an authored source but use different conversions for it.
+  const byPlugin = (appearanceCache.byPlugin ??= new WeakMap<ThemePlugin, ThemeAppearanceCache>());
+  let converted = byPlugin.get(plugin);
+  if (!converted) {
+    converted = {};
+    byPlugin.set(plugin, converted);
+  }
+  return converted;
 }
 
 /**

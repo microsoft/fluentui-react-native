@@ -5,6 +5,10 @@ import { act, create } from 'react-test-renderer';
 import type { ReactTestRenderer } from 'react-test-renderer';
 
 import { mockTheme } from '../test/fixtures/mockTheme';
+import { flexToFluent, fluentToFlex } from '../interop';
+import { ThemeReference } from '../fluent/themeReference';
+import { useTheme } from '../fluent/useTheme';
+import type { Theme } from '../fluent/types/Theme.types';
 import { defaultFlexTokens } from '../flex/defaults/defaultTokens';
 import { useThemeState } from '../flex/useThemeState';
 import type { ThemeState } from '../flex/themeState.types';
@@ -22,6 +26,11 @@ function Probe({ roots, themes }: { roots?: RootSettings[]; themes?: ThemeState[
   const theme = useThemeState();
   roots?.push(root);
   themes?.push(theme);
+  return null;
+}
+
+function FluentProbe({ themes }: { themes: Theme[] }) {
+  themes.push(useTheme());
   return null;
 }
 
@@ -467,7 +476,7 @@ describe('ThemedRoot', () => {
       host: { ...mockTheme.host, appearance: 'dark' as const },
     };
     render(
-      <ThemedRoot appearance={{ colorTone: 'warm' }}>
+      <ThemedRoot appearance={{ colorTone: 'warm' }} plugins={[fluentToFlex]}>
         <ThemeContext.Provider value={legacyTheme}>
           <ThemedRoot>
             <Probe themes={themes} />
@@ -478,6 +487,85 @@ describe('ThemedRoot', () => {
     expect(themes[0].tokens.color.backgroundNeutralSubtle.rest).toBe('#123456');
     expect(themes[0].appearance.colorScheme).toBe('dark');
     expect(themes[0].appearance.colorTone).toBe('cool');
+  });
+
+  it('inherits plugins across explicit sources, overriding only the matching route and isolating caches', () => {
+    const fluent = new ThemeReference(mockTheme);
+    const flex = new FlexThemeReference();
+    const states: ThemeState[] = [];
+    const themes: Theme[] = [];
+    const custom = { ...fluentToFlex, convert: jest.fn(() => defaultFlexTokens) };
+    const reverse = { ...flexToFluent, convert: jest.fn(() => mockTheme) };
+    render(
+      <ThemedRoot theme={fluent} plugins={[fluentToFlex, flexToFluent]} testID="root">
+        <Probe themes={states} />
+        <ThemeProvider theme={fluent} plugins={[custom]}>
+          <Probe themes={states} />
+          <ThemedRoot plugins={[custom]}>
+            <Probe themes={states} />
+          </ThemedRoot>
+          <ThemeProvider theme={flex}>
+            <FluentProbe themes={themes} />
+          </ThemeProvider>
+        </ThemeProvider>
+        <ThemeProvider theme={flex} plugins={[reverse]}>
+          <FluentProbe themes={themes} />
+        </ThemeProvider>
+        <Probe themes={states} />
+      </ThemedRoot>,
+    );
+    expect(view().props).not.toHaveProperty('plugins');
+    expect(custom.convert).toHaveBeenCalledTimes(1);
+    expect(states[1].tokens).toBe(defaultFlexTokens);
+    expect(states[1].themeStyles).not.toBe(states[0].themeStyles);
+    expect(states[2]).toBe(states[1]);
+    expect(states[3]).toBe(states[0]);
+    expect(themes[0]).not.toBe(mockTheme);
+    expect(themes[1]).toBe(mockTheme);
+  });
+
+  it('uses an explicitly registered Fluent projection for Office unless an exact route is supplied', () => {
+    const theme = new ThemeReference(new ThemeReference({ family: 'office', base: mockTheme }));
+    const states: ThemeState[] = [];
+    const custom = { from: 'office', to: 'flex', convert: jest.fn(() => defaultFlexTokens) } as const;
+    render(
+      <ThemedRoot theme={theme} plugins={[fluentToFlex]}>
+        <Probe themes={states} />
+        <ThemedRoot plugins={[custom]}>
+          <Probe themes={states} />
+        </ThemedRoot>
+      </ThemedRoot>,
+    );
+    expect(states[0].isFluentFallback).toBe(true);
+    expect(states[0].tokens).not.toBe(defaultFlexTokens);
+    expect(states[1].tokens).toBe(defaultFlexTokens);
+  });
+
+  it('requires a registered adapter only for cross-model reads, even after caching a conversion', () => {
+    const theme = new ThemeReference(mockTheme);
+    const scene = (clear: boolean) => (
+      <ThemedRoot theme={theme} plugins={[fluentToFlex]}>
+        <ThemedRoot plugins={clear ? [] : undefined}>
+          <Probe />
+        </ThemedRoot>
+      </ThemedRoot>
+    );
+    render(scene(false));
+    expect(() => act(() => component!.update(scene(true)))).toThrow(/fluentToFlex.*design\/interop/);
+  });
+
+  it('does not silently return a default Fluent theme under a Flex root', () => {
+    expect(() =>
+      render(
+        <ThemedRoot>
+          <FluentProbe themes={[]} />
+        </ThemedRoot>,
+      ),
+    ).toThrow(/flexToFluent.*design\/interop/);
+  });
+
+  it('rejects ambiguous registrations on the same boundary', () => {
+    expect(() => render(<ThemedRoot plugins={[fluentToFlex, { ...fluentToFlex }]} />)).toThrow('Duplicate theme plugin');
   });
 
   it('reports a missing scene root instead of returning an untracked modality', () => {

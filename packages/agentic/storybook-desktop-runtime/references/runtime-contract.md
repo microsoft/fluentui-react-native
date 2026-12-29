@@ -55,7 +55,9 @@ the macOS viewport does not wrap Windows stories or nest their scrollers.
 ## Theme and chrome
 
 One Flex `ThemedRoot` covers the app, toolbar, and chrome, so the Storybook
-chrome and story canvas always use the Flex theme. Story content receives the
+chrome and story canvas always use the Flex theme. The root registers `fluentToFlex`
+and `flexToFluent` from `@fluentui-react-native/design/interop` so stories can
+use either model under either toolbar selection. Story content receives the
 selected theme through a nested `ThemeProvider` that adds no view and shares the
 root's input modality. Theme changes update the preview and chrome without
 replacing the Storybook instance. macOS and Windows keep upstream LiteUI; Win32

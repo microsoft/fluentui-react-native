@@ -18,6 +18,7 @@ import {
 import type { Theme } from '../../fluent/types/Theme.types';
 import { useTheme } from '../../fluent/useTheme';
 import { useThemeState } from '../../flex/useThemeState';
+import { fluentToFlex } from '../../interop';
 import { ThemedRoot } from '../../theming/ThemedRoot';
 import { ThemeProvider } from '../../theming/ThemeProvider';
 import type { ResolvedThemeAppearance, ThemeAppearanceSource, ThemeAppearanceSourceSnapshot } from '../../types/appearance.types';
@@ -168,7 +169,7 @@ describe('fluentTheme', () => {
 
     act(() => {
       component = create(
-        <ThemedRoot theme={fluentTheme} appearanceSource={appearance.source}>
+        <ThemedRoot theme={fluentTheme} plugins={[fluentToFlex]} appearanceSource={appearance.source}>
           <Probe />
         </ThemedRoot>,
       );

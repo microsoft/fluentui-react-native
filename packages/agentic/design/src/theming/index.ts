@@ -76,5 +76,6 @@ export { selectShadowEntry } from '../flex/flexShadow';
 export type { FlexTokenDescription, PartialFlexTokens } from '../flex/tokens.types';
 export { ThemeReference } from '../fluent/themeReference';
 export type { OnThemeChange, ThemeRecipe, ThemeReferenceOptions, ThemeTransform } from '../fluent/themeReference';
-export type { FlexThemeSource, LegacyThemeSource, ThemeSource, ThemeSourceBase } from './themeSource';
+export type { FlexThemeSource, LegacyThemeSource, ThemeSource, ThemeSourceBase, ThemeSourceFamily } from './themeSource';
+export type { ThemePlugin, ToFlexAdapter, ToFluentAdapter } from './themePlugins';
 export { getCurrentAppearance, isHighContrast, setIsHighContrast } from '../fluent/platformUtils';

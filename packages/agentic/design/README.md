@@ -26,18 +26,41 @@ export const App = () => (
 );
 ```
 
-Existing `ThemeReference` themes and `useTheme` consumers keep working under the same provider; the
-[theming reference](references/theming.md) explains both authoring models and how they interoperate.
+### Breaking change: opt in to mixed themes
+
+`ThemeReference` with `useTheme` and `FlexThemeReference` with `useThemeState` need no plugins. **Conversion between
+models is no longer automatic.** Register `fluentToFlex` for Flex components under a Fluent theme, or `flexToFluent`
+for legacy components under a Flex theme (including a default `ThemedRoot`). Register both if the app switches models:
+
+```tsx
+import { ThemedRoot } from '@fluentui-react-native/design';
+import { flexToFluent, fluentToFlex } from '@fluentui-react-native/design/interop';
+
+const plugins = [fluentToFlex, flexToFluent];
+
+export const App = () => (
+  <ThemedRoot plugins={plugins}>
+    <MixedContent />
+  </ThemedRoot>
+);
+```
+
+`ThemeProvider` accepts the same prop. A cross-model read without its plugin throws. Direct callers must now
+import `flexTokensFromTheme` from `@fluentui-react-native/design/interop`, not the package root. See the
+[interop rules](references/theming.md#interop-plugins) for nesting, custom adapters, and Office sources.
+
+### Ready-made themes
 
 Fluent's own light, dark, and high-contrast themes ship in the `themes` entry point, and `fluentTheme` follows the
 system appearance, including high contrast:
 
 ```tsx
 import { ThemedRoot } from '@fluentui-react-native/design';
+import { fluentToFlex } from '@fluentui-react-native/design/interop';
 import { fluentTheme } from '@fluentui-react-native/design/themes';
 
 export const App = () => (
-  <ThemedRoot theme={fluentTheme} style={{ flex: 1 }}>
+  <ThemedRoot theme={fluentTheme} plugins={[fluentToFlex]} style={{ flex: 1 }}>
     <Title />
   </ThemedRoot>
 );

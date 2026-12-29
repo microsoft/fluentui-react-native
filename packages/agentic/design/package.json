@@ -45,6 +45,12 @@
       "import": "./lib/color-lib/index.js",
       "default": "./src/color-lib/index.ts"
     },
+    "./interop": {
+      "types": "./lib/interop/index.d.ts",
+      "react-native": "./src/interop/index.ts",
+      "import": "./lib/interop/index.js",
+      "default": "./src/interop/index.ts"
+    },
     "./theming": {
       "types": "./lib/theming/index.d.ts",
       "react-native": "./src/theming/index.ts",

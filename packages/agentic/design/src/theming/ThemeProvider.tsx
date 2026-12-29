@@ -4,6 +4,8 @@ import { resolveThemeAppearance } from './appearance';
 import type { ResolvedThemeAppearance, ThemeAppearanceOptions, ThemeAppearanceSource } from '../types/appearance.types';
 import { ThemeContext, ThemeSourceContext } from './context';
 import { platformAppearance } from './platformAppearance';
+import { ThemePluginContext, useThemePlugins } from './themePlugins';
+import type { ThemePlugin } from './themePlugins';
 import type { ThemeSource } from './themeSource';
 
 export interface ThemeProviderProps extends React.PropsWithChildren<Record<string, unknown>> {
@@ -11,6 +13,8 @@ export interface ThemeProviderProps extends React.PropsWithChildren<Record<strin
    * Theme source for this provider boundary.
    */
   theme: ThemeSource;
+  /** Overrides inherited conversion routes. Pass [] to clear all inherited plugins. */
+  plugins?: readonly ThemePlugin[];
   appearance?: ThemeAppearanceOptions;
   appearanceSource?: ThemeAppearanceSource;
   fallbackAppearance?: Partial<ResolvedThemeAppearance>;
@@ -19,11 +23,13 @@ export interface ThemeProviderProps extends React.PropsWithChildren<Record<strin
 export const ThemeProvider: React.FunctionComponent<ThemeProviderProps> = (props: React.PropsWithChildren<ThemeProviderProps>) => {
   const {
     theme: source,
+    plugins,
     appearance: appearanceOverride,
     appearanceSource: appearanceSourceOverride,
     fallbackAppearance: fallbackOverride,
     children,
   } = props;
+  const themePlugins = useThemePlugins(plugins);
   const subscribeSource = React.useCallback(
     (listener: () => void) => {
       source.addOnThemeChanged(listener);
@@ -46,8 +52,10 @@ export const ThemeProvider: React.FunctionComponent<ThemeProviderProps> = (props
   );
 
   return (
-    <ThemeSourceContext.Provider value={sourceContext}>
-      <ThemeContext.Provider value={publishedLegacyTheme}>{children}</ThemeContext.Provider>
-    </ThemeSourceContext.Provider>
+    <ThemePluginContext.Provider value={themePlugins}>
+      <ThemeSourceContext.Provider value={sourceContext}>
+        <ThemeContext.Provider value={publishedLegacyTheme}>{children}</ThemeContext.Provider>
+      </ThemeSourceContext.Provider>
+    </ThemePluginContext.Provider>
   );
 };
