@@ -8,7 +8,8 @@ owner_paths:
 # Runtime integration
 
 The app directly depends on `@fluentui-react-native/storybook-desktop-runtime`
-and its React Native/Storybook peer packages. The CLI package remains
+and its React Native/Storybook peer packages, including `react-native-svg`
+required by `@fluentui-react-native/components`. The CLI package remains
 peer-free. Consumers use the runtime app and preview factories through the
 Storybook integration; do not recreate app identity, native test IDs, or
 generated runtime config in the consumer.

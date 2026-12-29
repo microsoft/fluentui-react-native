@@ -8,6 +8,7 @@
     "tsBuildInfoFile": "node_modules/.cache/tsconfig.stories.tsbuildinfo"
   },
   "include": [
+    "src/test/theme.stories.tsx",
     "src/components/dialog/dialog.stories.tsx",
     "src/components/nav/nav.stories.tsx",
     "src/components/rating/rating.stories.tsx",
