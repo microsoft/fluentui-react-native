@@ -247,6 +247,11 @@ Use the protected runner with
 A complete Speech Viewer line must begin with the tag. Reopen Speech Viewer
 before the test if its transcript exceeds the helper's bounded read window.
 
+If Speech Viewer times out or grows while the helper reads it, the helper
+discards that sample and polls again within the original read deadline.
+It never retries a mark or restarts the wait. A changed foreground, replaced
+reader, or changed transcript prefix still invalidates the capture.
+
 With that desktop and NVDA provisioned, run the separately opted-in live
 contract:
 

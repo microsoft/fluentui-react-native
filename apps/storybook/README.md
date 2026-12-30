@@ -34,13 +34,14 @@ See `agent-map.yaml` for the current command contract and paths.
 ## Protected announcement fixture
 
 `desktop-announcements--tagged` adds a test button that asks React Native
-to send a message. The test checks that a new, matching line appears in
-NVDA Speech Viewer. It does not test how NVDA describes the button itself.
-This story is off by default.
+to send a message. The test looks for a fresh match in NVDA Speech Viewer
+or Narrator Speech Recap (beta). It does not check how the reader describes
+the button or verify audible speech. This story is off by default.
 
 Use an isolated, unlocked console desktop with one reader, one supervisor
 and no other workloads. Follow the [Windows reader setup](../../packages/agentic/desktop-driver/native/windows/README.md)
-for NVDA Speech Viewer. Use `en-US`. Do not set a fixture token:
+for your reader. Use `en-US`. For Narrator, open Speech Recap and replace
+`'nvda'` with `'narrator'` in both terminals. Do not set a fixture token:
 the protected channel creates a fresh one. Do not record the reader window,
 enable verbose transport logs or preserve its history.
 
@@ -73,18 +74,13 @@ Stop the driver with Ctrl+C and wait for cleanup. In the first terminal set
 `$env:FURN_STORYBOOK_ALLOW_READER_AGENT = '1'` and rerun the driver command.
 This grants access to reader text, not just the test result. In the second
 terminal repeat the MCP command with `FURN_STORYBOOK_MCP_TEST` set first to
-`allowed` (cancel a pending read), then to `focus` (switch away and back
-within four seconds of the prompt). Each run must reject the interrupted
-mark, relinquish the session, reopen, activate the fixture and receive one
-fresh sample. The test uses verified supervisor discovery, not a URL or a
-supplied grant. Wait for confirmed relinquishment before running WDIO again.
+`allowed` (cancel a pending read), then to `focus` (switch to another test
+window and back within four seconds of the prompt). Each run must reject
+the interrupted mark, relinquish the session, reopen, activate the fixture
+and receive one fresh sample. The test uses verified supervisor discovery,
+not a URL or a supplied grant. Wait for relinquishment before running WDIO again.
 Stop the driver, close the disposable reader session and clear the three
 opt-in variables when finished.
-
-**Narrator is not yet verified for this story.** To reproduce the gap, use
-`'narrator'` instead of `'nvda'` in both terminals and follow the Speech
-Recap setup in the Windows reader guide. The permission and interruption
-checks passed, but the expected message did not appear in the captured sample.
 
 Both profiles expect exactly `Storybook signal` after the private prefix,
 with `mode: latest`, `complete: false` and `truncation: sampled`. NVDA
@@ -95,25 +91,29 @@ profile, context and availability failures as distinct non-passing results.
 Check the run's ordinary command logs and report for absence of the phrase,
 fixture prefix, credentials and cursors; record only status, not matched data.
 
-Local Windows console results (2026-12-23, elevated runner, `en-US`):
+Local Windows console results (2026-12-28, elevated runner, `en-US`):
 
-| Endpoint       | Reader        | Protected WDIO       | Protected MCP                                       |
-| -------------- | ------------- | -------------------- | --------------------------------------------------- |
-| Windows Fabric | NVDA          | Passed: fresh sample | Passed: denial, cancellation, focus loss, recovery  |
-| Win32 Paper    | NVDA          | Passed: fresh sample | Passed: denial, cancellation, focus loss, recovery  |
-| Windows Fabric | Narrator beta | Failed: no match     | Failed: fresh read reached the four-second deadline |
-| Win32 Paper    | Narrator beta | Failed: no match     | Failed: fresh read reached the four-second deadline |
-| macOS Fabric   | VoiceOver     | Not run              | Not run: requires a Mac and qualified fixture       |
-| macOS Paper    | VoiceOver     | Not run              | Not run: requires a Mac and qualified fixture       |
+| Endpoint       | Reader        | Protected WDIO       | Protected MCP                                      |
+| -------------- | ------------- | -------------------- | -------------------------------------------------- |
+| Windows Fabric | NVDA          | Passed: fresh sample | Passed: denial, cancellation, focus loss, recovery |
+| Win32 Paper    | NVDA          | Passed: fresh sample | Passed: denial, cancellation, focus loss, recovery |
+| Windows Fabric | Narrator beta | Passed: fresh sample | Passed: denial, cancellation, focus loss, recovery |
+| Win32 Paper    | Narrator beta | Passed: fresh sample | Passed: denial, cancellation, focus loss, recovery |
+| macOS Fabric   | VoiceOver     | Not run              | Not run: requires a Mac and qualified fixture      |
+| macOS Paper    | VoiceOver     | Not run              | Not run: requires a Mac and qualified fixture      |
 
-On both Windows hosts, the denied MCP session could not mark, while WDIO
-retained its independent grant. With the MCP grant, cancellation and a
-foreground switch invalidated the old mark for both readers. A new session
-could mark and activate the button. Only NVDA returned the expected sample;
-the Narrator runs remain failures, not skips. The RN notification did not
-yield a matching Speech Recap sample. This does not establish whether it
-was spoken aloud. Ordinary run reports and command logs contained no
-fixture speech, tags, native cursors or grant credentials.
+On focus, Narrator previously read the story root's long JSON readiness
+marker before the message. The `Speech test` group and `Announce` button
+give it short labels instead. The message appeared in Speech Recap about
+three seconds after activation on both hosts, within the unchanged
+four-second read. The driver still verifies the original readiness marker.
+
+The NVDA focus checks used a blank test window. On Win32, switching to a
+window with another button also invalidated the **fresh** read on both the
+original and updated stories. That scenario is not covered by the passes above.
+
+Ordinary run reports and command logs contained no fixture speech, tags,
+native cursors or grant credentials.
 
 Use a dedicated, unlocked interactive Windows console with the matching
 reader profile and runner integrity. These results do not qualify Remote
