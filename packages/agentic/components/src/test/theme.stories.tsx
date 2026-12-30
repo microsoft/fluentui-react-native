@@ -111,7 +111,7 @@ function Commands() {
         <Link content="Link" typography="content" onNavigate={ignore} />
         <Link content="Link" disabled onNavigate={ignore} />
         <TeachingPopover title="TeachingPopover" trigger={{ content: 'TeachingPopover' }} closeLabel="Close TeachingPopover">
-          TeachingPopover
+          <Text>TeachingPopover</Text>
         </TeachingPopover>
       </View>
     </>
@@ -363,15 +363,17 @@ function Navigation() {
         <ListboxItem content="ListboxItem" selectionMode="multiple" selected />
         <ListboxItem content="ListboxItem" disabled />
       </View>
-      <View style={styles.row}>
+      <View style={[styles.row, styles.trees]}>
         {(['subtle', 'subtleAlpha', 'transparent'] as const).map((appearance) => (
           <Tree
             key={appearance}
-            accessibilityLabel="Tree"
+            accessibilityLabel={`Tree ${appearance}`}
             appearance={appearance}
             selectionMode="single"
             defaultSelectedKeys={['item']}
-            items={[{ key: 'item', label: 'TreeItem' }]}
+            defaultOpenItems={appearance === 'subtle' ? ['item'] : []}
+            items={[{ key: 'item', label: 'TreeItem', children: [{ key: 'child', label: 'TreeItem' }] }]}
+            style={styles.editor}
           />
         ))}
       </View>
@@ -397,14 +399,14 @@ function Navigation() {
 
 function PlatformControls() {
   const [open, setOpen] = useState(false);
+  if (platform !== 'macos' && platform !== 'windows') return null;
   return (
     <>
-      {(platform === 'macos' || platform === 'windows') && (
-        <View style={styles.row}>
-          <Rating accessibilityLabel="Rating" defaultValue={3} formatValue={(value, max) => `${value ?? 0} of ${max}`} />
-          <Slider accessibilityLabel="Slider" defaultValue={60} style={styles.editor} />
-        </View>
-      )}
+      <Divider label="Platform" />
+      <View style={styles.row}>
+        <Rating accessibilityLabel="Rating" defaultValue={3} formatValue={(value, max) => `${value ?? 0} of ${max}`} />
+        <Slider accessibilityLabel="Slider" defaultValue={60} style={styles.editor} />
+      </View>
       {platform === 'macos' && (
         <>
           <Accordion title="Accordion" bodyContent={{ children: <Text>Accordion</Text> }} />
@@ -457,11 +459,15 @@ function Variations() {
   return (
     <View style={styles.gallery}>
       <Commands />
-      <Divider label="Divider" />
+      <Divider label="Indicators" />
       <Indicators />
+      <Divider label="Choices" />
       <Choices />
+      <Divider label="Editors" />
       <Editors />
+      <Divider label="Feedback" />
       <Feedback />
+      <Divider label="Navigation" />
       <Navigation />
       <PlatformControls />
     </View>
@@ -470,30 +476,54 @@ function Variations() {
 
 function ThemeOverview() {
   const { tokens } = useThemeState();
-  const columns = (
-    <View style={styles.columns}>
-      <View style={[styles.column, { borderWidth: tokens.strokeWidth.thin, borderColor: 'transparent' }]}>
-        <Variations />
+  const [cardState, setCardState] = useState('default');
+  const overview = (
+    <View style={styles.overview}>
+      <RadioGroup
+        label="Right column card"
+        orientation="horizontal"
+        value={cardState}
+        onValueChange={setCardState}
+        options={[
+          { value: 'default', label: 'Default' },
+          { value: 'selected', label: 'Selected' },
+          { value: 'disabled', label: 'Disabled' },
+        ]}
+      />
+      <View style={styles.columns}>
+        <View style={[styles.column, { borderWidth: tokens.strokeWidth.thin, borderColor: 'transparent' }]}>
+          <Variations />
+        </View>
+        <Card
+          style={styles.column}
+          padding="none"
+          accessibilityLabel="Right column card"
+          selected={cardState === 'selected'}
+          disabled={cardState === 'disabled'}
+          onPress={() => setCardState(cardState === 'selected' ? 'default' : 'selected')}
+          content={{ children: <Variations /> }}
+        />
       </View>
-      <Card style={styles.column} padding="none" content={{ children: <Variations /> }} />
     </View>
   );
   // The macOS and Win32 story decorators already supply a vertical scroll view.
   return platform === 'windows' ? (
     <ScrollView style={styles.viewport} keyboardShouldPersistTaps="handled">
-      {columns}
+      {overview}
     </ScrollView>
   ) : (
-    columns
+    overview
   );
 }
 
 const styles = StyleSheet.create({
   viewport: { width: '100%', flex: 1 },
-  columns: { flexDirection: 'row', width: '100%', maxWidth: 1456, alignSelf: 'center', gap: 16 },
+  overview: { width: '100%', maxWidth: 1456, alignSelf: 'center', gap: 16 },
+  columns: { flexDirection: 'row', gap: 16 },
   column: { flex: 1, minWidth: 0 },
   gallery: { gap: 12, padding: 12 },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
+  trees: { alignItems: 'flex-start' },
   editor: { width: 172, maxWidth: '100%' },
   skeleton: { width: 80, height: 16 },
   drawer: { height: 96 },

@@ -19,4 +19,7 @@ declare module '@fluentui-react-native/design' {
 }
 
 export const selectTokens = defineComponentTokens<TokenState, typeof slots>({ id: 'furn.select', slots, schema });
-export const selectStyles = StyleSheet.create({ picker: { flexGrow: 1, alignSelf: 'stretch' } });
+export const selectStyles = StyleSheet.create({
+  root: { flexDirection: 'row' },
+  picker: { flexGrow: 1, alignSelf: 'stretch' },
+});

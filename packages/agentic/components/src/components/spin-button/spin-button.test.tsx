@@ -1,8 +1,25 @@
 import { fireEvent } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { render } from '../../common/renderWithTheme';
 import { SpinButton } from './spin-button';
 
 describe('SpinButton', () => {
+  it('grows the native editor across the field without stretching the height of wrapped rows', async () => {
+    const tree = await render(
+      <SpinButton
+        testID="field"
+        editorTestID="editor"
+        accessibilityLabel="Quantity"
+        incrementLabel="Increase"
+        decrementLabel="Decrease"
+        format={String}
+        parse={Number}
+      />,
+    );
+    expect(StyleSheet.flatten(tree.getByTestId('field').props.style).flexDirection).toBe('row');
+    expect(StyleSheet.flatten(tree.getByTestId('editor').props.style)).toMatchObject({ flexGrow: 1, alignSelf: 'stretch' });
+  });
+
   it('preserves an invalid text draft and separately accepts a bounded exact native request', async () => {
     const change = jest.fn();
     const invalid = jest.fn();
