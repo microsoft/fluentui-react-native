@@ -26,6 +26,7 @@ constexpr std::wstring_view kFixtureSuffix = L" phrase ";
 constexpr char kProfile[] = "furn-fixture-speech-viewer-v1";
 constexpr char kRecapProfile[] = "furn-fixture-speech-recap-v1";
 constexpr DWORD kViewerTimeoutMs = 75;
+constexpr unsigned int kPollMs = 20;
 constexpr std::size_t kMaxViewerChars = 16'384;
 constexpr ULONGLONG kLifetimeMs = 15'000;
 
@@ -299,29 +300,39 @@ std::optional<Viewer> OpenViewer() {
   return viewer;
 }
 
-std::optional<std::size_t> ViewerLength(HWND text) {
-  DWORD_PTR length = 0;
-  if (!SendMessageTimeoutW(text, WM_GETTEXTLENGTH, 0, 0, SMTO_BLOCK | SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT,
-                           kViewerTimeoutMs, &length)) {
-    return std::nullopt;
+enum class TranscriptStatus { Ready, Busy, Failed };
+
+TranscriptStatus ViewerMessage(HWND window, DWORD_PTR& count, std::wstring* buffer = nullptr) {
+  SetLastError(ERROR_SUCCESS);
+  if (!SendMessageTimeoutW(window, buffer ? WM_GETTEXT : WM_GETTEXTLENGTH, buffer ? buffer->size() : 0,
+                           buffer ? reinterpret_cast<LPARAM>(buffer->data()) : 0,
+                           SMTO_BLOCK | SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT, kViewerTimeoutMs, &count)) {
+    return GetLastError() == ERROR_TIMEOUT ? TranscriptStatus::Busy : TranscriptStatus::Failed;
   }
-  return static_cast<std::size_t>(length);
+  return TranscriptStatus::Ready;
 }
 
-std::optional<std::wstring> ViewerText(const Viewer& viewer) {
-  const auto length = ViewerLength(viewer.text);
-  if (!length || *length > kMaxViewerChars) {
-    return std::nullopt;
-  }
+struct Transcript {
+  std::optional<std::wstring> text;
+  bool pending{false};
+};
+
+template <typename Message>
+Transcript ReadViewerText(std::size_t start, Message&& message) {
+  DWORD_PTR before = 0, written = 0, after = 0;
+  auto status = message(before, nullptr);
+  if (status != TranscriptStatus::Ready) return {std::nullopt, status == TranscriptStatus::Busy};
+  if (before < start || before > kMaxViewerChars) return {};
   std::wstring text(kMaxViewerChars + 2, L'\0');
-  DWORD_PTR written = 0;
-  if (!SendMessageTimeoutW(viewer.text, WM_GETTEXT, text.size(), reinterpret_cast<LPARAM>(text.data()),
-                           SMTO_BLOCK | SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT, kViewerTimeoutMs, &written) ||
-      written > kMaxViewerChars || ViewerLength(viewer.text) != length || !viewer.IsCurrent()) {
-    return std::nullopt;
-  }
+  status = message(written, &text);
+  if (status != TranscriptStatus::Ready) return {std::nullopt, status == TranscriptStatus::Busy};
+  if (written < start || written > kMaxViewerChars) return {};
   text.resize(written);
-  return text;
+  status = message(after, nullptr);
+  if (status == TranscriptStatus::Failed) return {};
+  if (status == TranscriptStatus::Ready && (after < before || after < written || after > kMaxViewerChars)) return {};
+  // Keep an observed prefix for validation, but never sample a line from a racing read.
+  return {std::move(text), status == TranscriptStatus::Busy || after > before};
 }
 
 using Digest = std::array<UCHAR, 32>;
@@ -334,6 +345,15 @@ std::optional<Digest> Fingerprint(std::wstring_view text) {
     return std::nullopt;
   }
   return digest;
+}
+
+TranscriptStatus CheckTranscript(const Transcript& sample, std::size_t start, const Digest& baseline, bool expired) {
+  if (sample.text && (sample.text->size() < start ||
+                      Fingerprint(std::wstring_view(*sample.text).substr(0, start)) != baseline)) {
+    return TranscriptStatus::Failed;
+  }
+  if (sample.pending) return expired ? TranscriptStatus::Failed : TranscriptStatus::Busy;
+  return sample.text ? TranscriptStatus::Ready : TranscriptStatus::Failed;
 }
 
 std::wstring_view LatestTaggedPhrase(std::wstring_view appended, std::wstring_view tag) {
@@ -419,7 +439,15 @@ class Reservation {
 
 struct WindowsAnnouncements::Mark {
   bool IsCurrent() const { return recap ? recap->IsCurrent() : viewer && viewer->IsCurrent(); }
-  std::optional<std::wstring> Text() const { return recap ? recap->Text() : viewer ? ViewerText(*viewer) : std::nullopt; }
+  Transcript Text() const {
+    if (recap) return {recap->Text()};
+    if (!viewer) return {};
+    auto sample = ReadViewerText(start, [&](DWORD_PTR& count, std::wstring* buffer) {
+      return ViewerMessage(viewer->text, count, buffer);
+    });
+    if (!viewer->IsCurrent()) return {};
+    return sample;
+  }
 
   std::string provider, lease, capture, window, cursor;
   std::wstring windowContext;
@@ -491,9 +519,9 @@ json::Value WindowsAnnouncements::Execute(std::string_view command, const json::
     } else {
       const auto viewer = OpenViewer();
       if (!viewer) return Unavailable(MissingViewer());
-      const auto length = ViewerLength(viewer->text);
-      if (!length) return Unavailable("screen-reader-permission");
-      if (*length > kMaxViewerChars) return Unavailable("screen-reader-profile-mismatch");
+      DWORD_PTR length = 0;
+      if (ViewerMessage(viewer->text, length) != TranscriptStatus::Ready) return Unavailable("screen-reader-permission");
+      if (length > kMaxViewerChars) return Unavailable("screen-reader-profile-mismatch");
     }
     auto result = Available();
     auto modes = json::Value::Array();
@@ -527,11 +555,12 @@ json::Value WindowsAnnouncements::Execute(std::string_view command, const json::
     const auto foreground = applications.ForegroundChanges();
     if (!foreground) return Unavailable("screen-reader-context-lost");
     mark->foregroundChanges = *foreground;
-    const auto text = mark->Text();
+    const auto sample = mark->Text();
+    const auto& text = sample.text;
     // Speech Viewer lines end with a newline; Speech Recap utterances each begin with a carriage return.
     const bool aligned = text && (text->empty() || (narrator ? text->front() == L'\r'
                                                              : text->back() == L'\n' || text->back() == L'\r'));
-    if (!aligned) {
+    if (sample.pending || !aligned) {
       return Unavailable("screen-reader-context-lost");
     }
     const auto digest = Fingerprint(*text);
@@ -568,18 +597,23 @@ json::Value WindowsAnnouncements::Execute(std::string_view command, const json::
     token.ThrowIfCancelled();
     if (GetTickCount64() >= mark->expires) return Unavailable("announcement-mark-expired");
     if (!contextIsCurrent()) return Unavailable("screen-reader-context-lost");
-    const auto text = mark->Text();
-    if (!text || text->size() < mark->start ||
-        Fingerprint(std::wstring_view(*text).substr(0, mark->start)) != mark->baseline) {
-      return Unavailable("screen-reader-context-lost");
+    const auto sample = mark->Text();
+    const auto status = CheckTranscript(sample, mark->start, mark->baseline, deadline.Expired());
+    if (status == TranscriptStatus::Failed) return Unavailable("screen-reader-context-lost");
+    if (status == TranscriptStatus::Busy) {
+      // Retry only the snapshot. The next poll revalidates the original mark and foreground epoch.
+      token.Wait(kPollMs);
+      if (deadline.Expired()) return Unavailable("screen-reader-context-lost");
+      continue;
     }
-    const auto appended = std::wstring_view(*text).substr(mark->start);
+    const auto& text = *sample.text;
+    const auto appended = std::wstring_view(text).substr(mark->start);
     std::wstring_view phrase;
     // Recap's last utterance counts once a poll interval passes without growth; the deadline allows one more poll.
     bool settled = true;
     if (mark->recap) {
-      settled = previousSize == text->size();
-      previousSize = text->size();
+      settled = previousSize == text.size();
+      previousSize = text.size();
       const auto latest = LatestRecapPhrase(appended, tag, settled, mark->windowContext);
       if (!latest) return Unavailable("screen-reader-context-lost");
       phrase = *latest;
@@ -597,12 +631,47 @@ json::Value WindowsAnnouncements::Execute(std::string_view command, const json::
       return Sample("sampled", std::move(utf8));
     }
     finalPoll = deadline.Expired();
-    token.Wait(20);
+    token.Wait(kPollMs);
   }
 }
 
 void RunAnnouncementSelfTests(void (*check)(bool, const std::string&)) {
   const std::wstring_view tag = L"furnfixture test phrase ";
+  const std::wstring_view prior = L"Earlier\r\n";
+  const std::wstring appended = std::wstring(prior) + L"furnfixture test phrase Fresh.\r\n";
+  const auto snapshot = [&](DWORD_PTR before, DWORD_PTR after, int busyAt = 0) {
+    int calls = 0;
+    return ReadViewerText(prior.size(), [&](DWORD_PTR& count, std::wstring* buffer) {
+      if (++calls == busyAt) return TranscriptStatus::Busy;
+      if (buffer) *buffer = appended;
+      count = buffer ? buffer->size() : calls == 1 ? before : after;
+      return TranscriptStatus::Ready;
+    });
+  };
+  const auto size = appended.size();
+  const auto baseline = Fingerprint(prior);
+  check(baseline.has_value(), "NVDA test baseline is available");
+  if (!baseline) return;
+  const auto inspect = [&](const Transcript& sample, bool expired = false) {
+    return CheckTranscript(sample, prior.size(), *baseline, expired);
+  };
+  check(inspect(snapshot(size, size, 1)) == TranscriptStatus::Busy &&
+            inspect(snapshot(size, size, 2)) == TranscriptStatus::Busy &&
+            inspect(snapshot(size, size, 3)) == TranscriptStatus::Busy,
+        "NVDA treats a timeout at any stage as an unfinished snapshot");
+  const auto growing = snapshot(prior.size(), size);
+  const auto stable = snapshot(size, size);
+  check(inspect(growing) == TranscriptStatus::Busy && inspect(stable) == TranscriptStatus::Ready &&
+            LatestTaggedPhrase(std::wstring_view(*stable.text).substr(prior.size()), tag) == L"Fresh.",
+        "NVDA discards a growing snapshot and can sample a subsequent stable append");
+  check(inspect(growing, true) == TranscriptStatus::Failed &&
+            inspect(snapshot(size, size, 1), true) == TranscriptStatus::Failed,
+        "NVDA never retries an unfinished snapshot after the read deadline");
+  const auto failed = ReadViewerText(prior.size(), [](DWORD_PTR&, std::wstring*) { return TranscriptStatus::Failed; });
+  check(inspect(failed) == TranscriptStatus::Failed && inspect(snapshot(size, prior.size())) == TranscriptStatus::Failed &&
+            inspect(snapshot(size, kMaxViewerChars + 1)) == TranscriptStatus::Failed &&
+            inspect({L"Changed\r\n", true}) == TranscriptStatus::Failed,
+        "NVDA does not retry a failed query or a shrinking, oversized or replaced transcript");
   check(LatestTaggedPhrase(L"unrelated\r\nfurnfixture test phrase First.\r\nfurnfixture test phrase Again!\r\n", tag) ==
             L"Again!",
         "NVDA sampling returns only the latest matching complete line");
