@@ -1,5 +1,15 @@
 # @fluentui-react-native/desktop-mcp
 
+## 0.1.6
+
+### Patch Changes
+
+- dbd6f19: Add an opt-in Windows Storybook test that checks for a new NVDA announcement through WebdriverIO or a separately authorized MCP session.
+- Updated dependencies [476fe1e]
+- Updated dependencies [dbd6f19]
+  - @fluentui-react-native/desktop-driver@0.5.9
+  - @fluentui-react-native/desktop-test@0.4.5
+
 ## 0.1.5
 
 ### Patch Changes

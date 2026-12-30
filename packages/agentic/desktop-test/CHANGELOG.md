@@ -1,5 +1,13 @@
 # @fluentui-react-native/desktop-test
 
+## 0.4.5
+
+### Patch Changes
+
+- Updated dependencies [476fe1e]
+- Updated dependencies [dbd6f19]
+  - @fluentui-react-native/desktop-driver@0.5.9
+
 ## 0.4.4
 
 ### Patch Changes
