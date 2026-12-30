@@ -39,7 +39,7 @@
     "@fluentui-react-native/desktop-driver": "workspace:*",
     "@fluentui-react-native/desktop-test": "workspace:*",
     "@fluentui-react-native/scripts": "workspace:*",
-    "@office-iss/rex-win32": "^0.81.8",
+    "@office-iss/rex-win32": "^0.81.1",
     "@react-native-community/cli": "^20.0.0",
     "@react-native-community/cli-platform-android": "^20.0.0",
     "@react-native-community/cli-platform-ios": "^20.0.0",
