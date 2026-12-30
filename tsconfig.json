@@ -224,6 +224,9 @@
       "path": "packages/libraries/core/tsconfig.json"
     },
     {
+      "path": "packages/libraries/desktop-patterns/tsconfig.json"
+    },
+    {
       "path": "packages/shim/callout/tsconfig.json"
     },
     {

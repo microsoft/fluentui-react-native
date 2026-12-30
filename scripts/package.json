@@ -21,6 +21,7 @@
     "./jest-config": "./configs/jest/jest.config.cjs",
     "./test-budget": "./configs/jest/test-budget.cjs",
     "./kit-config": "./configs/rnx-kit/rnx-kit.config.cts",
+    "./desktop-patterns-preset": "./configs/rnx-kit/desktop-patterns.cts",
     "./lint-config": "./configs/oxlint/oxlint.config.ts",
     "./package.json": "./package.json",
     "./tsconfig": "./configs/tsconfig/tsconfig.json",
