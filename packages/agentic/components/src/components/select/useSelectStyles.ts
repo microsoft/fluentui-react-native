@@ -6,6 +6,6 @@ import type { SelectState } from './select.types';
 export function useSelectStyles_unstable(state: SelectState) {
   const tokens = getComponentTokens(state, selectTokens);
   const style = resolveTokenStates(tokens.root, state).style;
-  attachSlotProps(state.root, { style: [style, state.userStyle] });
+  attachSlotProps(state.root, { style: [selectStyles.root, style, state.userStyle] });
   attachSlotProps(state.picker, { style: [selectStyles.picker, { minHeight: style.minHeight }] });
 }

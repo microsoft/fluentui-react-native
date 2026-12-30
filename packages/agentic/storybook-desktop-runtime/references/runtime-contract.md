@@ -71,7 +71,9 @@ occupies the available canvas without the sidebar or addon panel, so small hoste
 Overview. Keep the explicit story background, keyed remount and native root marker. This flag is not a
 story argument, driver capability or editable manifest field.
 
-The toolbar selects four independent axes from inline dropdown menus:
+`ThemePicker` and `useThemePicker` from `@fluentui-react-native/components/test` supply the toolbar and its
+selection state. The runtime maps the source to a theme reference, registers the adapters, and maps Flex tokens
+to Storybook chrome colors. The toolbar selects four axes from inline dropdown menus:
 
 | Axis     | Test-ID segment | Values                                                                                                  |
 | -------- | --------------- | ------------------------------------------------------------------------------------------------------- |

@@ -209,7 +209,8 @@ describe('Storybook app theme root', () => {
     await fireEvent.press(scene.getByTestId('test-theme-source'));
     expect(scene.queryByTestId('test-theme-source-menu')).toBeNull();
 
-    await selectTheme(scene, 'scheme', 'dark');
+    await fireEvent(scene.getByTestId('test-theme-scheme'), 'accessibilityTap');
+    await fireEvent(scene.getByTestId('test-theme-scheme-dark'), 'accessibilityTap');
     expect(scene.queryByTestId('test-theme-scheme-menu')).toBeNull();
     expect(scene.getByTestId('test-theme-scheme').props.accessibilityValue).toEqual({ text: 'Dark' });
   });

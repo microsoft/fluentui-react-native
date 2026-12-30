@@ -38,6 +38,12 @@
       "import": "./lib/index.js",
       "default": "./src/index.ts"
     },
+    "./test": {
+      "types": "./lib/test/index.d.ts",
+      "react-native": "./src/test/index.ts",
+      "import": "./lib/test/index.js",
+      "default": "./src/test/index.ts"
+    },
     "./primitives": {
       "types": "./lib/primitives/index.d.ts",
       "react-native": "./src/primitives/index.ts",

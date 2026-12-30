@@ -52,7 +52,11 @@ const componentDirectories = readdirSync(new NodeURL('../../packages/agentic/com
 function desktopComponentStories(excluded: readonly string[]): readonly string[] {
   // Metro's Storybook matcher treats a negated extglob as a prefix exclusion, unlike manifest extraction.
   const included = componentDirectories.filter((name) => !excluded.includes(name));
-  return ['src/primitives/**/*.stories.?(ts|tsx)', `src/components/{${included.join(',')}}/**/*.stories.?(ts|tsx)`];
+  return [
+    'src/primitives/**/*.stories.?(ts|tsx)',
+    `src/components/{${included.join(',')}}/**/*.stories.?(ts|tsx)`,
+    'src/test/**/*.stories.?(ts|tsx)',
+  ];
 }
 
 export default defineDesktopConfig({
@@ -82,6 +86,8 @@ export default defineDesktopConfig({
       [
         '@fluentui-react-native/components',
         {
+          // Keep the full theme gallery out of the first, cold story render.
+          storyPatterns: desktopComponentStories([]),
           platformSettings: {
             windows: {
               storyPatterns: desktopComponentStories(['accordion', 'dialog', 'select', 'spin-button']),

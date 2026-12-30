@@ -9,6 +9,7 @@ and accessibility behavior, and colocated tests and stories.
 | `@fluentui-react-native/components`            | Higher-order components, public types, and component-qualified `_unstable` state, style, and render stages     |
 | `@fluentui-react-native/components/primitives` | Unstyled building blocks: `CheckboxIndicator`, `CompoundItemLayout`, `FocusVisual`, `Icon`, `LayoutStableText` |
 | `@fluentui-react-native/components/macos`      | AppKit-backed previews: Dialog, Rating, Select, Slider, and SpinButton                                         |
+| `@fluentui-react-native/components/test`       | `ThemePicker`, `useThemePicker`, `ThemePickerProps`, and `ThemeSelection` for test hosts                       |
 
 Higher-order components: Accordion, Avatar, AvatarGroup, Badge, Breadcrumb, Button, Card, Checkbox, CompoundButton,
 DestructiveButton, Divider, Drawer (inline), Dropdown, Field, InfoLabel, Input, InteractionTag, Label, Link (standalone),
@@ -50,6 +51,15 @@ A draft specifies proposed behavior; it does not mean the component can be impor
 For native desktop tooltip text, pass `tooltip` directly to a supported view-backed component, for example
 `<Button content="Save" tooltip="Save a local copy" />`. This forwards text to the host, not an accessible name or
 description. The [Tooltip contract](src/components/tooltip/SPEC.md) distinguishes the direct prop from the compatibility wrapper.
+
+## Comparing themes
+
+Open **Test / Theme / Overview** in the desktop Storybook app. Use the toolbar to compare the same component
+variations on the canvas and inside a Card. The page follows the current theme without adding a second picker.
+
+For another test host, call `useThemePicker()` and pass its `selection` and `onSelectionChange` to `ThemePicker`.
+Use the returned `appearance` and map `selection.source` to your host's theme references and interop plugins.
+The picker does not import Storybook or construct a legacy Fluent theme.
 
 ## Documentation
 

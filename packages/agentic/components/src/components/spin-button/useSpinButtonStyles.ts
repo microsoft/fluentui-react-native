@@ -16,6 +16,7 @@ export function useSpinButtonStyles_unstable(state: SpinButtonState) {
   attachSlotProps(state.root, {
     style: [
       {
+        flexDirection: 'row',
         borderRadius: state.variant === 'outline' ? borderRadius.base300 : undefined,
         borderWidth: state.variant === 'outline' ? strokeWidth.thin : undefined,
         borderBottomWidth: state.variant === 'underline' ? strokeWidth.thin : undefined,

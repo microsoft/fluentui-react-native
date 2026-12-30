@@ -29,4 +29,4 @@ declare module '@fluentui-react-native/design' {
 }
 
 export const tagPickerTokens = defineComponentTokens<TokenState, typeof slots>({ id: 'furn.tag-picker', slots, schema });
-export const tagPickerStyles = StyleSheet.create({ picker: { minWidth: 120 } });
+export const tagPickerStyles = StyleSheet.create({ picker: { flexBasis: 120, flexShrink: 1 } });

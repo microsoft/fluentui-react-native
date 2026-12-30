@@ -9,6 +9,9 @@
   "include": ["src"],
   "references": [
     {
+      "path": "../components/tsconfig.json"
+    },
+    {
       "path": "../../theming/default-theme/tsconfig.json"
     },
     {
