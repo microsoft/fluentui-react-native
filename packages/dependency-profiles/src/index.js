@@ -16,15 +16,15 @@ module.exports = {
     },
     "@fluentui-react-native/desktop-driver": {
       "name": "@fluentui-react-native/desktop-driver",
-      "version": "0.5.8"
+      "version": "0.5.9"
     },
     "@fluentui-react-native/desktop-mcp": {
       "name": "@fluentui-react-native/desktop-mcp",
-      "version": "0.1.5"
+      "version": "0.1.6"
     },
     "@fluentui-react-native/desktop-test": {
       "name": "@fluentui-react-native/desktop-test",
-      "version": "0.4.4"
+      "version": "0.4.5"
     },
     "@fluentui-react-native/native-core": {
       "name": "@fluentui-react-native/native-core",
@@ -36,11 +36,11 @@ module.exports = {
     },
     "@fluentui-react-native/storybook-desktop-runtime": {
       "name": "@fluentui-react-native/storybook-desktop-runtime",
-      "version": "0.3.13"
+      "version": "0.3.14"
     },
     "@fluentui-react-native/storybook-desktop": {
       "name": "@fluentui-react-native/storybook-desktop",
-      "version": "0.4.12"
+      "version": "0.4.13"
     },
     "@fluentui-react-native/avatar": {
       "name": "@fluentui-react-native/avatar",
@@ -262,6 +262,10 @@ module.exports = {
       "name": "@fluentui/react-native",
       "version": "0.44.20"
     },
+    "@fluentui-react-native/desktop-patterns": {
+      "name": "@fluentui-react-native/desktop-patterns",
+      "version": "0.1.0"
+    },
     "@fluentui-react-native/callout": {
       "name": "@fluentui-react-native/callout",
       "version": "0.29.15"
@@ -296,7 +300,7 @@ module.exports = {
     },
     "@fluentui-react-native/desktop-driver-mcp": {
       "name": "@fluentui-react-native/desktop-driver-mcp",
-      "version": "0.1.9"
+      "version": "0.1.10"
     },
     "@fluentui-react-native/android-theme": {
       "name": "@fluentui-react-native/android-theme",

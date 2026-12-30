@@ -1,5 +1,12 @@
 # @fluentui-react-native/storybook-desktop-runtime
 
+## 0.3.14
+
+### Patch Changes
+
+- dbd6f19: Add an opt-in Windows Storybook test that checks for a new NVDA announcement through WebdriverIO or a separately authorized MCP session.
+- @fluentui-react-native/native-core@0.3.0
+
 ## 0.3.13
 
 ### Patch Changes

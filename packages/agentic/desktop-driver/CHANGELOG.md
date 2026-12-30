@@ -1,5 +1,12 @@
 # @fluentui-react-native/desktop-driver
 
+## 0.5.9
+
+### Patch Changes
+
+- 476fe1e: Retry a timed-out or growing NVDA Speech Viewer snapshot within the original read deadline while preserving focus and transcript checks.
+- dbd6f19: Add an opt-in Windows Storybook test that checks for a new NVDA announcement through WebdriverIO or a separately authorized MCP session.
+
 ## 0.5.8
 
 ### Patch Changes

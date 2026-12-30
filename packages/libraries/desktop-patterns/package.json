@@ -1,6 +1,6 @@
 {
   "name": "@fluentui-react-native/desktop-patterns",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Portable React Native desktop interaction contracts and helpers",
   "license": "MIT",
   "repository": {
