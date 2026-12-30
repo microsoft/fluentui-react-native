@@ -15,6 +15,7 @@ const publicEntryPoints = [
   '.',
   './tokens/global',
   './color-lib',
+  './interop',
   './theming',
   './theming/legacy-source',
   './theming/compat',

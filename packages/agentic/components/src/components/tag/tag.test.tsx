@@ -8,6 +8,7 @@ import { render } from '../../common/renderWithTheme';
 import type { RenderResult } from '@testing-library/react-native';
 
 import { ThemeProvider } from '@fluentui-react-native/design';
+import { fluentToFlex } from '@fluentui-react-native/design/interop';
 import { defaultFlexTokens, mockTheme } from '@fluentui-react-native/design/testing';
 import { ThemeReference } from '@fluentui-react-native/design/theming';
 
@@ -33,7 +34,7 @@ describe('Tag', () => {
   it('uses the legacy Fluent theme’s inverted neutral fill for a Primary tag', async () => {
     const theme = new ThemeReference({ ...mockTheme, colors: { ...mockTheme.colors, neutralBackgroundInverted: '#314159' } });
     const component = await render(
-      <ThemeProvider theme={theme}>
+      <ThemeProvider theme={theme} plugins={[fluentToFlex]}>
         <Tag appearance="primary" content="Engineering" />
       </ThemeProvider>,
     );

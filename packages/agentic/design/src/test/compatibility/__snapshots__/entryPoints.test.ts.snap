@@ -10,7 +10,6 @@ exports[`public entry points . keeps its runtime export names 1`] = `
   "ThemedRoot: object",
   "createThemeAppearanceSource: function",
   "flexColor: function",
-  "flexTokensFromTheme: function",
   "fontSize: function",
   "fontWeight: function",
   "isInteractiveColorToken: function",
@@ -52,6 +51,14 @@ exports[`public entry points ./deprecated keeps its runtime export names 1`] = `
   "mapFontPipelineToTheme: function",
   "mapPipelineToShadow: function",
   "mapPipelineToTheme: function",
+]
+`;
+
+exports[`public entry points ./interop keeps its runtime export names 1`] = `
+[
+  "flexToFluent: object",
+  "flexTokensFromTheme: function",
+  "fluentToFlex: object",
 ]
 `;
 

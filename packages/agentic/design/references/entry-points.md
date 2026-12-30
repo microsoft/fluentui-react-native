@@ -13,6 +13,7 @@ public symbols by name from each entry point; do not add barrel re-exports.
 | Subpath                   | Contents                                                                                                                                    |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `.` (root)                | Modern theming (`ThemeProvider`, `ThemedRoot`, `FlexThemeReference`, hooks), Flex token types                                               |
+| `./interop`               | Opt-in `fluentToFlex` and `flexToFluent` plugins, and `flexTokensFromTheme` (moved from the root)                                           |
 | `./theming`               | The complete modern and legacy theming API, including `ThemeReference` and `useTheme`                                                       |
 | `./theming/legacy-source` | `ThemeReference` without the legacy consumption graph                                                                                       |
 | `./theming/compat`        | `themeFromFlexTokens`, which projects Flex tokens onto the Fluent theme for the appearance                                                  |
@@ -27,10 +28,10 @@ public symbols by name from each entry point; do not add barrel re-exports.
 
 The `apps/bundle-size` `design-*` scenarios guard these boundaries. Input patterns check the import graph and output
 patterns check the modules a tree-shaken bundle retains. Every design scenario except the color-library one forbids
-`src/deprecated/` from the import graph. The modern root and legacy-source scenarios forbid the compatibility modules
-and `color-lib/compositing`. The modern root scenarios and the legacy-source scenario, which pairs a legacy
-`ThemeReference` with `useThemeState`, require the retained Flex interaction policy and `color-lib/interaction`; the
-legacy-source scenario also forbids a retained `FlexThemeReference`. Only the legacy theme scenario forbids any retained
+`src/deprecated/` from the import graph. The modern root and legacy-source scenarios forbid `color-lib/compositing`
+and require the retained Flex interaction policy and `color-lib/interaction`. The legacy-source scenario pairs a
+legacy `ThemeReference` with `useThemeState` and `fluentToFlex` and forbids a retained `FlexThemeReference` or
+reverse projection. Only the legacy theme scenario forbids any retained
 `color-lib/` or `flex/` module. The Fluent theme scenarios forbid `useTheme` and the compatibility modules from the
 import graph and any retained `flex/`, `color-lib/`, or Flex theme module, and a bundle that imports only
 `fluentLightTheme` retains no other theme and no `ThemeReference`, while one that imports only `fluentHcTheme` retains
@@ -39,6 +40,11 @@ output; the dynamic `flexTheme` scenario requires both palettes. The Flex theme 
 `color-lib/compositing`. The color-library scenario requires its algorithms, and the legacy-projection scenario requires
 the projection, the Fluent theme selection, and the generated Fluent tokens it projects onto. Every scenario also
 requires a module it is expected to load, so a moved file cannot make a forbidden pattern pass vacuously.
+
+The root and `theming` import neither converter. Use named imports from `@fluentui-react-native/design/interop`
+and follow the [migration instructions](theming.md#interop-plugins). The two mixed-model scenarios import their
+adapter from the same subpath and check that tree shaking retains the requested conversion but not the opposite one.
+Bundlers without tree shaking may include both directions when importing `interop`.
 
 The package specifiers above are the supported import surface. Source and build paths such as `src/fluent/...` or
 `lib/...` are private implementation details that may move without a breaking change.

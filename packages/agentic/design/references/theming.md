@@ -3,6 +3,7 @@ id: design.theming
 kind: instruction-reference
 owner_paths:
   - packages/agentic/design/src/theming
+  - packages/agentic/design/src/interop
   - packages/agentic/design/src/types
   - packages/agentic/design/src/flex/flexThemeReference.ts
   - packages/agentic/design/src/flex/themeState.types.ts
@@ -14,8 +15,9 @@ owner_paths:
 # Theming
 
 One `ThemeProvider` supports both legacy Fluent `Theme` authoring and Flex-first authoring without eagerly constructing
-both models. Modern consumers read Flex tokens through `useThemeState`; legacy consumers keep `useTheme` and the raw
-`ThemeContext`, and receive a lazily projected `Theme` when the active source is Flex-authored.
+both models. Modern consumers read Flex tokens through `useThemeState`; legacy consumers use `useTheme` or the raw
+`ThemeContext`. Cross-model hook reads require an explicit [interop plugin](#interop-plugins). Raw context never
+performs a conversion.
 
 ## Authoring models
 
@@ -79,13 +81,13 @@ otherwise compares the parent's revision when it resolves.
 
 ## Providers and boundaries
 
-`ThemeProvider` takes `theme` (either source) and optional `appearance`, `appearanceSource`, and `fallbackAppearance`.
+`ThemeProvider` takes `theme` (either source) and optional `plugins`, `appearance`, `appearanceSource`, and `fallbackAppearance`.
 It subscribes to the source revision and the selected appearance source and publishes metadata, not converted models:
 
 - for a legacy source, it resolves the authored `Theme` and publishes it to the raw `ThemeContext`;
 - for a Flex source, it publishes `undefined` to the raw context and resolves neither model.
 
-A `ThemeProvider` is a complete boundary: it does not inherit a parent's source or appearance requests. Each axis
+A `ThemeProvider` does not inherit a parent's source or appearance requests. It does inherit plugins. Each axis
 resolves from the provider prop, then the source option, then the selected appearance source, then the fallback
 (`light`, `standard`, and `base` unless a source or provider supplies another fallback).
 
@@ -99,6 +101,47 @@ User-facing examples are in the repository's
 `useThemeState`, `useThemeAppearance`, and `useTheme` select the same effective boundary. A nearer raw
 `ThemeContext.Provider` whose `Theme` differs from the one published by the nearest `ThemeProvider` becomes an implicit
 legacy boundary for all of them, which keeps deprecated `ThemeLayer` and direct context providers working.
+
+## Interop plugins
+
+**Breaking change:** neither hook imports its converter anymore. Register only the directions the application
+needs on `ThemedRoot` or `ThemeProvider` in each React tree. The first unsupported cross-model read throws an
+error naming the missing plugin; mounting a provider, reading appearance, or reading the authored model does not.
+
+```tsx
+import { ThemedRoot } from '@fluentui-react-native/design';
+import { flexToFluent, fluentToFlex } from '@fluentui-react-native/design/interop';
+import { fluentTheme } from '@fluentui-react-native/design/themes';
+
+const plugins = [fluentToFlex, flexToFluent];
+
+<ThemedRoot plugins={plugins}>
+  <LegacyContent />
+  <ThemedRoot theme={fluentTheme}>
+    <FlexContent />
+  </ThemedRoot>
+</ThemedRoot>;
+```
+
+- `fluentToFlex` lets `useThemeState` read a Fluent `Theme`, including one supplied through a raw `ThemeContext`.
+  Direct callers of `flexTokensFromTheme` must also move their import from the root to `@fluentui-react-native/design/interop`.
+- `flexToFluent` lets `useTheme` read a Flex source and honors its `legacyFallback`. A bare `ThemedRoot` uses Flex,
+  so legacy components there need this plugin or an explicit Fluent source. The direct `themeFromFlexTokens`
+  helper stays in `@fluentui-react-native/design/theming/compat`.
+- Plugins are local to a React tree and inherit across nested roots, explicit source changes, and raw context
+  boundaries. An inner list overrides matching routes and preserves the others. `plugins={[]}` clears all inherited
+  registrations. Duplicate routes in one list throw. There is no conversion chaining.
+
+`ThemeSourceFamily` identifies origin (`flex`, `fluent`, or `office`), not the existing `kind` discriminator
+(`flex` or `legacy`). `ThemeReference` inherits `family` from its base reference and defaults to `fluent`.
+`createOfficeTheme` sets `office` but still resolves a Fluent `Theme`. An exact custom Office-to-Flex plugin
+takes precedence over a registered `fluentToFlex`, which otherwise projects that final theme. There is no built-in
+Office-specific adapter. Passing just `.theme` through raw context loses the reference's family and defaults to Fluent.
+
+Custom `ThemePlugin` objects implement `ToFlexAdapter` or `ToFluentAdapter` from the package root. Supply `from`,
+`to`, and a pure synchronous `convert` function. Its inputs are the authored model, normalized appearance, and
+(for Flex to Fluent) optional legacy fallback. Reuse the same plugin object for the same conversion and replace
+it rather than mutating it when behavior changes.
 
 ## Consumption and laziness
 
@@ -115,13 +158,14 @@ React Native `Appearance.getColorScheme()` (or light when unavailable). Its toke
 registry are reused for subsequent calls; it does not subscribe to system changes. Use a provider or `ThemedRoot` for
 live appearance updates.
 
-| Active source | Provider mount                     | `useThemeState`                   | `useTheme`                             |
-| ------------- | ---------------------------------- | --------------------------------- | -------------------------------------- |
-| Legacy        | Resolves the authored `Theme` only | Projects `Theme` to Flex once     | Returns the authored `Theme`           |
-| Flex          | Resolves neither model             | Resolves the authored Flex tokens | Projects Flex tokens to a `Theme` once |
+| Active source | Provider mount                     | `useThemeState`                   | `useTheme`                   |
+| ------------- | ---------------------------------- | --------------------------------- | ---------------------------- |
+| Legacy        | Resolves the authored `Theme` only | Requires `fluentToFlex`           | Returns the authored `Theme` |
+| Flex          | Resolves neither model             | Resolves the authored Flex tokens | Requires `flexToFluent`      |
 
-Caches are external `WeakMap`s keyed by source, revision, and resolved appearance; author-owned objects are never
-mutated. Consumers of the same source, revision, and resolved appearance share one `FlexTokens`, `ThemeState`, and
+Caches are external `WeakMap`s keyed by source, revision, and resolved appearance; conversions additionally key
+by the selected plugin object, not the registration array. Author-owned objects are never mutated.
+Consumers sharing these keys share one `FlexTokens`, `ThemeState`, and
 `themeStyles` registry; a requested `system` and a requested `light` share them while both resolve to light. Toggling
 back to an appearance reuses its entry within a revision, and a revision change replaces every entry, so each new
 `ThemeState` owns a new style registry and each projected legacy `Theme` has a new root.
@@ -175,13 +219,18 @@ contrast selects the high-contrast theme for the color scheme. `fluentHcTheme` a
 the system color scheme. Interface level does not select separate themes yet: elevated requests resolve by color scheme
 (`remaining-work.md`). Import `fluentLightTheme` or `fluentDarkTheme` alone to keep the other themes and `ThemeReference`
 out of a bundle, or use one as the base of your own `ThemeReference` to extend it. Flex consumers read these themes
-through `useThemeState`, which adapts their alias colors like any legacy source.
+through `useThemeState` with `fluentToFlex` registered.
 
 ```tsx
 import { ThemedRoot } from '@fluentui-react-native/design';
+import { fluentToFlex } from '@fluentui-react-native/design/interop';
 import { fluentTheme } from '@fluentui-react-native/design/themes';
 
-const App = () => <ThemedRoot theme={fluentTheme}>{/* scene */}</ThemedRoot>;
+const App = () => (
+  <ThemedRoot theme={fluentTheme} plugins={[fluentToFlex]}>
+    {/* Flex scene */}
+  </ThemedRoot>
+);
 ```
 
 ## Flex themes
@@ -213,13 +262,10 @@ For dynamic palette switching, use `flexTheme` as the base and set
 
 ## Legacy projection and bundle boundary
 
-The package root exports only the modern authoring and consumption APIs. It reaches the forward Theme-to-Flex adapter,
-which `useThemeState` needs for legacy sources, and the Flex interaction policy with the raw `color-lib` interaction
-algorithm, but not `useTheme`, the reverse converter, the Fluent themes it projects onto, or deprecated token data. The
-legacy `ThemeReference`, `useTheme`, and `ThemeProvider` graphs reach neither Flex nor `color-lib`. An app that pairs a
-legacy `ThemeReference` with `useThemeState` reaches the forward adapter and, through the default theme state, the x3
-defaults and the interaction policy with `color-lib/interaction`, but not `FlexThemeReference`, `color-lib/compositing`,
-or the compatibility projection. `entry-points.md` lists every subpath.
+Neither the package root nor `theming` imports the converters. The root reaches the Flex interaction policy with the
+raw `color-lib` interaction algorithm, while the legacy `ThemeReference`, `useTheme`, and `ThemeProvider` graphs reach
+neither Flex nor `color-lib`. Import plugins by name from `interop`; removing the unused direction within this shared
+entry point depends on bundler tree shaking. `entry-points.md` lists every subpath.
 
 `themeFromFlexTokens` in `theming/compat` builds a complete `Theme` in this order:
 

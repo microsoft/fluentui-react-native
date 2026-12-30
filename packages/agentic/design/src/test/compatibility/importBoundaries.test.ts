@@ -206,18 +206,25 @@ describe('deprecated code stays behind its boundary', () => {
 describe('runtime graph ownership', () => {
   const legacyThemingGraph = runtimeGraph('theming/index.ts');
 
-  it('detects the legacy projection and its Fluent base from the legacy theming entry', () => {
+  it('keeps conversions behind the interop entry rather than the legacy hook', () => {
     expect(legacyThemingGraph).toContain('fluent/useTheme.ts');
-    expect(legacyThemingGraph).toContain('fluent/compat/themeFromFlexTokens.ts');
-    expect(legacyThemingGraph).toContain('themes/fluent/selectFluentTheme.ts');
-    expect(legacyThemingGraph).toContain('fluent/defaults/fluentTokens.generated.ts');
+    const interopGraph = runtimeGraph('interop/index.ts');
+    expect(interopGraph).toContain('flex/adapters/flexTokensFromTheme.ts');
+    expect(interopGraph).toContain('fluent/compat/themeFromFlexTokens.ts');
+    expect(interopGraph).toContain('themes/fluent/selectFluentTheme.ts');
+    expect(interopGraph).toContain('fluent/defaults/fluentTokens.generated.ts');
+    for (const entry of ['index.ts', 'theming/index.ts', 'styling/index.ts']) {
+      const graph = runtimeGraph(entry);
+      for (const prefix of ['interop/', 'flex/adapters/', 'fluent/compat/', 'tokens/mappings/']) {
+        expect([entry, prefix, reachedUnder(graph, prefix)]).toEqual([entry, prefix, []]);
+      }
+    }
   });
 
   it('keeps the modern root free of legacy Fluent runtime and test collateral', () => {
     const rootGraph = runtimeGraph('index.ts');
     expect(rootGraph).toContain('flex/useThemeState.ts');
     expect(rootGraph).toContain('flex/flexThemeReference.ts');
-    expect(rootGraph).toContain('flex/adapters/flexTokensFromTheme.ts');
     expect(rootGraph).toContain('flex/colors/interactionPolicy.ts');
     expect(rootGraph).toContain('color-lib/interaction.ts');
     expect(rootGraph).toContain('theming/ThemeProvider.tsx');

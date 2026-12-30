@@ -28,7 +28,7 @@
     {
       "name": "@fluentui-react-native/design",
       "purpose": "Themes, tokens, appearance, styling, and optional color utilities.",
-      "entry_points": [".", "./theming", "./themes", "./styling", "./color-lib"],
+      "entry_points": [".", "./theming", "./themes", "./interop", "./styling", "./color-lib"],
       "integration_targets": ["ios", "android", "macos", "windows", "win32"],
       "reference_paths": ["references/styling.md", "references/theming.md", "references/tokens.md"]
     },

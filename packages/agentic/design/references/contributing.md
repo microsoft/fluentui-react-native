@@ -13,6 +13,7 @@ owner_paths:
 | ---------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `src/types/`           | Type-only contracts shared by the Flex and Fluent models, such as appearance                                |
 | `src/theming/`         | Shared theme sources, providers, boundaries, appearance, runtime caches, and the `theming` facades          |
+| `src/interop/`         | Explicit interop plugin implementations and the `interop` entry point                                       |
 | `src/flex/`            | Flex token and theme state types, `FlexThemeReference`, `useThemeState`, layered shadows, and styles        |
 | `src/flex/defaults/`   | The generated x3 cool and warm defaults and their parity tests; see `tokens.md`                             |
 | `src/flex/adapters/`   | The engine-free Theme-to-Flex adapter and its Fluent-native fallbacks                                       |
@@ -28,7 +29,7 @@ owner_paths:
 | `src/test/`            | Test-only fixtures, compatibility baselines, and color validation; see `testing.md`                         |
 | `src/index.ts`         | The modern root entry point; see `entry-points.md` for every subpath                                        |
 
-Shared modules may import types from either model. At runtime, only the `theming` facade, the `themes` entry, and the
+Shared modules may import types from either model. At runtime, only the `theming` facade, `interop`, `themes`, and the
 legacy subpaths reach `src/fluent/`; the root and `styling` graphs may reach `src/flex/` but never `src/fluent/`.
 Dependencies point one way: `src/flex/colors/` may import `src/color-lib/`, but `src/color-lib/` imports only its own
 modules and shared types. Production code never imports `src/test/`, and only `src/deprecated/` imports the Fluent 2
@@ -42,7 +43,8 @@ committed; change their inputs and regenerate rather than editing them.
 
 ## Invariants
 
-- Keep the root import graph modern: it must not reach `useTheme` or anything under `src/fluent/`. It reaches
+- Keep the root import graph modern: it must not reach `useTheme` or anything under `src/fluent/`. Neither the
+  root nor the `theming` facade may reach `src/interop/`, `src/flex/adapters/`, or `src/fluent/compat/`. The root reaches
   `color-lib/interaction` (with its parsing and conversion dependencies) only through `src/flex/colors/`, never
   `color-lib/compositing`. The legacy `ThemeReference`, `useTheme`, and `ThemeProvider` graphs must not reach
   `src/flex/` or `src/color-lib/`, and the Theme-to-Flex adapter in `src/flex/adapters/` must not reach the interaction
@@ -55,7 +57,8 @@ committed; change their inputs and regenerate rather than editing them.
   by resolved color tone. Each fixed theme must not reach the other palette's generated module. These themes never reach
   `src/fluent/` or `color-lib/compositing`. The tests under `src/themes/`, the import-boundary test, and the `design-fluent-*` and
   `design-flex-*` bundle-size scenarios guard this.
-- Never mutate author-owned theme inputs; caches are external and keyed by source, revision, and resolved appearance.
+- Never mutate author-owned theme inputs; caches are external and keyed by source, revision, and resolved appearance,
+  plus selected adapter identity for conversions.
 - Keep color resolution lazy: resolving tokens, reading rest, merging, and copying the color map must not run the
   interaction algorithm, and a derived state computes at most once per resolved color. `flex-colors.md` owns the color
   contract, and `src/flex/colors/interactionLaziness.test.tsx` guards it.

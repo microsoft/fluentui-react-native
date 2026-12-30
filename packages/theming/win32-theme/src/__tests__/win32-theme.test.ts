@@ -37,8 +37,9 @@ it('createFontAliasTokens test', () => {
 });
 
 it('createOfficeTheme test', () => {
-  const officeTheme = createOfficeTheme({ paletteName: 'TaskPane', appearance: 'light' }).theme;
-  expect(officeTheme).toMatchSnapshot();
+  const reference = createOfficeTheme({ paletteName: 'TaskPane', appearance: 'light' });
+  expect(reference.family).toBe('office');
+  expect(reference.theme).toMatchSnapshot();
 });
 
 it('preserves high contrast identity on the direct legacy theme path', () => {

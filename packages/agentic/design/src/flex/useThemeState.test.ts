@@ -7,6 +7,7 @@ import type { ReactTestRenderer } from 'react-test-renderer';
 import { defaultResolvedThemeAppearance } from '../theming/appearance';
 import type { ThemeAppearanceSource, ThemeAppearanceSourceSnapshot } from '../types/appearance.types';
 import { ThemeContext } from '../theming/context';
+import { fluentToFlex } from '../interop';
 import { FlexThemeReference } from './flexThemeReference';
 import { ThemeProvider } from '../theming/ThemeProvider';
 import type { Theme } from '../fluent/types/Theme.types';
@@ -17,6 +18,16 @@ import type { ThemeState } from './themeState.types';
 function ThemeStateProbe({ states }: { states: ThemeState[] }) {
   states.push(useThemeState());
   return null;
+}
+
+const parentTheme = new FlexThemeReference();
+
+function RawThemeProvider({ value, children }: React.PropsWithChildren<{ value: Theme }>) {
+  return React.createElement(
+    ThemeProvider,
+    { theme: parentTheme, plugins: [fluentToFlex] },
+    React.createElement(ThemeContext.Provider, { value }, children),
+  );
 }
 
 function ThemeAppearanceProbe({ states }: { states: ReturnType<typeof useThemeAppearance>[] }) {
@@ -157,7 +168,7 @@ describe('useThemeState', () => {
     act(() => {
       component = create(
         React.createElement(
-          ThemeContext.Provider,
+          RawThemeProvider,
           { value: theme },
           React.createElement(
             React.Fragment,
@@ -180,7 +191,7 @@ describe('useThemeState', () => {
 
     act(() => component!.unmount());
     act(() => {
-      component = create(React.createElement(ThemeContext.Provider, { value: theme }, React.createElement(ThemeStateProbe, { states })));
+      component = create(React.createElement(RawThemeProvider, { value: theme }, React.createElement(ThemeStateProbe, { states })));
     });
 
     expect(states[2]).toBe(states[0]);
@@ -194,14 +205,10 @@ describe('useThemeState', () => {
     let component: ReactTestRenderer;
 
     act(() => {
-      component = create(
-        React.createElement(ThemeContext.Provider, { value: firstTheme }, React.createElement(ThemeStateProbe, { states })),
-      );
+      component = create(React.createElement(RawThemeProvider, { value: firstTheme }, React.createElement(ThemeStateProbe, { states })));
     });
     act(() => {
-      component!.update(
-        React.createElement(ThemeContext.Provider, { value: secondTheme }, React.createElement(ThemeStateProbe, { states })),
-      );
+      component!.update(React.createElement(RawThemeProvider, { value: secondTheme }, React.createElement(ThemeStateProbe, { states })));
     });
 
     expect(states[1]).not.toBe(states[0]);

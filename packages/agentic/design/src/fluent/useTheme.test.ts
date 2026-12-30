@@ -4,6 +4,7 @@ import { act, create } from 'react-test-renderer';
 import type { ReactTestRenderer } from 'react-test-renderer';
 
 import { mockTheme } from '../test/fixtures/mockTheme';
+import { flexToFluent, fluentToFlex } from '../interop';
 import { useThemeState } from '../flex/useThemeState';
 import type { ThemeState } from '../flex/themeState.types';
 import type { ThemeAppearanceSource } from '../types/appearance.types';
@@ -52,7 +53,7 @@ describe('useTheme', () => {
       component = create(
         React.createElement(
           ThemeProvider,
-          { theme: reference, appearanceSource: lightAppearanceSource },
+          { theme: reference, appearanceSource: lightAppearanceSource, plugins: [flexToFluent] },
           React.createElement(React.Fragment),
         ),
       );
@@ -63,7 +64,7 @@ describe('useTheme', () => {
       component!.update(
         React.createElement(
           ThemeProvider,
-          { theme: reference, appearanceSource: lightAppearanceSource },
+          { theme: reference, appearanceSource: lightAppearanceSource, plugins: [flexToFluent] },
           React.createElement(
             React.Fragment,
             null,
@@ -105,7 +106,7 @@ describe('useTheme', () => {
       component = create(
         React.createElement(
           ThemeProvider,
-          { theme: reference, appearanceSource: lightAppearanceSource },
+          { theme: reference, appearanceSource: lightAppearanceSource, plugins: [fluentToFlex] },
           React.createElement(ThemeContext.Provider, { value: rawTheme }, React.createElement(BothThemeModelsProbe, { themes, states })),
         ),
       );

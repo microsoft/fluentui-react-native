@@ -83,6 +83,7 @@ export function createOfficeTheme(options: ThemeOptions = {}): ThemeReference {
 
   const themeRef = new ThemeReference({
     base: createDefaultTheme(options),
+    family: 'office',
     getAppearance: () =>
       options.appearance
         ? appearanceOptionsFromLegacy(options.appearance)

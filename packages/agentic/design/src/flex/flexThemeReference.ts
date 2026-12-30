@@ -61,6 +61,7 @@ export interface FlexThemeReferenceOptions {
 
 export class FlexThemeReference implements FlexThemeSource {
   public readonly kind = 'flex';
+  public readonly family = 'flex';
   public readonly appearanceOptions?: ThemeAppearanceOptions;
   public readonly fallbackAppearance?: Partial<ResolvedThemeAppearance>;
   public readonly appearanceSource?: ThemeAppearanceSource;

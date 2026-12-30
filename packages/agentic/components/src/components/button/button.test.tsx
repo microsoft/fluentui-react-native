@@ -9,6 +9,7 @@ import type { RenderResult } from '@testing-library/react-native';
 
 import { defaultFlexTokens } from '@fluentui-react-native/design/testing';
 import { FlexThemeReference, ThemeProvider } from '@fluentui-react-native/design';
+import { fluentToFlex } from '@fluentui-react-native/design/interop';
 import { fluentTheme } from '@fluentui-react-native/design/themes';
 
 import { Button } from './button';
@@ -297,7 +298,7 @@ describe('Button', () => {
 
   it('preserves visible Subtle hover feedback in the Fluent fallback theme', async () => {
     const component = await render(
-      <ThemeProvider theme={fluentTheme}>
+      <ThemeProvider theme={fluentTheme} plugins={[fluentToFlex]}>
         <Button appearance="subtle" content="Act" />
       </ThemeProvider>,
     );

@@ -25,6 +25,10 @@ the same AppKit dialog scope.
 
 ## Quick start
 
+These components consume Flex tokens. If your app supplies a legacy Fluent `ThemeReference`, import `fluentToFlex`
+from `@fluentui-react-native/design/interop` and pass `plugins={[fluentToFlex]}` to `ThemedRoot` or `ThemeProvider`.
+The default Flex theme needs no adapter.
+
 The package requires React 19.1.4. Render components inside a `ThemedRoot` from `@fluentui-react-native/design`, which
 provides the theme and the scene's input modality:
 

@@ -90,6 +90,30 @@ support to iOS or Android. Wrap native popup/window content in `RootInputBoundar
 when its events need another attachment. This shares the existing scene
 controller and theme rather than creating an independent root.
 
+### Mixing Flex and Fluent components
+
+**Breaking change:** theme hooks no longer convert between models automatically.
+Register `flexToFluent` when legacy components read a Flex theme (including the
+default `ThemedRoot`), and `fluentToFlex` when Flex components read a Fluent theme.
+Same-model apps need no plugins. A missing adapter throws on the first cross-model read.
+
+```tsx
+import { ThemedRoot } from '@fluentui-react-native/design';
+import { flexToFluent, fluentToFlex } from '@fluentui-react-native/design/interop';
+
+const plugins = [fluentToFlex, flexToFluent];
+
+export const App = () => (
+  <ThemedRoot plugins={plugins}>
+    <AppContent />
+  </ThemedRoot>
+);
+```
+
+`ThemeProvider` accepts the same `plugins` prop. Nested providers inherit registrations.
+The standalone `flexTokensFromTheme` helper also moved from the design root to
+`@fluentui-react-native/design/interop`. See [interop plugins](../../../packages/agentic/design/references/theming.md#interop-plugins).
+
 ### Populating the Theme
 
 The theme is made available by the `ThemeProvider`. It takes in a `ThemeReference` as a value, which is the object created by the functions referenced in the pages above.

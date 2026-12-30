@@ -5,6 +5,9 @@ import type { ComponentTokenLayer } from '../styling/componentTokens.types';
 
 export type OnThemeChange = () => void;
 
+/** Theme origin, independent of its runtime representation and appearance. */
+export type ThemeSourceFamily = 'flex' | 'fluent' | 'office';
+
 export interface ThemeSourceBase {
   readonly revision: number;
   readonly appearanceOptions?: ThemeAppearanceOptions;
@@ -17,11 +20,13 @@ export interface ThemeSourceBase {
 
 export interface LegacyThemeSource extends ThemeSourceBase {
   readonly kind: 'legacy';
+  readonly family?: Exclude<ThemeSourceFamily, 'flex'>;
   resolveTheme(appearance: ResolvedThemeAppearance): Theme;
 }
 
 export interface FlexThemeSource extends ThemeSourceBase {
   readonly kind: 'flex';
+  readonly family?: 'flex';
   resolveFlexTokens(appearance: ResolvedThemeAppearance): FlexTokens;
   resolveLegacyFallback?(appearance: ResolvedThemeAppearance): Theme | PartialTheme | undefined;
 }
@@ -43,6 +48,7 @@ export function legacyThemeSourceFromTheme(theme: Theme): LegacyThemeSource {
   if (!source) {
     source = {
       kind: 'legacy',
+      family: 'fluent',
       revision: 0,
       appearanceOptions: undefined,
       fallbackAppearance: undefined,
