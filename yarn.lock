@@ -3185,7 +3185,7 @@ __metadata:
     "@fluentui-react-native/storybook-desktop": "workspace:*"
     "@fluentui-react-native/storybook-desktop-runtime": "workspace:*"
     "@office-iss/react-native-win32": "npm:^0.81.0"
-    "@office-iss/rex-win32": "npm:0.81.1"
+    "@office-iss/rex-win32": "npm:^0.81.8"
     "@react-native-community/cli": "npm:^20.0.0"
     "@react-native-community/cli-platform-android": "npm:^20.0.0"
     "@react-native-community/cli-platform-ios": "npm:^20.0.0"
@@ -4313,7 +4313,7 @@ __metadata:
     "@fluentui-react-native/focus-zone": "workspace:*"
     "@fluentui-react-native/scripts": "workspace:*"
     "@office-iss/react-native-win32": "npm:^0.81.0"
-    "@office-iss/rex-win32": "npm:0.81.1"
+    "@office-iss/rex-win32": "npm:^0.81.8"
     "@react-native/metro-babel-transformer": "npm:^0.81.0"
     "@rnx-kit/metro-config": "catalog:"
     "@types/jasmine": "catalog:"
@@ -6170,7 +6170,7 @@ __metadata:
     "@fluentui-react-native/scripts": "workspace:*"
     "@fluentui-react-native/tester-core": "workspace:*"
     "@office-iss/react-native-win32": "npm:^0.81.0"
-    "@office-iss/rex-win32": "npm:0.81.1"
+    "@office-iss/rex-win32": "npm:^0.81.8"
     "@react-native-community/cli": "npm:^20.0.0"
     "@react-native-community/cli-platform-android": "npm:^20.0.0"
     "@react-native-community/cli-platform-ios": "npm:^20.0.0"
@@ -8473,15 +8473,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@office-iss/rex-win32@npm:0.81.1":
-  version: 0.81.1
-  resolution: "@office-iss/rex-win32@npm:0.81.1"
+"@office-iss/rex-win32@npm:^0.81.8":
+  version: 0.81.8
+  resolution: "@office-iss/rex-win32@npm:0.81.8"
   dependencies:
     command-line-args: "npm:^5.0.2"
     command-line-usage: "npm:^5.0.5"
   bin:
-    rex-win32: rex-win32.js
-  checksum: 10c0/dc7749ed53403180751c71565a56270e595c0353c25e9ae523f36281e00af56e2f9c903426330bed474e45c2f388e83a227dacf762d7872aec62d1d9d72641e6
+    rex-win32: ./rex-win32.js
+  checksum: 10c0/c69e997cd819f9bba60e427c16a4d426fddcbd9ddd8cc2fd150f0b252b23a2aa9c7d83dc7829030878f45f1bb2a8ea43c743b1599712d643b698571337d13545
   languageName: node
   linkType: hard
 
