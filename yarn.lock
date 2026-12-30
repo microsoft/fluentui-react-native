@@ -3185,7 +3185,7 @@ __metadata:
     "@fluentui-react-native/storybook-desktop": "workspace:*"
     "@fluentui-react-native/storybook-desktop-runtime": "workspace:*"
     "@office-iss/react-native-win32": "npm:^0.81.0"
-    "@office-iss/rex-win32": "npm:0.81.1"
+    "@office-iss/rex-win32": "npm:^0.81.1"
     "@react-native-community/cli": "npm:^20.0.0"
     "@react-native-community/cli-platform-android": "npm:^20.0.0"
     "@react-native-community/cli-platform-ios": "npm:^20.0.0"
@@ -4313,7 +4313,7 @@ __metadata:
     "@fluentui-react-native/focus-zone": "workspace:*"
     "@fluentui-react-native/scripts": "workspace:*"
     "@office-iss/react-native-win32": "npm:^0.81.0"
-    "@office-iss/rex-win32": "npm:0.81.1"
+    "@office-iss/rex-win32": "npm:^0.81.1"
     "@react-native/metro-babel-transformer": "npm:^0.81.0"
     "@rnx-kit/metro-config": "catalog:"
     "@types/jasmine": "catalog:"
@@ -6170,7 +6170,7 @@ __metadata:
     "@fluentui-react-native/scripts": "workspace:*"
     "@fluentui-react-native/tester-core": "workspace:*"
     "@office-iss/react-native-win32": "npm:^0.81.0"
-    "@office-iss/rex-win32": "npm:0.81.1"
+    "@office-iss/rex-win32": "npm:^0.81.1"
     "@react-native-community/cli": "npm:^20.0.0"
     "@react-native-community/cli-platform-android": "npm:^20.0.0"
     "@react-native-community/cli-platform-ios": "npm:^20.0.0"
@@ -8473,7 +8473,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@office-iss/rex-win32@npm:0.81.1":
+"@office-iss/rex-win32@npm:^0.81.1":
   version: 0.81.1
   resolution: "@office-iss/rex-win32@npm:0.81.1"
   dependencies:
