@@ -2,6 +2,7 @@ import type { FlexTokens } from '../flex/tokens.types';
 import type { ResolvedThemeAppearance, ThemeAppearanceOptions, ThemeAppearanceSource } from '../types/appearance.types';
 import type { PartialTheme, Theme } from '../fluent/types/Theme.types';
 import type { ComponentTokenLayer } from '../styling/componentTokens.types';
+import type { ResolvedThemeSurfaces } from '../types/surface.types';
 
 export type OnThemeChange = () => void;
 
@@ -28,6 +29,7 @@ export interface FlexThemeSource extends ThemeSourceBase {
   readonly kind: 'flex';
   readonly family?: 'flex';
   resolveFlexTokens(appearance: ResolvedThemeAppearance): FlexTokens;
+  resolveSurfaces?(): ResolvedThemeSurfaces;
   resolveLegacyFallback?(appearance: ResolvedThemeAppearance): Theme | PartialTheme | undefined;
 }
 

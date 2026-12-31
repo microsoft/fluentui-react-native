@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { act, create } from 'react-test-renderer';
 import type { ReactTestRenderer } from 'react-test-renderer';
@@ -20,6 +20,7 @@ import { useRootSettings } from './rootContext';
 import type { RootSettings } from './rootContext';
 import { ThemedRoot } from './ThemedRoot';
 import { ThemeProvider } from './ThemeProvider';
+import { useCardSurface, useCurrentSurface } from './surface';
 
 function Probe({ roots, themes }: { roots?: RootSettings[]; themes?: ThemeState[] }) {
   const root = useRootSettings();
@@ -95,13 +96,82 @@ describe('ThemedRoot', () => {
 
     expect(themes[0].tokens).toEqual(defaultFlexTokens);
     expect(roots[0].inputModality).toBe('pointer');
-    expect(view().props.style).toBe(style);
+    expect(StyleSheet.flatten(view().props.style)).toEqual({ ...style, backgroundColor: themes[0].tokens.color.surfaceNeutralFar.rest });
     expect(view().props.accessibilityLabel).toBe('Scene');
     expect(view().props.onLayout).toBe(onLayout);
     expect(view().props.theme).toBeUndefined();
     expect(view().props.appearance).toBeUndefined();
     expect(ref.current).toBe(view().instance);
     expect(ref.current).not.toBeNull();
+  });
+
+  it('paints inside the provider, preserves caller styles and updates a mounted root without remounting', () => {
+    const theme = new FlexThemeReference({
+      surfaces: { defaultSurface: 'pane', regions: { pane: { background: { color: ['white', 'black'] as const } } } },
+    });
+    const ref = React.createRef<View>();
+    render(
+      <ThemedRoot ref={ref} testID="root" theme={theme} appearance={{ colorScheme: 'dark' }}>
+        <ThemedRoot testID="nested" />
+        <ThemedRoot testID="explicit" surface={{ color: 'green' }} style={{ backgroundColor: 'red' }} />
+      </ThemedRoot>,
+    );
+    const target = ref.current;
+    expect(StyleSheet.flatten(view().props.style).backgroundColor).toBe('black');
+    expect(view('nested').props.style).toBeUndefined();
+    expect(StyleSheet.flatten(view('explicit').props.style).backgroundColor).toBe('red');
+    expect(view('explicit').props).not.toHaveProperty('surface');
+    act(() => theme.updateSurfaces({ defaultSurface: { color: 'blue' } }));
+    expect(StyleSheet.flatten(view().props.style).backgroundColor).toBe('blue');
+    const style = { flex: 1 };
+    act(() => component!.update(<ThemedRoot ref={ref} testID="root" theme={theme} style={style} surface={false} />));
+    expect(view().props.style).toBe(style);
+    expect(ref.current).toBe(target);
+  });
+
+  it('does not request Flex tokens from a legacy root unless the requested background needs them', () => {
+    const theme = new ThemeReference(mockTheme);
+    render(
+      <ThemedRoot testID="root" theme={theme}>
+        <ThemedRoot testID="literal" surface={{ color: 'green' }} />
+      </ThemedRoot>,
+    );
+    expect(view().props.style).toBeUndefined();
+    expect(StyleSheet.flatten(view('literal').props.style).backgroundColor).toBe('green');
+    expect(() => act(() => component!.update(<ThemedRoot theme={theme} surface="content" />))).toThrow(/fluentToFlex/);
+  });
+
+  it('reselects inherited Card colors by appearance and resets scopes at explicit or raw theme boundaries', () => {
+    const theme = new FlexThemeReference({
+      surfaces: { defaultCard: { color: 'red' }, regions: { window: { card: { color: ['white', 'black'] as const } } } },
+    });
+    const seen: unknown[] = [];
+    function CardProbe() {
+      const region = useCurrentSurface();
+      const card = useCardSurface(useThemeState());
+      seen.push([region?.value, card.rest]);
+      return null;
+    }
+    render(
+      <ThemedRoot theme={theme} appearance={{ colorScheme: 'light' }} plugins={[fluentToFlex]}>
+        <CardProbe />
+        <ThemedRoot appearance={{ colorScheme: 'dark' }}>
+          <CardProbe />
+        </ThemedRoot>
+        <ThemeProvider theme={theme}>
+          <CardProbe />
+        </ThemeProvider>
+        <ThemeContext.Provider value={mockTheme}>
+          <CardProbe />
+        </ThemeContext.Provider>
+      </ThemedRoot>,
+    );
+    expect(seen.slice(0, 3)).toEqual([
+      ['window', 'white'],
+      ['window', 'black'],
+      [undefined, 'red'],
+    ]);
+    expect(seen[3]).toEqual([undefined, expect.anything()]);
   });
 
   it('tracks keyboard, pointer, and touch input without rerendering consumers', () => {

@@ -26,6 +26,10 @@ export const App = () => (
 );
 ```
 
+An outer Flex `ThemedRoot` paints the theme's default region on its existing View. Set `surface={false}` for
+a transparent host or `surface="content"` for a specific region. [Surface regions](references/theming.md#surface-regions)
+also let the theme choose different Card fills on different backgrounds.
+
 ### Breaking change: opt in to mixed themes
 
 `ThemeReference` with `useTheme` and `FlexThemeReference` with `useThemeState` need no plugins. **Conversion between

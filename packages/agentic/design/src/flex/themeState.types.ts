@@ -1,6 +1,7 @@
 import type { ColorTone, NormalizedThemeAppearance } from '../types/appearance.types';
 import type { FlexTokenDescription, FlexTokens } from './tokens.types';
 import type { ComponentTokenLayer } from '../styling/componentTokens.types';
+import type { ThemeSurfaces } from '../types/surface.types';
 
 /**
  * A complete Flex theme: a token description that replaces the package
@@ -19,6 +20,7 @@ export type FlexThemeDescription = {
    * resolves as for any other source.
    */
   readonly colorTone?: ColorTone;
+  readonly surfaces?: ThemeSurfaces;
   readonly componentTokens?: ComponentTokenLayer | readonly ComponentTokenLayer[];
 };
 

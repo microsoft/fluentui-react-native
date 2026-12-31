@@ -11,6 +11,7 @@ import { FlexThemeReference, ThemeProvider } from '@fluentui-react-native/design
 import { defaultFlexTokens } from '@fluentui-react-native/design/testing';
 
 import { Button } from '../button/button';
+import { Surface } from '../surface/surface';
 import { Card } from './card';
 
 async function renderCard(props: React.ComponentProps<typeof Card>): Promise<RenderResult> {
@@ -190,6 +191,36 @@ describe('Card', () => {
       borderColor: colors.strokeNeutralSubtle.rest,
     });
     expect(component.getByText('Summary')).toBeOnTheScreen();
+  });
+
+  it('CRD-003 uses contextual interaction colors only below state, theme and caller overrides', async () => {
+    const theme = new FlexThemeReference({ appearance: { colorScheme: 'dark' } });
+    const card = { color: { rest: ['white', 'black'] as const, hover: 'red', pressed: 'blue' } };
+    const scene = (props: Partial<React.ComponentProps<typeof Card>> = {}) => (
+      <ThemeProvider theme={theme}>
+        <Surface value="pane" card={card}>
+          <Card testID="card-root" accessibilityLabel="Report" onPress={jest.fn()} {...props} />
+        </Surface>
+      </ThemeProvider>
+    );
+    const component = await render(scene());
+    const overlay = component.getByRole('button');
+    expect(getRootStyle(component).backgroundColor).toBe('black');
+    await fireEvent(overlay, 'hoverIn', {});
+    expect(getRootStyle(component).backgroundColor).toBe('red');
+    await fireEvent(overlay, 'pressIn', {});
+    expect(getRootStyle(component).backgroundColor).toBe('blue');
+    await fireEvent(overlay, 'pressOut', {});
+    await fireEvent(overlay, 'hoverOut', {});
+    const colors = theme.resolveFlexTokens({ colorScheme: 'dark', contrast: 'standard', interfaceLevel: 'base' }).color;
+    await component.rerender(scene({ selected: true }));
+    expect(getRootStyle(component).backgroundColor).toBe(colors.backgroundNeutralSoft.rest);
+    await component.rerender(scene({ disabled: true }));
+    expect(getRootStyle(component).backgroundColor).toBe(colors.backgroundNeutralSubtleDisabled.rest);
+    await act(async () => theme.updateComponentTokens({ 'furn.card': { root: { backgroundColor: 'green' } } }));
+    expect(getRootStyle(component).backgroundColor).toBe('green');
+    await component.rerender(scene({ style: { backgroundColor: 'purple' } }));
+    expect(getRootStyle(component).backgroundColor).toBe('purple');
   });
 
   it('exposes static group semantics when explicitly requested', async () => {

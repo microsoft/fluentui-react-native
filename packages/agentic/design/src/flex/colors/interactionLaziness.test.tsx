@@ -3,6 +3,7 @@ import type { ReactTestRenderer } from 'react-test-renderer';
 
 import * as interaction from '../../color-lib/interaction';
 import { ThemedRoot } from '../../theming/ThemedRoot';
+import { useCardSurface } from '../../theming/surface';
 import type { NormalizedThemeAppearance } from '../../types/appearance.types';
 import { defaultFlexTokenDescription } from '../defaults/defaultTokens';
 import { FlexThemeReference } from '../flexThemeReference';
@@ -101,6 +102,29 @@ describe('interaction derivation laziness', () => {
 
     expect(seen[0].color.backgroundBrandHeavy.rest).toBe('#123456');
     expect(engine).not.toHaveBeenCalled();
+    act(() => component!.unmount());
+  });
+
+  it('shares each derived contextual Card state without computing unused states', () => {
+    const reference = new FlexThemeReference({ surfaces: { defaultCard: { color: '#dedede' } } });
+    const seen: ReturnType<typeof useCardSurface>[] = [];
+    function Probe() {
+      seen.push(useCardSurface(useThemeState()));
+      return null;
+    }
+    let component: ReactTestRenderer;
+    act(() => {
+      component = create(
+        <ThemedRoot theme={reference} appearance={lightCool}>
+          <Probe />
+          <Probe />
+        </ThemedRoot>,
+      );
+    });
+    expect(seen[0].rest).toBe('#dedede');
+    expect(engine).not.toHaveBeenCalled();
+    expect(seen[0].hover).toBe(seen[1].hover);
+    expect(engine).toHaveBeenCalledTimes(1);
     act(() => component!.unmount());
   });
 

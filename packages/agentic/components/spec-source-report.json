@@ -211,6 +211,7 @@
       "spin-button",
       "spinner",
       "split-button",
+      "surface",
       "swatch",
       "swatch-picker",
       "switch",
@@ -284,6 +285,7 @@
       "spin-button",
       "spinner",
       "split-button",
+      "surface",
       "swatch",
       "swatch-picker",
       "switch",
@@ -1381,6 +1383,15 @@
         "modified": ["SKILL.md", "usage.md", "web/accessibility.md", "web/interaction.md"]
       },
       "candidateStatus": "review-required"
+    },
+    {
+      "component": "surface",
+      "lifecycle": "implemented",
+      "conformance": "reviewed",
+      "releaseDifferences": [],
+      "marketplaceDrift": null,
+      "originDrift": null,
+      "candidateStatus": "not-applicable"
     },
     {
       "component": "swatch",

@@ -6,6 +6,7 @@ import { flexColor, selectColorEntry } from './colors/flexColor';
 import { deriveInteractionColor, resolveFlexTokenDescription } from './colors/interactionPolicy';
 import { defaultFlexTokenDescription, defaultFlexTokens, getDefaultFlexTokenDescription } from './defaults/defaultTokens';
 import { FlexThemeReference } from './flexThemeReference';
+import { flexCoolTheme } from '../themes/flex/flexCoolTheme';
 import type { FlexThemeDescription } from './themeState.types';
 import type { FlexTokenDescription, PartialFlexTokens } from './tokens.types';
 
@@ -16,6 +17,31 @@ const darkAppearance = {
 } as const;
 
 describe('FlexThemeReference', () => {
+  it('layers region fields independently, replaces color leaves and clears an inherited Card override', () => {
+    const paneCard = { color: '#456789' };
+    const parent = new FlexThemeReference({
+      base: {
+        ...flexCoolTheme,
+        surfaces: { defaultSurface: 'pane', regions: { pane: { background: { color: 'red' }, card: paneCard } } },
+      },
+      surfaces: { regions: { pane: { background: { flex: 'surfaceNeutralFarther' } } } },
+    });
+    const child = new FlexThemeReference({ base: parent, surfaces: { defaultCard: { color: 'blue' } } });
+    const before = child.resolveSurfaces();
+    expect(before.defaultSurface).toBe('pane');
+    expect(before.regions.pane).toEqual({ background: { flex: 'surfaceNeutralFarther' }, card: paneCard });
+    expect(before.regions.pane.card).toBe(paneCard);
+    expect(before.regions.menu).toEqual(flexCoolTheme.surfaces.regions.menu);
+    expect(child.resolveSurfaces()).toBe(before);
+
+    parent.updateSurfaces({ regions: { pane: { card: null } } });
+    expect(child.resolveSurfaces().regions.pane).toEqual({ background: { color: 'red' } });
+    expect(child.resolveSurfaces().defaultCard).toEqual({ color: 'blue' });
+    expect(before.regions.pane.card).toBe(paneCard);
+    parent.updateSurfaces();
+    expect(child.resolveSurfaces().regions.pane.card).toBe(paneCard);
+  });
+
   it('resolves one stable token object per appearance', () => {
     const reference = new FlexThemeReference({}, (_description, appearance) => ({
       color: {

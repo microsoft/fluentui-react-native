@@ -10,7 +10,7 @@ import type {
   PropsWithRefOf,
   Slot,
 } from '@fluentui-react-native/framework-base';
-import type { ThemeState } from '@fluentui-react-native/design';
+import type { InteractiveColor, ThemeState } from '@fluentui-react-native/design';
 import type { FocusVisualsSlots } from '../../common/useFocusVisuals';
 
 export type CardSize = 'small' | 'large';
@@ -54,6 +54,7 @@ export type CardState = ComponentState<CardStateSlots & FocusVisualsSlots> &
   FocusTargetBinding &
   Required<CardStateProps> &
   ThemeState & {
+    cardSurface: InteractiveColor;
     hovered: boolean;
     pressed: boolean;
     focused: boolean;

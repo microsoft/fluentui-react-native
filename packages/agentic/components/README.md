@@ -15,7 +15,7 @@ Higher-order components: Accordion, Avatar, AvatarGroup, Badge, Breadcrumb, Butt
 DestructiveButton, Divider, Drawer (inline), Dropdown, Field, InfoLabel, Input, InteractionTag, Label, Link (standalone),
 List (mounted passive/items), ListItem, ListboxItem, Menu, MenuButton, MenuItem, MessageBar, Nav, NavItem, Persona,
 Popover, PresenceBadge, ProgressBar, Radio, RadioGroup, RatingDisplay, Scrollbar (native owner), SearchBox, SimpleNav,
-Skeleton, Spinner, SplitButton, Swatch, SwatchPicker, Switch, Tab, TabList, Tag, TagPicker (select-only), TeachingPopover,
+Skeleton, Spinner, SplitButton, Surface, Swatch, SwatchPicker, Switch, Tab, TabList, Tag, TagPicker (select-only), TeachingPopover,
 Text, Textarea, ToggleButton, Toolbar, Tree, and TreeItem.
 
 The macOS-only previews require a consuming app that directly autolinks `@fluentui-react-native/native-core`.
@@ -47,6 +47,19 @@ export const App = () => (
 Each component's `src/components/<name>/SPEC.md` describes its supported props, behavior, and platform differences.
 For components not in the public list above, see the [draft review order](references/remaining-work.md#catalog-draft-review-order).
 A draft specifies proposed behavior; it does not mean the component can be imported.
+
+Use [Surface](src/components/surface/SPEC.md) for a region with its own background and optional Card fill.
+The outer Flex `ThemedRoot` already paints the default region. Inside it, use ordinary View styles for layout and borders:
+
+```tsx
+import { Card, Surface, Text } from '@fluentui-react-native/components';
+
+const Sidebar = () => (
+  <Surface value="sidebar" card={{ flex: 'surfaceNeutralNear' }} style={{ borderRadius: 12, padding: 16 }}>
+    <Card content={{ children: <Text>Recent files</Text> }} />
+  </Surface>
+);
+```
 
 For native desktop tooltip text, pass `tooltip` directly to a supported view-backed component, for example
 `<Button content="Save" tooltip="Save a local copy" />`. This forwards text to the host, not an accessible name or

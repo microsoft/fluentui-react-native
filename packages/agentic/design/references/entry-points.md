@@ -53,6 +53,10 @@ adapter from the same subpath and check that tree shaking retains the requested 
 or the Office helpers.
 Bundlers without tree shaking may include both directions when importing `interop`.
 
+The root and `./theming` both expose the [surface policy types and hooks](theming.md#surface-regions),
+including `SurfaceScope`, `useSurface`, `useCurrentSurface`, and `useCardSurface`. The visual `Surface` component
+is exported by `@fluentui-react-native/components`.
+
 The package specifiers above are the supported import surface. Source and build paths such as `src/fluent/...` or
 `lib/...` are private implementation details that may move without a breaking change.
 

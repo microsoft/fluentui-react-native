@@ -26,7 +26,7 @@ performs a conversion.
 | `FlexThemeReference` | `flex`   | One `FlexTokens` object per resolved appearance | `@fluentui-react-native/design`                                                                  |
 | `ThemeReference`     | `legacy` | One legacy `Theme` per resolved appearance      | `@fluentui-react-native/design/theming` or `@fluentui-react-native/design/theming/legacy-source` |
 
-`FlexThemeReference` accepts `base`, `appearance`, `fallbackAppearance`, `appearanceSource`, `legacyFallback`, and `componentTokens`
+`FlexThemeReference` accepts `base`, `appearance`, `fallbackAppearance`, `appearanceSource`, `legacyFallback`, `surfaces`, and `componentTokens`
 options followed by recipes. It merges the design package's x3 default Flex token description for the resolved
 `colorTone`, then the base input, then recipes in declaration order, and resolves the result once per appearance. A base
 may be a function of the resolved appearance, which always has a concrete `colorTone`. A recipe receives the accumulated
@@ -101,6 +101,49 @@ User-facing examples are in the repository's
 `useThemeState`, `useThemeAppearance`, and `useTheme` select the same effective boundary. A nearer raw
 `ThemeContext.Provider` whose `Theme` differs from the one published by the nearest `ThemeProvider` becomes an implicit
 legacy boundary for all of them, which keeps deprecated `ThemeLayer` and direct context providers working.
+
+## Surface regions
+
+`FlexThemeDescription.surfaces` and `FlexThemeReference`'s `surfaces` option let a theme assign backgrounds
+and Card fills without changing the meanings of its semantic tokens.
+
+```ts
+const theme = new FlexThemeReference({
+  surfaces: {
+    defaultSurface: 'window',
+    defaultCard: { flex: 'surfaceNeutralTranslucent' },
+    regions: {
+      sidebar: { background: { flex: 'surfaceNeutralFarther' }, card: { flex: 'surfaceNeutralNear' } },
+      content: { card: { color: ['#ffffff', '#303030'] as const } },
+    },
+  },
+});
+```
+
+All stock Flex descriptions use `window` (`surfaceNeutralFar`) by default. `content` uses `surfaceNeutralNear`;
+`pane`, `sidebar`, `menu`, `popover`, and `tooltip` use `surfaceNeutralNearer`. These are region names, not
+instructions to restyle existing popups or native tooltips. A direct `{ flex }` can name any of the five neutral
+surface tokens. `{ color }` accepts a React Native color or a `[light, dark]` pair, including opaque native colors.
+Only `defaultSurface` and the caller can name a region; region definitions never redirect to other regions.
+
+Apply stock defaults, the base description and each reference's overrides in order. A region inherits background
+and Card definitions independently. Each supplied definition replaces its whole color, including interaction states.
+`card: null` returns that region to `defaultCard`. `updateSurfaces` replaces the current reference's overrides
+and invalidates it and its descendants. `resolveSurfaces()` returns the complete policy without resolving tokens.
+
+An outermost Flex `ThemedRoot` paints the default surface unless `surface={false}`. This is a token read when
+the background uses a Flex key. A nested root does not automatically paint. It carries forward an inherited
+region's Card definition, resolved against the nested appearance. A new explicit theme, `ThemeProvider`, or
+raw legacy theme boundary starts a new policy. Legacy roots do not paint automatically. Explicit token reads
+under a legacy theme need the usual plugin; direct colors do not. Caller `style` wins over paint only.
+
+`Surface` in `@fluentui-react-native/components` provides the View. For an existing host, call
+`useSurface(value, card)` and apply the returned `backgroundColor` to the host, wrapping its children in
+`<SurfaceScope value={resolved}>`. `useCurrentSurface()` reads the nearest applicable scope or `undefined`.
+`useCardSurface(useThemeState())` reads its Card color: instance override, then region override, then `defaultCard`.
+The stock Card uses `surfaceNeutralTranslucent`. Explicit Card colors accept `FlexColorInput` and use the same
+lazy interaction policy as neutral surfaces. Card state bindings, theme patches and caller styles take precedence.
+Surface choices do not change the source, `ThemeState`, or the shared component style cache.
 
 ## Interop plugins
 
