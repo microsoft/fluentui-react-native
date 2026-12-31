@@ -1,5 +1,18 @@
 # Change Log - @fluentui-react-native/menu-button
 
+## 0.15.22
+
+### Patch Changes
+
+- Updated dependencies [c313502]
+- Updated dependencies [5adc61b]
+- Updated dependencies [721dadf]
+  - @fluentui-react-native/design@0.8.0
+  - @fluentui-react-native/button@0.40.23
+  - @fluentui-react-native/contextual-menu@0.25.28
+  - @uifabricshared/foundation-compose@1.16.22
+  - @fluentui-react-native/icon@0.22.23
+
 ## 0.15.21
 
 ### Patch Changes

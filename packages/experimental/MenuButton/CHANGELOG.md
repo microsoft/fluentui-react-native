@@ -1,5 +1,17 @@
 # Change Log - @fluentui-react-native/experimental-menu-button
 
+## 0.11.28
+
+### Patch Changes
+
+- Updated dependencies [c313502]
+- Updated dependencies [5adc61b]
+- Updated dependencies [721dadf]
+  - @fluentui-react-native/design@0.8.0
+  - @fluentui-react-native/button@0.40.23
+  - @fluentui-react-native/contextual-menu@0.25.28
+  - @fluentui-react-native/framework@0.17.16
+
 ## 0.11.27
 
 ### Patch Changes

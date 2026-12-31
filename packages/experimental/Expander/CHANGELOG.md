@@ -1,5 +1,11 @@
 # Change Log - @fluentui-react-native/experimental-expander
 
+## 0.9.22
+
+### Patch Changes
+
+- @fluentui-react-native/framework@0.17.16
+
 ## 0.9.21
 
 ### Patch Changes

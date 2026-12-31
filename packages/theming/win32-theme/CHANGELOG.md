@@ -1,5 +1,18 @@
 # Change Log - @fluentui-react-native/win32-theme
 
+## 0.39.22
+
+### Patch Changes
+
+- 5adc61b: Add typed Office palette requests, surface and card defaults, and per-theme color overrides to `design/interop`. Extend `OfficePalette` with optional Win32 swatches. Use the new modern Office fixtures in `design/testing` instead of the deprecated Win32 fallback helpers for tests.
+- 721dadf: Expose `flexTokensFromFluentTheme`, `fluentThemeFromFlexTokens`, `fluentPaletteFromOfficePalette`, `fluentAliasesFromOfficePalette`, and `partialFluentThemeFromOfficePalette` from `@fluentui-react-native/design/interop`. The previous converter names and Win32 helpers remain available for compatibility. Theme plugin names and conversion results are unchanged.
+- c313502: Register the Fluent and Flex adapters in Storybook, identify Office theme references by family, and document how to use Flex components under Fluent themes.
+- Updated dependencies [c313502]
+- Updated dependencies [5adc61b]
+- Updated dependencies [721dadf]
+  - @fluentui-react-native/design@0.8.0
+  - @fluentui-react-native/default-theme@0.28.5
+
 ## 0.39.21
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # Change Log - @fluentui-react-native/experimental-checkbox
 
+## 0.18.23
+
+### Patch Changes
+
+- @fluentui-react-native/checkbox@0.24.23
+  - @fluentui-react-native/framework@0.17.16
+
 ## 0.18.22
 
 ### Patch Changes

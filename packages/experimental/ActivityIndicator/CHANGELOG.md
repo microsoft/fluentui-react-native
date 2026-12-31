@@ -1,5 +1,11 @@
 # Change Log - @fluentui-react-native/experimental-activity-indicator
 
+## 0.11.22
+
+### Patch Changes
+
+- @fluentui-react-native/framework@0.17.16
+
 ## 0.11.21
 
 ### Patch Changes

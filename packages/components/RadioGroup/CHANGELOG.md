@@ -1,5 +1,17 @@
 # Change Log - @fluentui-react-native/radio-group
 
+## 0.22.27
+
+### Patch Changes
+
+- Updated dependencies [c313502]
+- Updated dependencies [5adc61b]
+- Updated dependencies [721dadf]
+  - @fluentui-react-native/design@0.8.0
+  - @fluentui-react-native/text@0.25.23
+  - @uifabricshared/foundation-compose@1.16.22
+  - @fluentui-react-native/framework@0.17.16
+
 ## 0.22.26
 
 ### Patch Changes

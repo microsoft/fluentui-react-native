@@ -1,5 +1,21 @@
 # Change Log - @fluentui/react-native
 
+## 0.44.21
+
+### Patch Changes
+
+- @fluentui-react-native/button@0.40.23
+  - @fluentui-react-native/checkbox@0.24.23
+  - @fluentui-react-native/contextual-menu@0.25.28
+  - @fluentui-react-native/link@0.24.23
+  - @fluentui-react-native/menu-button@0.15.22
+  - @fluentui-react-native/persona@0.18.17
+  - @fluentui-react-native/persona-coin@0.17.17
+  - @fluentui-react-native/radio-group@0.22.27
+  - @fluentui-react-native/separator@0.19.22
+  - @fluentui-react-native/tablist@0.8.27
+  - @fluentui-react-native/text@0.25.23
+
 ## 0.44.20
 
 ### Patch Changes
