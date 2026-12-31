@@ -1,5 +1,19 @@
 # Change Log - @uifabricshared/theming-react-native
 
+## 0.21.22
+
+### Patch Changes
+
+- 721dadf: Expose `flexTokensFromFluentTheme`, `fluentThemeFromFlexTokens`, `fluentPaletteFromOfficePalette`, `fluentAliasesFromOfficePalette`, and `partialFluentThemeFromOfficePalette` from `@fluentui-react-native/design/interop`. The previous converter names and Win32 helpers remain available for compatibility. Theme plugin names and conversion results are unchanged.
+- Updated dependencies [c313502]
+- Updated dependencies [5adc61b]
+- Updated dependencies [721dadf]
+- Updated dependencies [c313502]
+  - @fluentui-react-native/design@0.8.0
+  - @fluentui-react-native/win32-theme@0.39.22
+  - @uifabricshared/theming-ramp@0.21.22
+  - @fluentui-react-native/default-theme@0.28.5
+
 ## 0.21.21
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # Change Log - @uifabricshared/theming-ramp
 
+## 0.21.22
+
+### Patch Changes
+
+- Updated dependencies [c313502]
+- Updated dependencies [5adc61b]
+- Updated dependencies [721dadf]
+  - @fluentui-react-native/design@0.8.0
+
 ## 0.21.21
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # Change Log - @fluentui-react-native/experimental-avatar
 
+## 0.22.22
+
+### Patch Changes
+
+- @fluentui-react-native/framework@0.17.16
+
 ## 0.22.21
 
 ### Patch Changes

@@ -1,5 +1,15 @@
 # Change Log - @fluentui-react-native/apple-theme
 
+## 0.29.22
+
+### Patch Changes
+
+- Updated dependencies [c313502]
+- Updated dependencies [5adc61b]
+- Updated dependencies [721dadf]
+  - @fluentui-react-native/design@0.8.0
+  - @fluentui-react-native/default-theme@0.28.5
+
 ## 0.29.21
 
 ### Patch Changes

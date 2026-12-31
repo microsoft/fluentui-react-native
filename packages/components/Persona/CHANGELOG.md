@@ -1,5 +1,18 @@
 # Change Log - @fluentui-react-native/persona
 
+## 0.18.17
+
+### Patch Changes
+
+- Updated dependencies [c313502]
+- Updated dependencies [5adc61b]
+- Updated dependencies [721dadf]
+  - @fluentui-react-native/design@0.8.0
+  - @fluentui-react-native/persona-coin@0.17.17
+  - @uifabricshared/foundation-compose@1.16.22
+  - @uifabricshared/foundation-tokens@0.16.22
+  - @fluentui-react-native/framework@0.17.16
+
 ## 0.18.16
 
 ### Patch Changes

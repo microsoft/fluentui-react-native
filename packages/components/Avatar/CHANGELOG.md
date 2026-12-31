@@ -1,5 +1,17 @@
 # Change Log - @fluentui-react-native/avatar
 
+## 1.14.17
+
+### Patch Changes
+
+- Updated dependencies [c313502]
+- Updated dependencies [5adc61b]
+- Updated dependencies [721dadf]
+  - @fluentui-react-native/design@0.8.0
+  - @fluentui-react-native/badge@0.12.23
+  - @fluentui-react-native/framework@0.17.16
+  - @fluentui-react-native/icon@0.22.23
+
 ## 1.14.16
 
 ### Patch Changes

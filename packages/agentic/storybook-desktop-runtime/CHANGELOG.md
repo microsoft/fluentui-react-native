@@ -1,5 +1,23 @@
 # @fluentui-react-native/storybook-desktop-runtime
 
+## 0.3.15
+
+### Patch Changes
+
+- c313502: Register the Fluent and Flex adapters in Storybook, identify Office theme references by family, and document how to use Flex components under Fluent themes.
+- a0ae0f1: Expose the desktop theme picker and selection hook from `@fluentui-react-native/components/test`. Storybook uses
+  the shared picker and adds a Theme Overview for comparing component colors on the canvas and inside a Card.
+  Keep TagPicker triggers within narrow fields and prevent macOS Select and SpinButton controls from overlapping when rows wrap.
+  The runtime now requires the components package's `react-native-svg` peer.
+- Updated dependencies [c313502]
+- Updated dependencies [5adc61b]
+- Updated dependencies [721dadf]
+- Updated dependencies [c313502]
+- Updated dependencies [a0ae0f1]
+  - @fluentui-react-native/design@0.8.0
+  - @fluentui-react-native/components@0.11.0
+  - @fluentui-react-native/default-theme@0.28.5
+
 ## 0.3.14
 
 ### Patch Changes

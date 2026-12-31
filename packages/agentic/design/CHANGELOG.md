@@ -1,5 +1,15 @@
 # @fluentui-react-native/design
 
+## 0.8.0
+
+### Minor Changes
+
+- c313502: **Breaking:** theme hooks no longer convert automatically. Import `fluentToFlex` for Flex consumers of a Fluent theme or `flexToFluent` for legacy consumers of a Flex theme from `@fluentui-react-native/design/interop`. Register the needed directions on `ThemedRoot` or `ThemeProvider` with `plugins={[fluentToFlex, flexToFluent]}`. Missing conversions throw on first use. Same-model apps need no plugins.
+  
+  Move `flexTokensFromTheme` imports from the design root to `@fluentui-react-native/design/interop`. Theme sources now distinguish Flex, Fluent and Office families.
+- 5adc61b: Add typed Office palette requests, surface and card defaults, and per-theme color overrides to `design/interop`. Extend `OfficePalette` with optional Win32 swatches. Use the new modern Office fixtures in `design/testing` instead of the deprecated Win32 fallback helpers for tests.
+- 721dadf: Expose `flexTokensFromFluentTheme`, `fluentThemeFromFlexTokens`, `fluentPaletteFromOfficePalette`, `fluentAliasesFromOfficePalette`, and `partialFluentThemeFromOfficePalette` from `@fluentui-react-native/design/interop`. The previous converter names and Win32 helpers remain available for compatibility. Theme plugin names and conversion results are unchanged.
+
 ## 0.7.1
 
 ### Patch Changes

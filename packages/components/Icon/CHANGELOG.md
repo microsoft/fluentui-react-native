@@ -1,5 +1,12 @@
 # Change Log - @fluentui-react-native/icon
 
+## 0.22.23
+
+### Patch Changes
+
+- @fluentui-react-native/text@0.25.23
+  - @fluentui-react-native/framework@0.17.16
+
 ## 0.22.22
 
 ### Patch Changes

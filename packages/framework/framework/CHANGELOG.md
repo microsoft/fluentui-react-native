@@ -1,5 +1,15 @@
 # Change Log - @fluentui-react-native/framework
 
+## 0.17.16
+
+### Patch Changes
+
+- Updated dependencies [c313502]
+- Updated dependencies [5adc61b]
+- Updated dependencies [721dadf]
+  - @fluentui-react-native/design@0.8.0
+  - @fluentui-react-native/default-theme@0.28.5
+
 ## 0.17.15
 
 ### Patch Changes

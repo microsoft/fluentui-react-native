@@ -1,5 +1,11 @@
 # @fluentui-react-native/skills
 
+## 0.1.6
+
+### Patch Changes
+
+- c313502: List the design package's optional `interop` entry point for mixed Fluent and Flex themes.
+
 ## 0.1.5
 
 ### Patch Changes

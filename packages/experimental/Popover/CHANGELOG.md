@@ -1,5 +1,11 @@
 # Change Log - @fluentui-react-native/popover
 
+## 0.5.22
+
+### Patch Changes
+
+- @fluentui-react-native/framework@0.17.16
+
 ## 0.5.21
 
 ### Patch Changes
