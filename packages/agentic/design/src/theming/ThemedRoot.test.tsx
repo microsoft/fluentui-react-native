@@ -5,12 +5,13 @@ import { act, create } from 'react-test-renderer';
 import type { ReactTestRenderer } from 'react-test-renderer';
 
 import { mockTheme } from '../test/fixtures/mockTheme';
+import { createFakeOfficeThemingModule } from '../test/officeTheming';
 import { flexToFluent, fluentToFlex } from '../interop';
 import { ThemeReference } from '../fluent/themeReference';
 import { useTheme } from '../fluent/useTheme';
 import type { Theme } from '../fluent/types/Theme.types';
 import { defaultFlexTokens } from '../flex/defaults/defaultTokens';
-import { useThemeState } from '../flex/useThemeState';
+import { useThemeAppearance, useThemeState } from '../flex/useThemeState';
 import type { ThemeState } from '../flex/themeState.types';
 import type { ResolvedThemeAppearance, ThemeAppearanceSource, ThemeAppearanceSourceSnapshot } from '../types/appearance.types';
 import { ThemeContext } from './context';
@@ -20,6 +21,26 @@ import { useRootSettings } from './rootContext';
 import type { RootSettings } from './rootContext';
 import { ThemedRoot } from './ThemedRoot';
 import { ThemeProvider } from './ThemeProvider';
+import type { OfficeThemeSource } from './themeSource';
+
+function officeSource(): OfficeThemeSource {
+  const module = createFakeOfficeThemingModule('Black');
+  return {
+    kind: 'office',
+    family: 'office',
+    revision: 0,
+    snapshot: {
+      origin: 'fixture',
+      themeName: 'Black',
+      paletteName: 'TaskPane_FluentSV',
+      palette: module.getPalette('TaskPane_FluentSV'),
+      constants: module.getConstants(),
+    },
+    appearanceOptions: { colorScheme: 'dark' },
+    addOnThemeChanged: jest.fn(),
+    removeOnThemeChanged: jest.fn(),
+  };
+}
 
 function Probe({ roots, themes }: { roots?: RootSettings[]; themes?: ThemeState[] }) {
   const root = useRootSettings();
@@ -541,6 +562,77 @@ describe('ThemedRoot', () => {
     expect(states[1].tokens).toBe(defaultFlexTokens);
   });
 
+  it('keeps raw Office routes lazy, independent and isolated from legacy Office projections', () => {
+    const source = officeSource();
+    const fluent = { input: 'office', from: 'office', to: 'fluent', convert: jest.fn(() => mockTheme) } as const;
+    const flex = { input: 'office', from: 'office', to: 'flex', convert: jest.fn(() => defaultFlexTokens) } as const;
+    const legacy = { from: 'office', to: 'flex', convert: jest.fn(() => defaultFlexTokens) } as const;
+    const raw = jest.fn();
+    function Metadata() {
+      raw(React.useContext(ThemeContext), useThemeAppearance().resolved.colorScheme);
+      return null;
+    }
+    render(
+      <ThemedRoot theme={source} plugins={[fluent, flex, legacy]}>
+        <Metadata />
+      </ThemedRoot>,
+    );
+    expect(raw).toHaveBeenCalledWith(undefined, 'dark');
+    expect(fluent.convert).not.toHaveBeenCalled();
+    expect(flex.convert).not.toHaveBeenCalled();
+
+    const states: ThemeState[] = [];
+    const themes: Theme[] = [];
+    const custom = { ...flex, convert: jest.fn(() => defaultFlexTokens) };
+    act(() => {
+      component!.update(
+        <ThemedRoot theme={source} plugins={[fluent, flex, legacy]}>
+          <Probe themes={states} />
+          <FluentProbe themes={themes} />
+          <ThemedRoot plugins={[custom]}>
+            <Probe themes={states} />
+            <FluentProbe themes={themes} />
+          </ThemedRoot>
+          <Probe themes={states} />
+        </ThemedRoot>,
+      );
+    });
+    expect(fluent.convert).toHaveBeenCalledTimes(1);
+    expect(flex.convert).toHaveBeenCalledWith(source.snapshot, expect.objectContaining({ colorScheme: 'dark' }));
+    expect(flex.convert).toHaveBeenCalledTimes(1);
+    expect(legacy.convert).not.toHaveBeenCalled();
+    expect(custom.convert).toHaveBeenCalledTimes(1);
+    expect(themes).toEqual([mockTheme, mockTheme]);
+    expect(states[0].isFluentFallback).toBe(true);
+    expect(states[0].themeStyles).not.toBe(states[1].themeStyles);
+    expect(states[2]).toBe(states[0]);
+  });
+
+  it('does not use Fluent or legacy Office adapters for raw Office snapshots', () => {
+    const legacy = { ...fluentToFlex, from: 'office' } as const;
+    expect(() =>
+      render(
+        <ThemedRoot theme={officeSource()} plugins={[fluentToFlex, legacy]}>
+          <Probe />
+        </ThemedRoot>,
+      ),
+    ).toThrow(/officeToFlex.*design\/interop/);
+  });
+
+  it('requires the raw Office to Fluent route even after a cached read', () => {
+    const source = officeSource();
+    const fluent = { input: 'office', from: 'office', to: 'fluent', convert: () => mockTheme } as const;
+    const scene = (clear: boolean) => (
+      <ThemedRoot theme={source} plugins={[fluent]}>
+        <ThemedRoot plugins={clear ? [] : undefined}>
+          <FluentProbe themes={[]} />
+        </ThemedRoot>
+      </ThemedRoot>
+    );
+    render(scene(false));
+    expect(() => act(() => component!.update(scene(true)))).toThrow(/officeToFluent.*design\/interop/);
+  });
+
   it('requires a registered adapter only for cross-model reads, even after caching a conversion', () => {
     const theme = new ThemeReference(mockTheme);
     const scene = (clear: boolean) => (
@@ -566,6 +658,8 @@ describe('ThemedRoot', () => {
 
   it('rejects ambiguous registrations on the same boundary', () => {
     expect(() => render(<ThemedRoot plugins={[fluentToFlex, { ...fluentToFlex }]} />)).toThrow('Duplicate theme plugin');
+    const office = { input: 'office', from: 'office', to: 'fluent', convert: () => mockTheme } as const;
+    expect(() => render(<ThemedRoot plugins={[office, { ...office }]} />)).toThrow('Duplicate theme plugin');
   });
 
   it('reports a missing scene root instead of returning an untracked modality', () => {

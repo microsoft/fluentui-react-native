@@ -5,6 +5,7 @@ import { DesktopDriverBridge } from './DesktopDriverBridge';
 import { DesktopStorybookConfigProvider } from './DesktopStorybookConfig';
 import type { DesktopStorybookRuntimeInstance } from './DesktopStorybookConfig';
 import { StorybookThemeHost } from './StorybookTheme';
+import type { OfficeStoryThemeFactory } from './StorybookTheme';
 import { ThemedStorybookUI } from './ThemedStorybookUI';
 
 export type DesktopStorybookOptions = {
@@ -12,11 +13,19 @@ export type DesktopStorybookOptions = {
   host?: string;
   port?: number;
   testIDPrefix?: string;
+  /** Opt in to Office previews without bundling test data in the runtime. */
+  createOfficeTheme?: OfficeStoryThemeFactory;
 };
 
 export function createDesktopStorybookApp(
   view: Pick<View, 'getStorybookUI'>,
-  { enableWebsockets = true, host = '127.0.0.1', port, testIDPrefix = 'storybook-desktop' }: DesktopStorybookOptions = {},
+  {
+    enableWebsockets = true,
+    host = '127.0.0.1',
+    port,
+    testIDPrefix = 'storybook-desktop',
+    createOfficeTheme,
+  }: DesktopStorybookOptions = {},
 ) {
   const generated: DesktopStorybookRuntimeInstance = generatedRuntimeInstance;
   const runtimeInstance: DesktopStorybookRuntimeInstance = Object.freeze(
@@ -44,7 +53,7 @@ export function createDesktopStorybookApp(
     const resolvedTestIDPrefix = runtimeInstance?.testIDPrefix ?? testIDPrefix;
     return (
       <DesktopStorybookConfigProvider runtimeInstance={runtimeInstance} testIDPrefix={resolvedTestIDPrefix}>
-        <StorybookThemeHost>
+        <StorybookThemeHost createOfficeTheme={createOfficeTheme}>
           <DesktopDriverBridge />
           <StorybookUI />
         </StorybookThemeHost>

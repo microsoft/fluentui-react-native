@@ -44,7 +44,11 @@ The package's `prebuild` script (`codegen.cts`) generates the global token files
 contain complete Fluent alias colors, shadows, and font aliases, which the `themes` entry point consumes (`theming.md`).
 The generator applies the deprecated pipeline mappers from `src/deprecated/` at build time, so runtime code outside that
 directory reads Fluent 2 values only from these generated modules (R-DESIGN-003). Do not edit generated files; change
-their inputs and rebuild.
+their inputs and rebuild. The generic `fluentTokens.generated.ts` forwards the Win32 exports from
+`fluentTokens.generated.office.ts` so the Office interop route can pin those tokens regardless of the preview platform.
+Only the native entry resolves system colors; the shared Office data does not import React Native.
+The same generator emits Office brand ramps and the legacy recipe's alias exclusions in `interop/fluent`,
+and a test-only system-color role map in `test/fixtures/office` before platform colors become opaque.
 
 Every generated platform module exports `light`, `dark`, `lightElevated`, `darkElevated`, `hcLight`, and `hcDark` color
 and shadow sets, plus `fontAliasTokens`. Colors satisfy `Required<AliasColorTokens>` (including deprecated red

@@ -70,6 +70,20 @@ provided. `getConstants()` describes startup; `getPalette(name)` follows `setThe
 contrast profile without a new theme name. It is not a registered React Native module. Do not use fixtures
 to determine live Office support or as production fallbacks.
 
+`testOfficeToFlex` and `testOfficeToFluent` return `{ theme, origin, plugin }` for a provider. Pass the same
+source to both helpers so they see one snapshot:
+
+```ts
+import { testOfficeToFlex, testOfficeToFluent } from '@fluentui-react-native/design/testing';
+
+const flex = testOfficeToFlex({ mode: 'DarkGray', request: { surface: 'pane', card: true } });
+const fluent = flex && testOfficeToFluent({ theme: flex.theme });
+```
+
+`auto` (default) tries the real module first, then Colorful. `system` is live-only and returns `undefined` if
+unavailable. Named modes always use fixtures. `HighContrast` resolves Fluent system aliases with the selected
+stock profile, not the current desktop. The default request is `pane`. Never register fixture adapters in production.
+
 The TypeScript constants in `src/test/fixtures/office` share colors within each theme. Cards override their
 own base region. When refreshing values, compare every active swatch in both variants and both contrast
 profiles, including transparent colors, and preserve app ramp order. No Office checkout is required to run tests.

@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@fluentui-react-native/components": "workspace:*",
+    "@fluentui-react-native/design": "workspace:*",
     "@fluentui-react-native/native-core": "workspace:*",
     "@fluentui-react-native/storybook-desktop": "workspace:*",
     "@fluentui-react-native/storybook-desktop-runtime": "workspace:*",

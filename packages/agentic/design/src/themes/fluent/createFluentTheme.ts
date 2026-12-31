@@ -1,4 +1,4 @@
-import { fontAliasTokens } from '../../fluent/defaults/fluentTokens.generated';
+import type { Variants } from '../../fluent/types/Typography.types';
 import type { AliasColorTokens } from '../../fluent/types/Color.types';
 import type { BaseShadowAliasTokens } from '../../fluent/types/Shadow.types';
 import type { AppearanceOptions, Spacing, Theme } from '../../fluent/types/Theme.types';
@@ -32,6 +32,7 @@ export function createFluentTheme(
   appearance: AppearanceOptions,
   aliasColors: Required<AliasColorTokens>,
   shadows: BaseShadowAliasTokens,
+  fontAliasTokens: Required<Variants>,
 ): Theme {
   const spacing: Spacing = {
     s2: `${size40}px`,

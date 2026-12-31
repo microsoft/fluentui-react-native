@@ -16,3 +16,5 @@ export { mockTheme } from './fixtures/mockTheme';
 export { createFakeOfficeThemingModule, officePaletteFromThemeName } from './officeTheming';
 export type { OfficeContrastProfile, OfficeFixtureOptions } from './officeTheming';
 export type { OfficeFixturePalette } from './fixtures/office/officeFixture.types';
+export { testOfficeToFlex, testOfficeToFluent } from './officeInterop';
+export type { TestOfficeSetup, TestOfficeThemeOptions } from './officeInterop';

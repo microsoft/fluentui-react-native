@@ -59,7 +59,10 @@ variations on the canvas and inside a Card. The page follows the current theme w
 
 For another test host, call `useThemePicker()` and pass its `selection` and `onSelectionChange` to `ThemePicker`.
 Use the returned `appearance` and map `selection.source` to your host's theme references and interop plugins.
-The picker does not import Storybook or construct a legacy Fluent theme.
+The picker does not import Storybook or construct a legacy Fluent theme. Pass `officeSystemAvailable` to
+`useThemePicker` and the picker to opt into Office: `false` offers fixed previews and `true` adds System.
+Omitting it keeps Flex and Fluent only. The Office scheme is independent of light/dark. Only Flex shows Tone.
+`OfficeStoryThemeContext` lets the gallery show pane and card colors using the host's selected Office sources.
 
 ## Documentation
 

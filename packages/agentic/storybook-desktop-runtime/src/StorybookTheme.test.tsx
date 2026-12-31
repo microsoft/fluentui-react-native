@@ -6,7 +6,7 @@ import { FlexThemeReference, useRootSettings, useThemeAppearance, useThemeState 
 import type { RootSettings, ThemeAppearanceState, ThemeState } from '@fluentui-react-native/design';
 import { ThemeContext } from '@fluentui-react-native/design/theming';
 import type { Theme as LegacyTheme } from '@fluentui-react-native/design/theming';
-import { defaultFlexTokens } from '@fluentui-react-native/design/testing';
+import { defaultFlexTokens, testOfficeToFlex, testOfficeToFluent } from '@fluentui-react-native/design/testing';
 import type { View as StorybookView } from '@storybook/react-native';
 import { theme as lightTheme } from '@storybook/react-native-theming';
 
@@ -15,13 +15,14 @@ import { DesktopDriverBridge } from './DesktopDriverBridge';
 import { DesktopStorybookConfigProvider, useDesktopStorybookConfig } from './DesktopStorybookConfig';
 import { ThemedStorybookUI } from './ThemedStorybookUI';
 import { StorybookUIComponent } from './StorybookUI';
+import type { OfficeStoryThemeFactory } from './StorybookTheme';
 
 jest.mock('./DesktopDriverBridge', () => ({ DesktopDriverBridge: jest.fn(() => null) }));
 jest.mock('./StorybookUI', () => ({ StorybookUIComponent: jest.fn(() => null) }));
 
 type Scene = Awaited<ReturnType<typeof render>>;
 
-function createTestApp(storyBackgroundColor?: string) {
+function createTestApp(storyBackgroundColor?: string, createOfficeTheme?: OfficeStoryThemeFactory) {
   const roots: RootSettings[] = [];
   const bridgeRoots: RootSettings[] = [];
   const themes: ThemeState[] = [];
@@ -69,7 +70,7 @@ function createTestApp(storyBackgroundColor?: string) {
       </UI>
     );
   });
-  const App = createDesktopStorybookApp({ getStorybookUI }, { enableWebsockets: false, testIDPrefix: 'test' });
+  const App = createDesktopStorybookApp({ getStorybookUI }, { enableWebsockets: false, testIDPrefix: 'test', createOfficeTheme });
   return { App, roots, bridgeRoots, themes, chromeThemes, appearances, legacyThemes, mounted, unmounted, getStorybookUI };
 }
 
@@ -205,6 +206,7 @@ describe('Storybook app theme root', () => {
     await fireEvent.press(scene.getByTestId('test-theme-source'));
     expect(scene.queryByTestId('test-theme-scheme-menu')).toBeNull();
     expect(scene.getByTestId('test-theme-source-menu')).toBeOnTheScreen();
+    expect(scene.queryByTestId('test-theme-source-office')).toBeNull();
 
     await fireEvent.press(scene.getByTestId('test-theme-source'));
     expect(scene.queryByTestId('test-theme-source-menu')).toBeNull();
@@ -255,11 +257,7 @@ describe('Storybook app theme root', () => {
     await selectTheme(scene, 'tone', 'warm');
 
     await selectTheme(scene, 'source', 'fluent');
-    const tone = scene.getByTestId('test-theme-tone');
-    expect(tone.props.accessibilityState).toEqual({ disabled: true, expanded: false });
-    expect(tone.props.accessibilityValue).toEqual({ text: 'Cool' });
-    await fireEvent.press(tone);
-    expect(scene.queryByTestId('test-theme-tone-menu')).toBeNull();
+    expect(scene.queryByTestId('test-theme-tone')).toBeNull();
     expect(themes[themes.length - 1].appearance.colorTone).toBe('cool');
     expect(themes[themes.length - 1].tokens).not.toEqual(defaultFlexTokens);
     expect(chromeThemes[chromeThemes.length - 1].tokens).toEqual(defaultFlexTokens);
@@ -274,6 +272,74 @@ describe('Storybook app theme root', () => {
     expect(legacyThemes[legacyThemes.length - 1]).toBeUndefined();
     expect(scene.getByTestId('test-theme-tone').props.accessibilityValue).toEqual({ text: 'Warm' });
     expect(themes[themes.length - 1].appearance.colorTone).toBe('warm');
+  });
+
+  it('opts into named Office previews without applying their colors to chrome or resetting story state', async () => {
+    const { App, themes, chromeThemes, mounted, unmounted } = createTestApp(undefined, (mode) => {
+      if (mode === 'system') return undefined;
+      const pane = testOfficeToFlex({ mode });
+      const card = testOfficeToFlex({ mode, request: { surface: 'pane', card: true } });
+      return { theme: pane.theme, cardTheme: card.theme, plugins: [pane.plugin, testOfficeToFluent({ theme: pane.theme }).plugin] };
+    });
+    const scene = await render(<App />);
+    await selectTheme(scene, 'tone', 'warm');
+    await selectTheme(scene, 'contrast', 'highContrast');
+    await selectTheme(scene, 'source', 'office');
+    expect(scene.queryByTestId('test-theme-tone')).toBeNull();
+    expect(scene.queryByTestId('test-theme-contrast')).toBeNull();
+    expect(scene.getByTestId('test-theme-origin')).toHaveTextContent('Simulated');
+    expect(scene.getByTestId('test-theme-scheme').props.accessibilityValue).toEqual({ text: 'Colorful' });
+    await fireEvent.press(scene.getByTestId('test-theme-scheme'));
+    expect(scene.queryByTestId('test-theme-scheme-system')).toBeNull();
+    await fireEvent(scene.getByTestId('test-theme-scheme-DarkGray'), 'accessibilityTap');
+    expect(themes.at(-1).tokens.color.surfaceNeutralNearer.rest).toBe('#525252');
+    expect(chromeThemes.at(-1).appearance).toMatchObject({ colorScheme: 'dark', contrast: 'standard', colorTone: 'cool' });
+    expect(chromeThemes.at(-1).tokens.color.surfaceNeutralNearer.rest).not.toBe('#525252');
+    await selectTheme(scene, 'scheme', 'Black');
+    expect(themes.at(-1).tokens.color.surfaceNeutralNearer.rest).toBe('#181818');
+    await selectTheme(scene, 'source', 'flex');
+    expect(themes.at(-1).appearance).toMatchObject({ colorScheme: 'light', contrast: 'highContrast', colorTone: 'warm' });
+    expect(mounted).toHaveBeenCalledTimes(1);
+    expect(unmounted).not.toHaveBeenCalled();
+  });
+
+  it('drops System when a live region is lost and does not silently switch back', async () => {
+    const pane = testOfficeToFlex({ mode: 'Black' });
+    const card = testOfficeToFlex({ mode: 'Black', request: { surface: 'pane', card: true } });
+    const listeners = new Set<() => void>();
+    const cardTheme = {
+      ...card.theme,
+      addOnThemeChanged: (listener: () => void) => listeners.add(listener),
+      removeOnThemeChanged: (listener: () => void) => listeners.delete(listener),
+    };
+    const { App, themes } = createTestApp(undefined, (mode) => {
+      if (mode === 'system') return { theme: pane.theme, cardTheme, plugins: [pane.plugin] };
+      const fixed = testOfficeToFlex({ mode });
+      return { theme: fixed.theme, cardTheme: fixed.theme, plugins: [fixed.plugin] };
+    });
+    const scene = await render(<App />);
+    await selectTheme(scene, 'source', 'office');
+    expect(scene.getByTestId('test-theme-scheme').props.accessibilityValue).toEqual({ text: 'System' });
+    expect(scene.getByTestId('test-theme-origin')).toHaveTextContent('Office host');
+    await fireEvent.press(scene.getByTestId('test-theme-scheme'));
+    expect(listeners.size).toBe(1);
+    await act(async () => {
+      cardTheme.snapshot = undefined;
+      cardTheme.revision++;
+      listeners.forEach((notify) => notify());
+    });
+    expect(scene.getByTestId('test-theme-scheme').props.accessibilityValue).toEqual({ text: 'Colorful' });
+    expect(scene.queryByTestId('test-theme-scheme-menu')).toBeNull();
+    expect(scene.getByTestId('test-theme-origin')).toHaveTextContent('Simulated');
+    expect(themes.at(-1).tokens.color.surfaceNeutralNearer.rest).toBe('#fcfcfc');
+    await act(async () => {
+      cardTheme.snapshot = card.theme.snapshot;
+      cardTheme.revision++;
+      listeners.forEach((notify) => notify());
+    });
+    expect(scene.getByTestId('test-theme-scheme').props.accessibilityValue).toEqual({ text: 'Colorful' });
+    await scene.unmount();
+    expect(listeners.size).toBe(0);
   });
 
   it.each([

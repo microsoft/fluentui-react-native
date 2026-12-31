@@ -4,7 +4,15 @@ import type { ResolvedThemeAppearance } from '../types/appearance.types';
 import type { ThemeState } from '../flex/themeState.types';
 import type { Theme } from '../fluent/types/Theme.types';
 import type { ThemePlugin } from './themePlugins';
-import type { FlexThemeSource, ThemeSource } from './themeSource';
+import type { FlexThemeSource, OfficeThemeSnapshot, OfficeThemeSource, ThemeSource } from './themeSource';
+
+export function getOfficeSnapshot(source: OfficeThemeSource): OfficeThemeSnapshot {
+  const snapshot = source.snapshot;
+  if (!snapshot) {
+    throw new Error('The Office host no longer provides the selected palette.');
+  }
+  return snapshot;
+}
 
 /**
  * Values derived from one source revision and one resolved appearance.

@@ -4,7 +4,8 @@ import type { FlexTokens } from '../flex/tokens.types';
 import type { PartialTheme, Theme } from '../fluent/types/Theme.types';
 import type { NormalizedThemeAppearance } from '../types/appearance.types';
 import type { SurfaceDefaults } from '../types/surface.types';
-import type { LegacyThemeSource } from './themeSource';
+import type { OfficePaletteName } from '../interop/office/officePalettes';
+import type { LegacyThemeSource, OfficeThemeSnapshot } from './themeSource';
 
 export interface ToFlexAdapter<Binding = unknown> {
   readonly from: NonNullable<LegacyThemeSource['family']>;
@@ -19,14 +20,31 @@ export interface ToFluentAdapter {
   readonly convert: (tokens: FlexTokens, appearance: Readonly<NormalizedThemeAppearance>, fallback?: Theme | PartialTheme) => Theme;
 }
 
-/** A pure conversion, invoked only when a hook requests the other model. */
-export type ThemePlugin = ToFlexAdapter | ToFluentAdapter;
+export interface OfficeToFlexAdapter {
+  readonly input: 'office';
+  readonly from: 'office';
+  readonly to: 'flex';
+  readonly defaultSurfaces?: SurfaceDefaults<OfficePaletteName>;
+  readonly convert: (snapshot: OfficeThemeSnapshot, appearance: Readonly<NormalizedThemeAppearance>) => FlexTokens;
+}
 
-// Each family has exactly one cross-model destination.
+export interface OfficeToFluentAdapter {
+  readonly input: 'office';
+  readonly from: 'office';
+  readonly to: 'fluent';
+  readonly convert: (snapshot: OfficeThemeSnapshot, appearance: Readonly<NormalizedThemeAppearance>) => Theme;
+}
+
+/** A pure conversion, invoked only when a hook requests a different model. */
+export type ThemePlugin = ToFlexAdapter | ToFluentAdapter | OfficeToFlexAdapter | OfficeToFluentAdapter;
+
 export interface ThemePlugins {
   flex?: ToFluentAdapter;
   fluent?: ToFlexAdapter;
+  /** A legacy ThemeReference with Office family still supplies a finished Fluent Theme. */
   office?: ToFlexAdapter;
+  officeToFlex?: OfficeToFlexAdapter;
+  officeToFluent?: OfficeToFluentAdapter;
 }
 
 const emptyPlugins: ThemePlugins = {};
@@ -42,14 +60,23 @@ export function useThemePlugins(plugins?: readonly ThemePlugin[]): Readonly<Them
       return emptyPlugins;
     }
     const local: ThemePlugins = {};
-    for (const plugin of plugins) {
-      if (local[plugin.from]) {
+    function register<Key extends keyof ThemePlugins>(key: Key, plugin: ThemePlugins[Key]) {
+      if (local[key]) {
         throw new Error(`Duplicate theme plugin for ${plugin.from} to ${plugin.to}.`);
       }
-      if (plugin.to === 'flex') {
-        local[plugin.from] = plugin;
+      local[key] = plugin;
+    }
+    for (const plugin of plugins) {
+      if ('input' in plugin) {
+        if (plugin.to === 'flex') {
+          register('officeToFlex', plugin);
+        } else {
+          register('officeToFluent', plugin);
+        }
+      } else if (plugin.to === 'flex') {
+        register(plugin.from, plugin);
       } else {
-        local.flex = plugin;
+        register('flex', plugin);
       }
     }
     return { ...parent, ...local };

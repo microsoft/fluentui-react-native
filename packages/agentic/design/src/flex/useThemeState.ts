@@ -11,7 +11,7 @@ import type { ThemeState } from './themeState.types';
 export type ThemeStyleSheet = Record<string, ViewStyle | TextStyle | ImageStyle>;
 
 /**
- * Access the current theme state. Fluent sources require the fluentToFlex plugin.
+ * Access the current theme state. Fluent and raw Office sources need their corresponding to-Flex adapters.
  * Consumers sharing a source, revision, resolved appearance and adapter share one state and style registry.
  *
  * @returns The current theme state, including flex tokens, high contrast mode status, and shared theme style sheets.

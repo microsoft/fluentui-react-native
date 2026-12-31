@@ -35,5 +35,13 @@ export { RootContext, useRootSettings } from './rootContext';
 export { RootInputBoundary } from './RootInputBoundary';
 export { useRootInputModality } from './useRootInputModality';
 export type { InputModality, RootSettings } from './rootContext';
-export type { FlexThemeSource, LegacyThemeSource, ThemeSource, ThemeSourceBase, ThemeSourceFamily } from './themeSource';
-export type { ThemePlugin, ToFlexAdapter, ToFluentAdapter } from './themePlugins';
+export type {
+  FlexThemeSource,
+  LegacyThemeSource,
+  OfficeThemeSnapshot,
+  OfficeThemeSource,
+  ThemeSource,
+  ThemeSourceBase,
+  ThemeSourceFamily,
+} from './themeSource';
+export type { OfficeToFlexAdapter, OfficeToFluentAdapter, ThemePlugin, ToFlexAdapter, ToFluentAdapter } from './themePlugins';

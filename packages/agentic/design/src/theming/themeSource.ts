@@ -2,6 +2,9 @@ import type { FlexTokens } from '../flex/tokens.types';
 import type { ResolvedThemeAppearance, ThemeAppearanceOptions, ThemeAppearanceSource } from '../types/appearance.types';
 import type { PartialTheme, Theme } from '../fluent/types/Theme.types';
 import type { ComponentTokenLayer } from '../styling/componentTokens.types';
+import type { OfficePaletteColors } from '../fluent/types/officePalette.types';
+import type { OfficeThemeConstants } from '../interop/fluent/partialFluentThemeFromOfficePalette';
+import type { OfficePaletteName, OfficeThemeName } from '../interop/office/officePalettes';
 
 export type OnThemeChange = () => void;
 
@@ -31,13 +34,30 @@ export interface FlexThemeSource extends ThemeSourceBase {
   resolveLegacyFallback?(appearance: ResolvedThemeAppearance): Theme | PartialTheme | undefined;
 }
 
-export type ThemeSource = LegacyThemeSource | FlexThemeSource;
+export interface OfficeThemeSnapshot {
+  readonly origin: 'native' | 'fixture';
+  readonly themeName: OfficeThemeName;
+  readonly paletteName: OfficePaletteName;
+  readonly palette: Readonly<OfficePaletteColors>;
+  readonly constants: OfficeThemeConstants;
+}
+
+/** Unlike a legacy Office ThemeReference, this source has not been projected into either model. */
+export interface OfficeThemeSource extends ThemeSourceBase {
+  readonly kind: 'office';
+  readonly family: 'office';
+  /** Unavailable when a previously valid host can no longer supply the region. */
+  readonly snapshot: OfficeThemeSnapshot | undefined;
+}
+
+export type ThemeSource = LegacyThemeSource | FlexThemeSource | OfficeThemeSource;
 
 export function isThemeSource(value: unknown): value is ThemeSource {
   return (
     typeof value === 'object' &&
     value !== null &&
-    ((value as { kind?: unknown }).kind === 'legacy' || (value as { kind?: unknown }).kind === 'flex')
+    'kind' in value &&
+    (value.kind === 'legacy' || value.kind === 'flex' || value.kind === 'office')
   );
 }
 

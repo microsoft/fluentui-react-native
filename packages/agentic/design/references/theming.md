@@ -21,10 +21,11 @@ performs a conversion.
 
 ## Authoring models
 
-| Source               | Kind     | Resolves                                        | Import from                                                                                      |
-| -------------------- | -------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `FlexThemeReference` | `flex`   | One `FlexTokens` object per resolved appearance | `@fluentui-react-native/design`                                                                  |
-| `ThemeReference`     | `legacy` | One legacy `Theme` per resolved appearance      | `@fluentui-react-native/design/theming` or `@fluentui-react-native/design/theming/legacy-source` |
+| Source                       | Kind     | Resolves                                        | Import from                                                                                      |
+| ---------------------------- | -------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `FlexThemeReference`         | `flex`   | One `FlexTokens` object per resolved appearance | `@fluentui-react-native/design`                                                                  |
+| `ThemeReference`             | `legacy` | One legacy `Theme` per resolved appearance      | `@fluentui-react-native/design/theming` or `@fluentui-react-native/design/theming/legacy-source` |
+| `tryCreateOfficeThemeSource` | `office` | A live regional palette, converted on demand    | `@fluentui-react-native/design/interop`                                                          |
 
 `FlexThemeReference` accepts `base`, `appearance`, `fallbackAppearance`, `appearanceSource`, `legacyFallback`, and `componentTokens`
 options followed by recipes. It merges the design package's x3 default Flex token description for the resolved
@@ -85,7 +86,7 @@ otherwise compares the parent's revision when it resolves.
 It subscribes to the source revision and the selected appearance source and publishes metadata, not converted models:
 
 - for a legacy source, it resolves the authored `Theme` and publishes it to the raw `ThemeContext`;
-- for a Flex source, it publishes `undefined` to the raw context and resolves neither model.
+- for Flex and raw Office sources, it publishes `undefined` to the raw context and resolves neither model.
 
 A `ThemeProvider` does not inherit a parent's source or appearance requests. It does inherit plugins. Each axis
 resolves from the provider prop, then the source option, then the selected appearance source, then the fallback
@@ -145,16 +146,53 @@ module or subscribe to host changes:
   Pass `undefined` for a missing palette to keep typography and ramps without overriding colors. This step
   does not apply the regional aliases. `win32-theme` applies those last only when `paletteName` was explicit.
 
-`ThemeSourceFamily` identifies origin (`flex`, `fluent`, or `office`), not the existing `kind` discriminator
-(`flex` or `legacy`). `ThemeReference` inherits `family` from its base reference and defaults to `fluent`.
-`createOfficeTheme` sets `office` but still resolves a Fluent `Theme`. An exact custom Office-to-Flex plugin
-takes precedence over a registered `fluentToFlex`, which otherwise projects that final theme. There is no built-in
-Office-specific adapter. Passing just `.theme` through raw context loses the reference's family and defaults to Fluent.
+`ThemeSourceFamily` identifies origin (`flex`, `fluent`, or `office`), not the `kind` discriminator
+(`flex`, `legacy`, or `office`). `ThemeReference` inherits `family` from its base reference and defaults to `fluent`.
+Win32's `createOfficeTheme` sets `family: 'office'` but remains `kind: 'legacy'` and resolves a Fluent `Theme`.
+An unmarked custom Office-to-Flex plugin takes precedence over a registered `fluentToFlex` for that legacy source.
+Passing just `.theme` through raw context loses the reference's family and defaults to Fluent.
 
 Custom `ThemePlugin` objects implement `ToFlexAdapter` or `ToFluentAdapter` from the package root. Supply `from`,
 `to`, and a pure synchronous `convert` function. Its inputs are the authored model, normalized appearance, and
 (for Flex to Fluent) optional legacy fallback. Reuse the same plugin object for the same conversion and replace
 it rather than mutating it when behavior changes.
+
+### Office sources
+
+```tsx
+import { ThemeProvider } from '@fluentui-react-native/design';
+import { officeToFlex, officeToFluent, tryCreateOfficeThemeSource } from '@fluentui-react-native/design/interop';
+
+const plugins = [officeToFlex, officeToFluent];
+// Create once in the host, not on every render.
+const pane = tryCreateOfficeThemeSource({ surface: 'pane' });
+const content = pane ? (
+  <ThemeProvider theme={pane} plugins={plugins}>
+    <Inspector />
+  </ThemeProvider>
+) : (
+  <Unavailable />
+);
+```
+
+`tryCreateOfficeThemeSource(request, { surfaceOverrides })` reads a region from the Win32 `Theming` module.
+An invalid request is a caller error. Unsupported platforms, an absent module, unsupported theme names or
+unreadable host data return `undefined`. Creating a source does not subscribe. Mounted regions share the host
+listener. Changes invalidate the snapshot and style registry even when the color scheme is unchanged.
+`snapshot` becomes `undefined` on loss of the region. Observe the source revision to switch away before reading
+an unavailable palette; an unguarded conversion throws rather than serving stale data.
+
+A raw `OfficeThemeSource` requires a dedicated route for each requested output. `OfficeToFluentAdapter` and
+`OfficeToFlexAdapter` specify `input: 'office'` as well as `from: 'office'`. They receive a snapshot, not a
+legacy `Theme`. Either route works alone. `officeToFlex.defaultSurfaces` is the shared mapping below.
+The default Flex conversion calls the Fluent projection internally, then `flexTokensFromFluentTheme`. It does
+not look up or invoke a separately registered Fluent plugin. The direct helpers `fluentThemeFromOfficeTheme`
+and `flexTokensFromOfficeTheme` accept only native snapshots and a resolved appearance.
+
+Host scheme and contrast fields take precedence when available. Otherwise `Colorful` is light, `Black`
+and `DarkGray` are dark with distinct alias sets, and `HighContrast` uses system colors. As in the Win32
+recipe, generated aliases and app branding precede the regional overlay. High contrast skips the branding and
+regional alias overrides. `fluentBrandAliasesFromOffice` and `fluentTypographyFromOffice` are shared with Win32.
 
 ### Office surfaces
 
@@ -215,6 +253,7 @@ live appearance updates.
 | ------------- | ---------------------------------- | --------------------------------- | ---------------------------- |
 | Legacy        | Resolves the authored `Theme` only | Requires `fluentToFlex`           | Returns the authored `Theme` |
 | Flex          | Resolves neither model             | Resolves the authored Flex tokens | Requires `flexToFluent`      |
+| Raw Office    | Resolves neither model             | Requires `officeToFlex`           | Requires `officeToFluent`    |
 
 Caches are external `WeakMap`s keyed by source, revision, and resolved appearance; conversions additionally key
 by the selected plugin object, not the registration array. Author-owned objects are never mutated.

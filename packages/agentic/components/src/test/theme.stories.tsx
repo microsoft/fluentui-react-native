@@ -1,7 +1,10 @@
-import { useId, useState } from 'react';
+import { useContext, useId, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react-native';
-import { useThemeState } from '@fluentui-react-native/design';
+import { ThemeProvider, useThemeState } from '@fluentui-react-native/design';
+import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
+import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
+import { OfficeStoryThemeContext } from './ThemePicker';
 import {
   Accordion,
   Avatar,
@@ -474,8 +477,25 @@ function Variations() {
   );
 }
 
+function OfficeRegion({ card = false }: { card?: boolean }) {
+  const office = useContext(OfficeStoryThemeContext);
+  const { tokens } = useThemeState();
+  const snapshot = (card ? office.cardTheme : office.theme).snapshot;
+  const backgroundColor = tokens.color.surfaceNeutralNearer.rest;
+  const label = `${snapshot.themeName} ${snapshot.paletteName} ${String(backgroundColor)}`;
+  return (
+    <View style={{ backgroundColor }}>
+      <View accessible accessibilityRole="text" accessibilityLabel={label} testID={card ? 'office-card' : 'office-pane'}>
+        <Text accessible={false}>{label}</Text>
+      </View>
+      <Variations />
+    </View>
+  );
+}
+
 function ThemeOverview() {
   const { tokens } = useThemeState();
+  const office = useContext(OfficeStoryThemeContext);
   const [cardState, setCardState] = useState('default');
   const overview = (
     <View style={styles.overview}>
@@ -492,7 +512,7 @@ function ThemeOverview() {
       />
       <View style={styles.columns}>
         <View style={[styles.column, { borderWidth: tokens.strokeWidth.thin, borderColor: 'transparent' }]}>
-          <Variations />
+          {office ? <OfficeRegion /> : <Variations />}
         </View>
         <Card
           style={styles.column}
@@ -501,7 +521,15 @@ function ThemeOverview() {
           selected={cardState === 'selected'}
           disabled={cardState === 'disabled'}
           onPress={() => setCardState(cardState === 'selected' ? 'default' : 'selected')}
-          content={{ children: <Variations /> }}
+          content={{
+            children: office ? (
+              <ThemeProvider theme={office.cardTheme}>
+                <OfficeRegion card />
+              </ThemeProvider>
+            ) : (
+              <Variations />
+            ),
+          }}
         />
       </View>
     </View>
@@ -530,4 +558,27 @@ const styles = StyleSheet.create({
   scrollbar: { height: 36 },
 });
 
-export const Overview: StoryObj = { render: () => <ThemeOverview /> };
+export const Overview: WdioStory<StoryObj> = {
+  render: () => <ThemeOverview />,
+  wdio: [
+    desktopIt('compares Office pane and card colors', { requires: ['click'] }, async ({ browser, expect }) => {
+      const select = async (axis: string, value: string) => {
+        await (await browser.$(`~agentic-storybook-theme-${axis}`)).click();
+        const option = await browser.$(`~agentic-storybook-theme-${axis}-${value}`);
+        await option.waitForDisplayed();
+        await option.click();
+      };
+      try {
+        await select('source', 'office');
+        await (await browser.$('~office-pane')).waitForDisplayed();
+        await select('scheme', 'DarkGray');
+        await expect(await browser.$('~office-pane')).toHaveText('DarkGray TaskPane_FluentSV #525252');
+        await expect(await browser.$('~office-card')).toHaveText('DarkGray TaskPaneCard_FluentSV #424242');
+      } finally {
+        // Office has its own scheme; switching back restores all three Flex axes.
+        await select('source', 'flex');
+        await (await browser.$('~agentic-storybook-theme-tone')).waitForDisplayed();
+      }
+    }),
+  ],
+};

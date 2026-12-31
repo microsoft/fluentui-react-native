@@ -49,7 +49,13 @@
       ],
       "forbiddenInputPatterns": ["/design/src/deprecated/", "/design/src/test/", "/color-lib/compositing."],
       "requiredInputPatterns": ["/design/src/fluent/themeReference."],
-      "forbiddenOutputPatterns": ["/design/src/flex/flexThemeReference.", "/design/src/interop/fluent/", "/design/src/fluent/defaults/"],
+      "forbiddenOutputPatterns": [
+        "/design/src/flex/flexThemeReference.",
+        "/design/src/interop/fluent/",
+        "/design/src/interop/office/",
+        "/design/src/interop/flex/officeToFlex.",
+        "/design/src/fluent/defaults/"
+      ],
       "requiredOutputPatterns": [
         "/color-lib/interaction.",
         "/design/src/flex/colors/interactionPolicy.",
@@ -79,7 +85,12 @@
         }
       ],
       "forbiddenInputPatterns": ["/design/src/deprecated/", "/design/src/test/"],
-      "forbiddenOutputPatterns": ["/design/src/interop/flex/", "FromOfficePalette."],
+      "forbiddenOutputPatterns": [
+        "/design/src/interop/flex/",
+        "/design/src/interop/office/",
+        "FromOfficePalette.",
+        "fluentThemeFromOfficeTheme."
+      ],
       "requiredOutputPatterns": [
         "/design/src/interop/fluent/flexToFluent.",
         "/design/src/interop/fluent/fluentThemeFromFlexTokens.",
@@ -104,6 +115,31 @@
         "/design/src/interop/fluent/fluentPaletteFromOfficePalette.",
         "/design/src/interop/fluent/fluentAliasesFromOfficePalette.",
         "/design/src/interop/fluent/partialFluentThemeFromOfficePalette."
+      ]
+    },
+    {
+      "name": "design-office-to-fluent",
+      "module": "@fluentui-react-native/design/interop",
+      "exports": ["tryCreateOfficeThemeSource", "officeToFluent"],
+      "forbiddenInputPatterns": ["/design/src/deprecated/", "/design/src/test/"],
+      "forbiddenOutputPatterns": ["/design/src/interop/flex/", "/design/src/interop/fluent/fluentThemeFromFlexTokens.", "/color-lib/"],
+      "requiredOutputPatterns": [
+        "/design/src/interop/office/officeThemeSource.",
+        "/design/src/interop/fluent/fluentThemeFromOfficeTheme.",
+        "/design/src/fluent/defaults/fluentTokens.generated.office."
+      ]
+    },
+    {
+      "name": "design-office-to-flex",
+      "module": "@fluentui-react-native/design/interop",
+      "exports": ["tryCreateOfficeThemeSource", "officeToFlex"],
+      "forbiddenInputPatterns": ["/design/src/deprecated/", "/design/src/test/"],
+      "forbiddenOutputPatterns": ["/design/src/interop/fluent/fluentThemeFromFlexTokens.", "/design/src/flex/defaults/", "/color-lib/"],
+      "requiredOutputPatterns": [
+        "/design/src/interop/office/officeThemeSource.",
+        "/design/src/interop/flex/officeToFlex.",
+        "/design/src/interop/flex/flexTokensFromFluentTheme.",
+        "/design/src/interop/fluent/fluentThemeFromOfficeTheme."
       ]
     },
     {

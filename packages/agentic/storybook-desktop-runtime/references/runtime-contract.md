@@ -57,7 +57,7 @@ the macOS viewport does not wrap Windows stories or nest their scrollers.
 One Flex `ThemedRoot` covers the app, toolbar, and chrome, so the Storybook
 chrome and story canvas always use the Flex theme. The root registers `fluentToFlex`
 and `flexToFluent` from `@fluentui-react-native/design/interop` so stories can
-use either model under either toolbar selection. Story content receives the
+use either model under Flex or Fluent. Story content receives the
 selected theme through a nested `ThemeProvider` that adds no view and shares the
 root's input modality. Theme changes update the preview and chrome without
 replacing the Storybook instance. macOS and Windows keep upstream LiteUI; Win32
@@ -73,17 +73,20 @@ story argument, driver capability or editable manifest field.
 
 `ThemePicker` and `useThemePicker` from `@fluentui-react-native/components/test` supply the toolbar and its
 selection state. The runtime maps the source to a theme reference, registers the adapters, and maps Flex tokens
-to Storybook chrome colors. The toolbar selects four axes from inline dropdown menus:
+to Storybook chrome colors. The toolbar shows the applicable axes for each source:
 
-| Axis     | Test-ID segment | Values                                                                                                  |
-| -------- | --------------- | ------------------------------------------------------------------------------------------------------- |
-| Theme    | `source`        | Story theme: `flex` (the design package's Flex defaults) or `fluent` (the legacy default theme)         |
-| Scheme   | `scheme`        | `light`, `dark`, or `system`, which follows the platform appearance                                     |
-| Contrast | `contrast`      | `standard` or `highContrast`                                                                            |
-| Tone     | `tone`          | `cool` or `warm`; Flex only, so it is disabled and reports `cool` for the Fluent theme, chrome included |
+| Axis     | Test-ID segment | Values                                                                                                      |
+| -------- | --------------- | ----------------------------------------------------------------------------------------------------------- |
+| Theme    | `source`        | `flex`, `fluent` or the optional `office` source                                                            |
+| Scheme   | `scheme`        | Flex/Fluent: `light`, `dark`, `system`. Office: `Colorful`, `Black`, `DarkGray` and `system` when available |
+| Contrast | `contrast`      | `standard` or `highContrast` on Flex and Fluent only                                                        |
+| Tone     | `tone`          | `cool` or `warm` on Flex only                                                                               |
 
 The chrome and story themes receive the selection as one structured appearance
-request, so a selection never constructs a new theme reference. The default,
+request. Office story content uses the injected pane and card sources and their plugins, not the chrome's
+Flex tokens. System follows the Office host; losing either region switches to a visibly simulated Colorful
+preview. Named previews never change the host. Flex tone and the non-Office scheme and contrast are remembered.
+The default,
 Flex, light, standard, and cool, does not depend on the host appearance. The
 toolbar is `<prefix>-theme-toolbar`; each axis trigger is a combobox with test
 ID `<prefix>-theme-<segment>` that reports its value and expanded state; its

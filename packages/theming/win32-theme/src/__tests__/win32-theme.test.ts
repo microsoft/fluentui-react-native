@@ -3,9 +3,11 @@ import { PlatformColor } from 'react-native';
 import {
   fluentAliasesFromOfficePalette,
   fluentPaletteFromOfficePalette,
+  flexTokensFromFluentTheme,
   partialFluentThemeFromOfficePalette,
 } from '@fluentui-react-native/design/interop';
-import { createFakeOfficeThemingModule } from '@fluentui-react-native/design/testing';
+import { createFakeOfficeThemingModule, testOfficeToFlex, testOfficeToFluent } from '@fluentui-react-native/design/testing';
+import { resolveThemeAppearance } from '@fluentui-react-native/design';
 
 import { createBrandedThemeWithAlias, getCurrentBrandAliasTokens } from '../createBrandedThemeWithAlias';
 import { createFontAliasTokens } from '../createFontAliasTokens';
@@ -13,7 +15,7 @@ import { createOfficeColorAliasTokens, createOfficeShadowAliasTokens } from '../
 import { createOfficeTheme } from '../createOfficeTheme';
 import { createPartialOfficeTheme, paletteFromOfficeColors } from '../index';
 import { win32Typography } from '../getThemeTypography';
-import { setCurrentHostThemeSetting } from '../NativeModule/hostThemeSetting';
+import { getCurrentHostThemeState, setCurrentHostThemeSetting, setCurrentHostThemeState } from '../NativeModule/hostThemeSetting';
 import { fallbackGetPalette, fallbackOfficeModule, getThemingModule } from '../NativeModule/index';
 
 const officeThemes = ['White', 'Colorful', 'DarkGray', 'Black', 'HighContrast'];
@@ -77,6 +79,38 @@ it('applies regional aliases only for an explicit palette, even for WhiteColors'
   expect(implicit.host.palette).toEqual(explicit.host.palette);
   expect(implicit.colors.neutralForeground1).not.toBe(explicit.host.palette.Text);
   expect(explicit.colors.neutralForeground1).toBe(explicit.host.palette.Text);
+});
+
+it.each(['Colorful', 'DarkGray', 'Black'] as const)('matches the full legacy %s recipe and its Flex projection', (mode) => {
+  const flex = testOfficeToFlex({ mode, request: { surface: 'pane', card: true } });
+  const fluent = testOfficeToFluent({ theme: flex.theme });
+  const { snapshot, appearanceSource } = flex.theme;
+  const appearance = resolveThemeAppearance(undefined, appearanceSource.getSnapshot()).resolved;
+  const previous = getCurrentHostThemeState();
+  const [module] = getThemingModule();
+  const constants = module.getConstants();
+  const palette = { ...fallbackGetPalette(), ...snapshot.palette };
+  const getPalette = jest.spyOn(module, 'getPalette').mockReturnValue(palette);
+  const getConstants = jest.spyOn(module, 'getConstants').mockReturnValue({
+    ...constants,
+    ramps: { ...constants.ramps, App: [...snapshot.constants.ramps.App] },
+    rampNames: { ...constants.rampNames, App: [...snapshot.constants.rampNames.App] },
+    fluentTypography: snapshot.constants.fluentTypography,
+  });
+  try {
+    setCurrentHostThemeSetting(mode);
+    const legacy = createOfficeTheme({ paletteName: snapshot.paletteName }).resolveTheme(appearance);
+    const projected = fluent.plugin.convert(snapshot, appearance);
+    // The fixture intentionally omits old Android swatches and the three non-app ramps.
+    expect(legacy.host.palette).toMatchObject(projected.host.palette);
+    expect(legacy.host.colors).toMatchObject(projected.host.colors);
+    expect(projected).toEqual({ ...legacy, host: { ...projected.host, appearance: legacy.host.appearance } });
+    expect(flex.plugin.convert(snapshot, appearance)).toEqual(flexTokensFromFluentTheme(legacy, appearance));
+  } finally {
+    getPalette.mockRestore();
+    getConstants.mockRestore();
+    setCurrentHostThemeState(previous);
+  }
 });
 
 it('createFontAliasTokens test', () => {

@@ -52,7 +52,7 @@ const platformPaths: Record<string, PlatformData> = {
       hcDark: '@fluentui-react-native/design-tokens-win32/hc/',
     },
     mapper: 'mapPipelineToTheme.ts',
-    filename: 'fluentTokens.generated.ts',
+    filename: 'fluentTokens.generated.office.ts',
   },
   macos: {
     paths: {
@@ -360,6 +360,68 @@ function nameValue(value: unknown, valuePath: ValuePath): string | undefined {
   return typeof value === 'string' && valuePath[valuePath.length - 1] === 'weight' ? `fontWeight${value}` : undefined;
 }
 
+function generateOfficeTokens(highContrast: Record<string, string>) {
+  // Keep PlatformColor out of the data-only Office module used by non-native test consumers.
+  const fallback = new GeneratedFile(path.join(__dirname, '../src/fluent/defaults/fluentTokens.generated.ts'));
+  const hcPool = new ValuePool();
+  hcPool.declare(
+    'hcDarkAliasColors',
+    toCodeValues(highContrast, new Set(), (name) => name),
+    { type: 'Required<AliasColorTokens>' },
+  );
+  fallback.add(
+    "import { PlatformColor } from 'react-native';\n",
+    "import type { AliasColorTokens } from '../types/Color.types';\n\n",
+    'export {\n',
+    ...appearances
+      .filter((appearance) => !appearance.startsWith('hc'))
+      .map((appearance) => `  ${appearance}AliasColors,\n  ${appearance}Shadows,\n`),
+    "  hcLightShadows,\n  hcDarkShadows,\n  fontAliasTokens,\n} from './fluentTokens.generated.office';\n\n",
+    hcPool,
+    '\nexport const hcLightAliasColors: Required<AliasColorTokens> = hcDarkAliasColors;\n',
+  );
+  fallback.commit();
+
+  const roles = Object.fromEntries(
+    Object.entries(highContrast).map(([key, value]) => {
+      const match = platformColorPattern.exec(value);
+      return [key, match ? match[1] : value];
+    }),
+  );
+  const fixtures = new GeneratedFile(path.join(__dirname, '../src/test/fixtures/office/contrastRoles.generated.ts'));
+  const rolePool = new ValuePool();
+  rolePool.declare('contrastRoles', roles, { type: 'Record<keyof AliasColorTokens, string>' });
+  fixtures.add("import type { AliasColorTokens } from '../../../fluent/types/Color.types';\n", '\n', rolePool);
+  fixtures.commit();
+
+  const { color } = require('@fluentui-react-native/design-tokens-win32/colorful/tokens-global.json');
+  const ramps = Object.fromEntries(
+    ['brand', 'word', 'excel', 'office', 'oneNote', 'outlook', 'powerPoint'].map((app) => [
+      app,
+      Object.fromEntries(['primary', 'shade10', 'shade20', 'shade30', 'tint10', 'tint30', 'tint40'].map((key) => [key, color[app][key]])),
+    ]),
+  );
+  const brands = new GeneratedFile(path.join(__dirname, '../src/interop/fluent/officeBrands.generated.ts'));
+  const brandPool = new ValuePool();
+  brandPool.declare('officeBrands', ramps);
+  const { mapPipelineToTheme } = require('../src/deprecated/mapPipelineToTheme.ts');
+  const mapped = mapPipelineToTheme(readAliases(platformPaths.win32, 'light'));
+  // Only keys emitted by the legacy recipe override the base theme, including explicit undefined values.
+  const keyList = { type: 'readonly (keyof AliasColorTokens)[]' };
+  brandPool.declare(
+    'inheritedOfficeAliases',
+    Object.keys(highContrast).filter((key) => !(key in mapped)),
+    keyList,
+  );
+  brandPool.declare(
+    'unsetOfficeAliases',
+    Object.keys(mapped).filter((key) => mapped[key] === undefined),
+    keyList,
+  );
+  brands.add("import type { AliasColorTokens } from '../../fluent/types/Color.types';\n\n", brandPool);
+  brands.commit();
+}
+
 function generatePlatformFluentTokens(
   platformData: PlatformData,
   colorKeys: Set<ColorKey>,
@@ -396,6 +458,12 @@ function generatePlatformFluentTokens(
     const native = mapColors(readAliases(platformData, appearance), platformData.mapper, colorKeys);
     const scheme = appearanceScheme(platformData, appearance);
     const colors = completeColors(native, fallbackColors[scheme], colorKeys);
+    if (platformData === platformPaths.win32 && appearance.startsWith('hc')) {
+      if (appearance === 'hcDark') {
+        generateOfficeTokens(colors);
+      }
+      continue;
+    }
     pool.declare(`${appearance}AliasColors`, toCodeValues(colors, platformColors, platformData.platformColorName ?? ((name) => name)), {
       type: 'Required<AliasColorTokens>',
     });

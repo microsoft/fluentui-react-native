@@ -42,8 +42,10 @@ output; the dynamic `flexTheme` scenario requires both palettes. The Flex theme 
 the projection, the Fluent theme selection, and the generated Fluent tokens it projects onto. Every scenario also
 requires a module it is expected to load, so a moved file cannot make a forbidden pattern pass vacuously.
 
-`./interop` also exports `FluentThemeFromFlexTokensOptions`, `FlatFlexTokens`, `OfficeThemeConstants`, the
+`./interop` also exports `FluentThemeFromFlexTokensOptions`, `FlatFlexTokens`, `OfficeThemeConstants`,
+`tryCreateOfficeThemeSource`, `officeToFlex`, `officeToFluent`, the [direct Office helpers](theming.md#office-sources), the
 [Office surface mappings](theming.md#office-surfaces) and the deprecated `flexTokensFromTheme` alias.
+`OfficeThemeSource`, `OfficeThemeSnapshot` and the two Office adapter types are available from the root and `./theming`.
 `OfficePalette` and `OfficePaletteColors` are types in `./theming`. Only `./testing` includes fixed Office
 palette values or the fake module.
 
@@ -51,6 +53,8 @@ The root and `theming` import neither converter. Use named imports from `@fluent
 and follow the [migration instructions](theming.md#interop-plugins). The two mixed-model scenarios import their
 adapter from the same subpath and check that tree shaking retains the requested conversion but not the opposite one
 or the Office helpers.
+The two Office conversion scenarios pin the generated Win32 token data, keep test and deprecated data out,
+and verify that only the Flex route retains the forward adapter.
 Bundlers without tree shaking may include both directions when importing `interop`.
 
 The package specifiers above are the supported import surface. Source and build paths such as `src/fluent/...` or

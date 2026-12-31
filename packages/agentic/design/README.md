@@ -49,6 +49,14 @@ export const App = () => (
 `flexTokensFromFluentTheme` or `fluentThemeFromFlexTokens` from `@fluentui-react-native/design/interop`, not the root. See the
 [interop rules](references/theming.md#interop-plugins) for nesting, custom adapters, and Office sources.
 
+### Live Office themes
+
+In an Office Win32 host, call `tryCreateOfficeThemeSource({ surface: 'pane' })` from
+`@fluentui-react-native/design/interop`. Check the result before mounting the provider. Register `officeToFlex`
+for `useThemeState`, `officeToFluent` for `useTheme`, or both. The source never falls back to a fake palette.
+See [Office sources](references/theming.md#office-sources) for availability and [test previews](references/testing.md#office-palette-fixtures)
+for deterministic alternatives.
+
 ### Ready-made themes
 
 Fluent's own light, dark, and high-contrast themes ship in the `themes` entry point, and `fluentTheme` follows the

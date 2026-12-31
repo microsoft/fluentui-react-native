@@ -16,7 +16,7 @@ owner_paths:
 | `src/interop/`         | The `interop` entry point, with plugins and conversion helpers grouped by destination                       |
 | `src/interop/flex/`    | The engine-free Fluent-to-Flex adapter and its Fluent-native fallbacks                                      |
 | `src/interop/fluent/`  | The Flex-to-Fluent projection and Office palette, alias, and partial theme helpers                          |
-| `src/interop/office/`  | Office palette names, surface defaults and per-theme overrides; no test values or native module access      |
+| `src/interop/office/`  | Office palette requests, surface defaults, host snapshots and opt-in Win32 native reader; no test values    |
 | `src/flex/`            | Flex token and theme state types, `FlexThemeReference`, `useThemeState`, layered shadows, and styles        |
 | `src/flex/defaults/`   | The generated x3 cool and warm defaults and their parity tests; see `tokens.md`                             |
 | `src/flex/colors/`     | Authored color normalization, the resolved color envelope, token classification, and the interaction policy |

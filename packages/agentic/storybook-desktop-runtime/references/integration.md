@@ -14,6 +14,11 @@ peer-free. Consumers use the runtime app and preview factories through the
 Storybook integration; do not recreate app identity, native test IDs, or
 generated runtime config in the consumer.
 
+`createDesktopStorybookApp` accepts an optional `createOfficeTheme(mode)` factory. Return the pane `theme`,
+`cardTheme` and both Office `plugins`. Return `undefined` for unavailable `system`. Provide `Colorful`, `Black`
+and `DarkGray` from the consuming test app; the runtime never imports `design/testing`. Omit this option to
+keep the two-source picker.
+
 The package exposes its native entry and `./metro` config. The Metro config
 may generate a runtime data module when loaded. Use the owning app's declared scripts and
 do not import this config as a supposedly side-effect-free inspection step.
