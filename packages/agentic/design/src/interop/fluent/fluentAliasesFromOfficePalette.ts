@@ -1,8 +1,8 @@
 import type { AliasColorTokens } from '../../fluent/types/Color.types';
-import type { OfficePalette } from '../../fluent/types/palette.types';
+import type { OfficePaletteColors } from '../../fluent/types/officePalette.types';
 
 /** Override Fluent 2 aliases for an explicit Office region, preserving system colors in high contrast. */
-export function fluentAliasesFromOfficePalette(palette: OfficePalette, isHighContrast: boolean): Partial<AliasColorTokens> {
+export function fluentAliasesFromOfficePalette(palette: OfficePaletteColors, isHighContrast: boolean): Partial<AliasColorTokens> {
   // Workaround for getting checkmark to have correct color in HC
   // while native code doesn't support PlatformColor
   if (isHighContrast) {

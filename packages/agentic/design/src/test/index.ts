@@ -13,3 +13,6 @@ export { MODE_SURFACE, WCAG } from './color-validation/constants';
 export { PAIRINGS } from './color-validation/pairings';
 export { getContrastFailures, getUnresolvableContrastPairs, validateContrastPairs } from './color-validation/validation';
 export { mockTheme } from './fixtures/mockTheme';
+export { createFakeOfficeThemingModule, officePaletteFromThemeName } from './officeTheming';
+export type { OfficeContrastProfile, OfficeFixtureOptions } from './officeTheming';
+export type { OfficeFixturePalette } from './fixtures/office/officeFixture.types';

@@ -1,7 +1,7 @@
 import type { ColorValue } from 'react-native';
 
 import type { ThemeColorDefinition } from './Color.types';
-import type { OfficePalette } from './palette.types';
+import type { OfficePalette } from './officePalette.types';
 import type { PartialShadowDefinition, ThemeShadowDefinition } from './Shadow.types';
 import type { Typography, PartialTypography } from './Typography.types';
 

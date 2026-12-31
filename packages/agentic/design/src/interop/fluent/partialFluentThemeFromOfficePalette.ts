@@ -1,6 +1,6 @@
 import type { ColorValue } from 'react-native';
 
-import type { OfficePalette } from '../../fluent/types/palette.types';
+import type { OfficePaletteColors } from '../../fluent/types/officePalette.types';
 import type { PartialTheme } from '../../fluent/types/Theme.types';
 import type { Typography } from '../../fluent/types/Typography.types';
 import { fluentPaletteFromOfficePalette } from './fluentPaletteFromOfficePalette';
@@ -14,7 +14,7 @@ export interface OfficeThemeConstants<Ramp extends string = string> {
 
 /** Build the legacy palette and host metadata before applying brand and regional alias overrides. */
 export function partialFluentThemeFromOfficePalette<Ramp extends string>(
-  palette: OfficePalette | undefined,
+  palette: OfficePaletteColors | undefined,
   { fluentTypography, ramps, rampNames }: OfficeThemeConstants<Ramp>,
   themeName?: string,
 ): PartialTheme {

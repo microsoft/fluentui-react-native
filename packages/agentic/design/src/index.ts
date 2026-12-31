@@ -82,6 +82,7 @@ export type {
   ToFluentAdapter,
 } from './theming/modern';
 export type { ThemeStyleSheet } from './flex/useThemeState';
+export type { SurfaceDefaults, SurfaceOverrides, SurfacePair, ThemeSurface } from './types/surface.types';
 export type { ThemeState } from './flex/themeState.types';
 export type { ComponentTokenContext, ComponentTokenLayer, ComponentTokenRegistry } from './styling/componentTokens.types';
 export { themedStyleSheetFactory, useThemeAppearance, useThemeState } from './flex/useThemeState';

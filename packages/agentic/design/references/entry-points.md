@@ -42,8 +42,10 @@ output; the dynamic `flexTheme` scenario requires both palettes. The Flex theme 
 the projection, the Fluent theme selection, and the generated Fluent tokens it projects onto. Every scenario also
 requires a module it is expected to load, so a moved file cannot make a forbidden pattern pass vacuously.
 
-`./interop` also exports `FluentThemeFromFlexTokensOptions`, `FlatFlexTokens`, `OfficeThemeConstants` and the
-deprecated `flexTokensFromTheme` alias. The [interop rules](theming.md#interop-plugins) describe the Office helpers.
+`./interop` also exports `FluentThemeFromFlexTokensOptions`, `FlatFlexTokens`, `OfficeThemeConstants`, the
+[Office surface mappings](theming.md#office-surfaces) and the deprecated `flexTokensFromTheme` alias.
+`OfficePalette` and `OfficePaletteColors` are types in `./theming`. Only `./testing` includes fixed Office
+palette values or the fake module.
 
 The root and `theming` import neither converter. Use named imports from `@fluentui-react-native/design/interop`
 and follow the [migration instructions](theming.md#interop-plugins). The two mixed-model scenarios import their

@@ -142,6 +142,7 @@ const whiteColorsPalette: OfficePalette = {
   TextTextBoxPlaceholder: '#666666',
 };
 
+/** @deprecated For modern Office tests use officePaletteFromThemeName from @fluentui-react-native/design/testing. */
 export function fallbackGetPalette(pal?: string): OfficePalette {
   return pal === 'TaskPane'
     ? {
@@ -151,6 +152,7 @@ export function fallbackGetPalette(pal?: string): OfficePalette {
     : whiteColorsPalette;
 }
 
+/** @deprecated For modern Office tests use createFakeOfficeThemingModule from @fluentui-react-native/design/testing. */
 export const fallbackOfficeModule: OfficeThemingModule = {
   getPalette: fallbackGetPalette,
   getConstants() {

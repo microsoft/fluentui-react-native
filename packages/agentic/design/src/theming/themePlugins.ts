@@ -3,11 +3,13 @@ import * as React from 'react';
 import type { FlexTokens } from '../flex/tokens.types';
 import type { PartialTheme, Theme } from '../fluent/types/Theme.types';
 import type { NormalizedThemeAppearance } from '../types/appearance.types';
+import type { SurfaceDefaults } from '../types/surface.types';
 import type { LegacyThemeSource } from './themeSource';
 
-export interface ToFlexAdapter {
+export interface ToFlexAdapter<Binding = unknown> {
   readonly from: NonNullable<LegacyThemeSource['family']>;
   readonly to: 'flex';
+  readonly defaultSurfaces?: SurfaceDefaults<Binding>;
   readonly convert: (theme: Theme, appearance: Readonly<NormalizedThemeAppearance>) => FlexTokens;
 }
 

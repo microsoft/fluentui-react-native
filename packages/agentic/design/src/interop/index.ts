@@ -10,3 +10,24 @@ export { fluentPaletteFromOfficePalette } from './fluent/fluentPaletteFromOffice
 export { fluentAliasesFromOfficePalette } from './fluent/fluentAliasesFromOfficePalette';
 export { partialFluentThemeFromOfficePalette } from './fluent/partialFluentThemeFromOfficePalette';
 export type { OfficeThemeConstants } from './fluent/partialFluentThemeFromOfficePalette';
+
+export {
+  applyOfficePaletteOverrides,
+  officeFluentSVPaletteNames,
+  officePaletteNameFromSurface,
+  officePaletteNames,
+  officeSurfaceDefaults,
+  officeThemeNames,
+  resolveOfficePaletteRequest,
+} from './office/officePalettes';
+export type {
+  OfficeColorOverrides,
+  OfficeFluentSVPaletteName,
+  OfficePaletteName,
+  OfficePaletteRequest,
+  OfficePaletteSelection,
+  OfficeSurfaceBinding,
+  OfficeSurfaceOptions,
+  OfficeSurfaceOverrides,
+  OfficeThemeName,
+} from './office/officePalettes';
