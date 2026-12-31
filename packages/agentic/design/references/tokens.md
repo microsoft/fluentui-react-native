@@ -5,7 +5,7 @@ owner_paths:
   - packages/agentic/design/src/tokens
   - packages/agentic/design/src/flex/tokens.types.ts
   - packages/agentic/design/src/flex/defaults
-  - packages/agentic/design/src/flex/adapters
+  - packages/agentic/design/src/interop/flex
   - packages/agentic/design/src/deprecated
   - packages/agentic/design/scripts
 ---
@@ -115,7 +115,7 @@ deprecated `FlatFlexTokens` input they fall back to rest when the state map has
 no entry for that token. `reverse.transforms` owns any value conversion
 required by a target path.
 
-`src/flex/adapters/fluentFallbackTokens.ts` holds the forward adapter's
+`src/interop/flex/fluentFallbackTokens.ts` holds the forward adapter's
 Fluent-native fallbacks, not the x3 defaults. `nonFluentFlexTokens` supplies
 values for supported Flex destinations without a Theme source, and
 `fluentFallbackFlexTokens` supplies mapped values a Theme omits. The adapter

@@ -127,7 +127,7 @@ Other surfaces:
 - A custom `FlexThemeSource` must return resolved envelopes from `resolveFlexTokens`. Delegate to a
   `FlexThemeReference` to get atomic merging and automatic states.
 - `legacyFallback` is unchanged and still supplies values Flex cannot represent to the projected legacy `Theme`.
-- `themeFromFlexTokens` accepts resolved tokens and still accepts the deprecated `FlatFlexTokens` shape.
+- `fluentThemeFromFlexTokens` accepts resolved tokens and still accepts the deprecated `FlatFlexTokens` shape.
 - `validateContrastPairs` audits resolved colors at rest; pass a flat map of state values to audit hover or pressed.
 - Legacy `ThemeReference` themes, `ThemeProvider`, and `useTheme` are unchanged. The legacy default theme is removed:
-  `themeFromFlexTokens` fills values Flex cannot represent from the generated Fluent theme.
+  `fluentThemeFromFlexTokens` fills values Flex cannot represent from the generated Fluent theme.

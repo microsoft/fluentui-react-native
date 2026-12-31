@@ -1,4 +1,5 @@
 import { createDefaultTheme } from '@fluentui-react-native/default-theme';
+import { fluentAliasesFromOfficePalette, partialFluentThemeFromOfficePalette } from '@fluentui-react-native/design/interop';
 import {
   appearanceOptionFromResolved,
   appearanceOptionsFromLegacy,
@@ -13,10 +14,8 @@ import type {
   ThemeOptions,
 } from '@fluentui-react-native/design/theming';
 
-import { createAliasesFromPalette } from './createAliasesFromPalette';
 import { createBrandedThemeWithAlias } from './createBrandedThemeWithAlias';
 import { createOfficeColorAliasTokens, createOfficeShadowAliasTokens } from './createOfficeAliasTokens';
-import { createPartialOfficeTheme } from './createPartialOfficeTheme';
 import { win32Typography } from './getThemeTypography';
 import { getThemingModule } from './NativeModule/getThemingModule';
 import { getCurrentHostThemeState, setCurrentHostThemeState } from './NativeModule/hostThemeSetting';
@@ -94,7 +93,7 @@ export function createOfficeTheme(options: ThemeOptions = {}): ThemeReference {
       () => {
         const name = paletteName || 'WhiteColors';
         const palette = handlePaletteCall(ref.module.getPalette(name));
-        return createPartialOfficeTheme(module, ref.themeName, palette);
+        return partialFluentThemeFromOfficePalette(palette, ref.module.getConstants(), ref.themeName);
       },
       () => {
         if (!ref.themeName || ref.themeName === '') {
@@ -125,7 +124,9 @@ export function createOfficeTheme(options: ThemeOptions = {}): ThemeReference {
         }
 
         return {
-          ...(paletteName !== undefined && { colors: createAliasesFromPalette(theme.host.palette, ref.themeName === 'HighContrast') }),
+          ...(paletteName !== undefined && {
+            colors: fluentAliasesFromOfficePalette(theme.host.palette, ref.themeName === 'HighContrast'),
+          }),
           typography: win32Typography(),
         };
       },

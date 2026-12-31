@@ -46,7 +46,8 @@ const AppContent = () => {
 };
 ```
 
-You can take a look at how the palette is used to populate theme colors [here](../../../packages/theming/win32-theme/src/paletteFromOfficeColors.ts) and [here](../../../packages/theming/win32-theme/src/createAliasesFromPalette.ts).
+The Office theme maps a region to the [legacy Fluent palette](../../../packages/agentic/design/src/interop/fluent/fluentPaletteFromOfficePalette.ts)
+and, for an explicit palette outside high contrast, [Fluent alias overrides](../../../packages/agentic/design/src/interop/fluent/fluentAliasesFromOfficePalette.ts).
 
 ## Example
 

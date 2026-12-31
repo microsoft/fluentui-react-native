@@ -4,9 +4,9 @@ import reverseProjection from '../../tokens/mappings/theme-from-flex.json' with 
 import { appearanceOptionFromResolved } from '../../theming/appearance';
 import type { ResolvedThemeAppearance } from '../../types/appearance.types';
 import { ensureParentRecord, getValueAtSegments, isRecord, splitObjectPath } from '../../utilities/objects';
-import { mergeTheme } from '../mergeTheme';
-import type { ShadowToken } from '../types/Shadow.types';
-import type { PartialTheme, Theme } from '../types/Theme.types';
+import { mergeTheme } from '../../fluent/mergeTheme';
+import type { ShadowToken } from '../../fluent/types/Shadow.types';
+import type { PartialTheme, Theme } from '../../fluent/types/Theme.types';
 
 type ReverseTransform = 'numberToPx' | 'shadowLayersToToken';
 
@@ -16,7 +16,7 @@ type ReverseProjectionEntry = {
   transform?: ReverseTransform;
 };
 
-export interface ThemeFromFlexTokensOptions {
+export interface FluentThemeFromFlexTokensOptions {
   fallback?: Theme | PartialTheme;
 }
 
@@ -129,10 +129,10 @@ function projectThemeValues(tokens: FlexTokens | FlatFlexTokens): PartialTheme {
  * first layer is ambient, the last is key, and middle layers are dropped. An
  * empty shadow keeps the Fluent theme's shadow.
  */
-export function themeFromFlexTokens(
+export function fluentThemeFromFlexTokens(
   tokens: FlexTokens | FlatFlexTokens,
   appearance: ResolvedThemeAppearance,
-  options?: { fallback?: Theme | PartialTheme },
+  options?: FluentThemeFromFlexTokensOptions,
 ): Theme {
   let theme = selectFluentTheme(appearance);
   if (options?.fallback) {

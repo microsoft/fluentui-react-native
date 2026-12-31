@@ -57,8 +57,13 @@ exports[`public entry points ./deprecated keeps its runtime export names 1`] = `
 exports[`public entry points ./interop keeps its runtime export names 1`] = `
 [
   "flexToFluent: object",
+  "flexTokensFromFluentTheme: function",
   "flexTokensFromTheme: function",
+  "fluentAliasesFromOfficePalette: function",
+  "fluentPaletteFromOfficePalette: function",
+  "fluentThemeFromFlexTokens: function",
   "fluentToFlex: object",
+  "partialFluentThemeFromOfficePalette: function",
 ]
 `;
 

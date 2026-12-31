@@ -10,7 +10,8 @@ export type {
   PlatformDefaultsChangedArgs,
   PlatformDefaultsChangedCallback,
 } from './NativeModule/index';
-export { paletteFromOfficeColors } from './paletteFromOfficeColors';
+/** @deprecated Use fluentPaletteFromOfficePalette from @fluentui-react-native/design/interop. */
+export { fluentPaletteFromOfficePalette as paletteFromOfficeColors } from '@fluentui-react-native/design/interop';
 export { createOfficeColorAliasTokens as createOfficeAliasTokens } from './createOfficeAliasTokens';
 export { createFontAliasTokens } from './createFontAliasTokens';
 export { createBrandedThemeWithAlias, getCurrentBrandAliasTokens } from './createBrandedThemeWithAlias';

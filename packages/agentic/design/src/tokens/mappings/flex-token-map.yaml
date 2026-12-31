@@ -65,11 +65,11 @@ rules:
     - furn-theme is omitted when Theme has no corresponding value path.
     - scripts/token-mappings/check-mappings.cjs enforces that flex-from-theme.json
       exactly matches the furn-theme mappings in this file.
-    - ../../flex/adapters/flexTokensFromTheme.ts consumes flex-from-theme.json and merges the projected
-      Theme values over the Fluent-native fallbacks in ../../flex/adapters/fluentFallbackTokens.ts.
+    - ../../interop/flex/flexTokensFromFluentTheme.ts consumes flex-from-theme.json and merges the projected
+      Theme values over the Fluent-native fallbacks in ../../interop/flex/fluentFallbackTokens.ts.
       An interaction state the Theme does not map resolves to the Theme's rest value; the forward
       adapter never runs the interaction algorithm.
-    - The same check enforces that nonFluentFlexTokens in ../../flex/adapters/fluentFallbackTokens.ts covers
+    - The same check enforces that nonFluentFlexTokens in ../../interop/flex/fluentFallbackTokens.ts covers
       unmapped supported destinations. An unmapped hover or pressed value is
       included only when its rest destination is also unmapped; otherwise the state
       value remains only in fluentFallbackFlexTokens so a Theme-provided rest value

@@ -53,8 +53,8 @@ import {
   strokeWidth40,
 } from '../../tokens/global.generated';
 import { defaultResolvedThemeAppearance } from '../../theming/appearance';
-import { createFlexTokenDescription, resolveExplicitFlexTokenDescription } from '../flexTokenDescription';
-import type { FlexTokens, PartialFlexTokens } from '../tokens.types';
+import { createFlexTokenDescription, resolveExplicitFlexTokenDescription } from '../../flex/flexTokenDescription';
+import type { FlexTokens, PartialFlexTokens } from '../../flex/tokens.types';
 
 type NonFluentFlexTokens = Omit<PartialFlexTokens, 'shadow' | 'fontWeight' | 'fontFamily' | 'fontSize'>;
 

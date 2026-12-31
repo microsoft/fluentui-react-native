@@ -209,16 +209,22 @@ describe('runtime graph ownership', () => {
   it('keeps conversions behind the interop entry rather than the legacy hook', () => {
     expect(legacyThemingGraph).toContain('fluent/useTheme.ts');
     const interopGraph = runtimeGraph('interop/index.ts');
-    expect(interopGraph).toContain('flex/adapters/flexTokensFromTheme.ts');
-    expect(interopGraph).toContain('fluent/compat/themeFromFlexTokens.ts');
+    expect(interopGraph).toContain('interop/flex/flexTokensFromFluentTheme.ts');
+    expect(interopGraph).toContain('interop/fluent/fluentThemeFromFlexTokens.ts');
+    expect(interopGraph).toContain('interop/fluent/fluentAliasesFromOfficePalette.ts');
+    expect(interopGraph).toContain('interop/fluent/partialFluentThemeFromOfficePalette.ts');
     expect(interopGraph).toContain('themes/fluent/selectFluentTheme.ts');
     expect(interopGraph).toContain('fluent/defaults/fluentTokens.generated.ts');
     for (const entry of ['index.ts', 'theming/index.ts', 'styling/index.ts']) {
       const graph = runtimeGraph(entry);
-      for (const prefix of ['interop/', 'flex/adapters/', 'fluent/compat/', 'tokens/mappings/']) {
+      for (const prefix of ['interop/', 'fluent/compat/', 'tokens/mappings/']) {
         expect([entry, prefix, reachedUnder(graph, prefix)]).toEqual([entry, prefix, []]);
       }
     }
+  });
+
+  it('keeps the compatibility entry limited to the reverse projection', () => {
+    expect(reachedUnder(runtimeGraph('fluent/compat/index.ts'), 'interop/')).toEqual(['interop/fluent/fluentThemeFromFlexTokens.ts']);
   });
 
   it('keeps the modern root free of legacy Fluent runtime and test collateral', () => {
@@ -242,8 +248,8 @@ describe('runtime graph ownership', () => {
   });
 
   it('keeps the forward Theme adapter and its Fluent fallback free of the interaction engine', () => {
-    const adapterGraph = runtimeGraph('flex/adapters/flexTokensFromTheme.ts');
-    expect(adapterGraph).toContain('flex/adapters/fluentFallbackTokens.ts');
+    const adapterGraph = runtimeGraph('interop/flex/flexTokensFromFluentTheme.ts');
+    expect(adapterGraph).toContain('interop/flex/fluentFallbackTokens.ts');
     expect(adapterGraph).not.toContain('flex/colors/interactionPolicy.ts');
     expect(adapterGraph).not.toContain('flex/defaults/defaultTokens.ts');
     expect(reachedUnder(adapterGraph, 'color-lib/')).toEqual([]);
@@ -265,7 +271,7 @@ describe('runtime graph ownership', () => {
   it('keeps the legacy-source entry free of the projection and legacy payloads', () => {
     const legacySourceGraph = runtimeGraph('fluent/legacySource.ts');
     expect(legacySourceGraph).toContain('fluent/themeReference.ts');
-    expect(reachedUnder(legacySourceGraph, 'fluent/compat/')).toEqual([]);
+    expect(reachedUnder(legacySourceGraph, 'interop/')).toEqual([]);
     expect(reachedUnder(legacySourceGraph, 'deprecated/')).toEqual([]);
   });
 
@@ -274,7 +280,7 @@ describe('runtime graph ownership', () => {
     expect(themesGraph).toContain('themes/fluent/fluentTheme.ts');
     expect(themesGraph).toContain('themes/flex/flexWarmTheme.ts');
     expect(themesGraph).not.toContain('fluent/useTheme.ts');
-    for (const prefix of ['test/', 'fluent/compat/', 'deprecated/']) {
+    for (const prefix of ['test/', 'interop/', 'deprecated/']) {
       expect([prefix, reachedUnder(themesGraph, prefix)]).toEqual([prefix, []]);
     }
   });

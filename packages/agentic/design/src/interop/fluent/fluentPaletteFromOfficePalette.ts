@@ -1,6 +1,8 @@
-import type { Palette, OfficePalette } from '@fluentui-react-native/design/theming';
+import type { Palette } from '../../fluent/types/Color.types';
+import type { OfficePalette } from '../../fluent/types/palette.types';
 
-export function paletteFromOfficeColors(p: OfficePalette): Palette {
+/** Map an Office region to the legacy Fluent palette, independently of the Fluent 2 aliases. */
+export function fluentPaletteFromOfficePalette(p: OfficePalette): Palette {
   return {
     background: p.Bkg,
     bodyStandoutBackground: p.Bkg,

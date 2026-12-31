@@ -111,7 +111,7 @@ export const App = () => (
 ```
 
 `ThemeProvider` accepts the same `plugins` prop. Nested providers inherit registrations.
-The standalone `flexTokensFromTheme` helper also moved from the design root to
+For standalone conversions, import `flexTokensFromFluentTheme` or `fluentThemeFromFlexTokens` from
 `@fluentui-react-native/design/interop`. See [interop plugins](../../../packages/agentic/design/references/theming.md#interop-plugins).
 
 ### Populating the Theme

@@ -45,8 +45,8 @@ export const App = () => (
 );
 ```
 
-`ThemeProvider` accepts the same prop. A cross-model read without its plugin throws. Direct callers must now
-import `flexTokensFromTheme` from `@fluentui-react-native/design/interop`, not the package root. See the
+`ThemeProvider` accepts the same prop. A cross-model read without its plugin throws. For direct conversions, import
+`flexTokensFromFluentTheme` or `fluentThemeFromFlexTokens` from `@fluentui-react-native/design/interop`, not the root. See the
 [interop rules](references/theming.md#interop-plugins) for nesting, custom adapters, and Office sources.
 
 ### Ready-made themes

@@ -17,7 +17,6 @@
       "exports": ["ThemedRoot", "useRootSettings", "useThemeState"],
       "forbiddenInputPatterns": [
         "/design/src/interop/",
-        "/design/src/flex/adapters/",
         "/design/src/fluent/",
         "/design/src/deprecated/",
         "/design/src/test/",
@@ -50,30 +49,19 @@
       ],
       "forbiddenInputPatterns": ["/design/src/deprecated/", "/design/src/test/", "/color-lib/compositing."],
       "requiredInputPatterns": ["/design/src/fluent/themeReference."],
-      "forbiddenOutputPatterns": [
-        "/design/src/flex/flexThemeReference.",
-        "/design/src/fluent/compat/",
-        "/design/src/fluent/defaults/",
-        "/design/src/interop/flexToFluent."
-      ],
+      "forbiddenOutputPatterns": ["/design/src/flex/flexThemeReference.", "/design/src/interop/fluent/", "/design/src/fluent/defaults/"],
       "requiredOutputPatterns": [
         "/color-lib/interaction.",
         "/design/src/flex/colors/interactionPolicy.",
-        "/design/src/interop/fluentToFlex.",
-        "/design/src/flex/adapters/flexTokensFromTheme."
+        "/design/src/interop/flex/fluentToFlex.",
+        "/design/src/interop/flex/flexTokensFromFluentTheme."
       ]
     },
     {
       "name": "design-legacy-theme",
       "module": "@fluentui-react-native/design/theming",
       "exports": ["ThemeProvider", "ThemeReference", "useTheme"],
-      "forbiddenInputPatterns": [
-        "/design/src/interop/",
-        "/design/src/fluent/compat/",
-        "/design/src/flex/adapters/",
-        "/design/src/deprecated/",
-        "/design/src/test/"
-      ],
+      "forbiddenInputPatterns": ["/design/src/interop/", "/design/src/deprecated/", "/design/src/test/"],
       "requiredInputPatterns": ["/design/src/theming/ThemeProvider."],
       "forbiddenOutputPatterns": ["/color-lib/", "/design/src/flex/"],
       "requiredOutputPatterns": ["/design/src/fluent/themeReference.", "/design/src/fluent/useTheme."]
@@ -91,25 +79,38 @@
         }
       ],
       "forbiddenInputPatterns": ["/design/src/deprecated/", "/design/src/test/"],
-      "forbiddenOutputPatterns": ["/design/src/interop/fluentToFlex.", "/design/src/flex/adapters/"],
+      "forbiddenOutputPatterns": ["/design/src/interop/flex/", "FromOfficePalette."],
       "requiredOutputPatterns": [
-        "/design/src/interop/flexToFluent.",
-        "/design/src/fluent/compat/themeFromFlexTokens.",
+        "/design/src/interop/fluent/flexToFluent.",
+        "/design/src/interop/fluent/fluentThemeFromFlexTokens.",
         "/design/src/themes/fluent/selectFluentTheme.",
         "/design/src/fluent/defaults/fluentTokens.generated.",
         "/design/src/fluent/useTheme."
       ]
     },
     {
+      "name": "design-office-palette",
+      "module": "@fluentui-react-native/design/interop",
+      "exports": ["fluentPaletteFromOfficePalette", "fluentAliasesFromOfficePalette", "partialFluentThemeFromOfficePalette"],
+      "forbiddenInputPatterns": ["/design/src/deprecated/", "/design/src/test/"],
+      "forbiddenOutputPatterns": [
+        "/design/src/interop/flex/",
+        "/design/src/interop/fluent/fluentThemeFromFlexTokens.",
+        "/design/src/themes/",
+        "/design/src/fluent/defaults/",
+        "/color-lib/"
+      ],
+      "requiredOutputPatterns": [
+        "/design/src/interop/fluent/fluentPaletteFromOfficePalette.",
+        "/design/src/interop/fluent/fluentAliasesFromOfficePalette.",
+        "/design/src/interop/fluent/partialFluentThemeFromOfficePalette."
+      ]
+    },
+    {
       "name": "design-fluent-light-theme",
       "module": "@fluentui-react-native/design/themes",
       "exports": ["fluentLightTheme"],
-      "forbiddenInputPatterns": [
-        "/design/src/fluent/compat/",
-        "/design/src/deprecated/",
-        "/design/src/fluent/useTheme.",
-        "/design/src/test/"
-      ],
+      "forbiddenInputPatterns": ["/design/src/interop/", "/design/src/deprecated/", "/design/src/fluent/useTheme.", "/design/src/test/"],
       "requiredInputPatterns": ["/design/src/themes/fluent/legacyPalette.", "/design/src/fluent/defaults/fluentTokens.generated."],
       "forbiddenOutputPatterns": [
         "/design/src/themes/fluent/fluentDarkTheme.",
@@ -126,12 +127,7 @@
       "name": "design-fluent-theme",
       "module": "@fluentui-react-native/design/themes",
       "exports": ["fluentTheme"],
-      "forbiddenInputPatterns": [
-        "/design/src/fluent/compat/",
-        "/design/src/deprecated/",
-        "/design/src/fluent/useTheme.",
-        "/design/src/test/"
-      ],
+      "forbiddenInputPatterns": ["/design/src/interop/", "/design/src/deprecated/", "/design/src/fluent/useTheme.", "/design/src/test/"],
       "forbiddenOutputPatterns": ["/design/src/flex/", "/design/src/themes/flex/", "/color-lib/"],
       "requiredOutputPatterns": [
         "/design/src/themes/fluent/fluentTheme.",
@@ -146,12 +142,7 @@
       "name": "design-fluent-hc-theme",
       "module": "@fluentui-react-native/design/themes",
       "exports": ["fluentHcTheme"],
-      "forbiddenInputPatterns": [
-        "/design/src/fluent/compat/",
-        "/design/src/deprecated/",
-        "/design/src/fluent/useTheme.",
-        "/design/src/test/"
-      ],
+      "forbiddenInputPatterns": ["/design/src/interop/", "/design/src/deprecated/", "/design/src/fluent/useTheme.", "/design/src/test/"],
       "forbiddenOutputPatterns": [
         "/design/src/themes/fluent/fluentLightTheme.",
         "/design/src/themes/fluent/fluentDarkTheme.",
@@ -172,7 +163,7 @@
       "module": "@fluentui-react-native/design/themes",
       "exports": ["flexTheme"],
       "forbiddenInputPatterns": [
-        "/design/src/fluent/compat/",
+        "/design/src/interop/",
         "/design/src/deprecated/",
         "/design/src/fluent/useTheme.",
         "/design/src/test/",
@@ -191,7 +182,7 @@
       "module": "@fluentui-react-native/design/themes",
       "exports": ["flexCoolTheme"],
       "forbiddenInputPatterns": [
-        "/design/src/fluent/compat/",
+        "/design/src/interop/",
         "/design/src/deprecated/",
         "/design/src/fluent/useTheme.",
         "/design/src/test/",
@@ -212,7 +203,7 @@
       "module": "@fluentui-react-native/design/themes",
       "exports": ["flexWarmTheme"],
       "forbiddenInputPatterns": [
-        "/design/src/fluent/compat/",
+        "/design/src/interop/",
         "/design/src/deprecated/",
         "/design/src/fluent/useTheme.",
         "/design/src/test/",
