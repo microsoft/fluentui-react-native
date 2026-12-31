@@ -1,7 +1,7 @@
 import type { ColorValue } from 'react-native';
 
-/** Office region colors consumed by the Fluent palette and alias helpers in design/interop. */
-export interface OfficePalette {
+/** Office region colors. Optional swatches are absent from older hosts and palette providers. */
+export interface OfficePaletteColors {
   /**
    * Background Colors
    *
@@ -45,6 +45,14 @@ export interface OfficePalette {
   // stroke colors (typically borders, outlines or underlines)
   StrokeSelectedHover: ColorValue;
   StrokeKeyboard: ColorValue;
+  StrokeKeyboardInverse?: ColorValue;
+  StrokeKeyboardSelected?: ColorValue;
+
+  BkgStripe?: ColorValue;
+  StrokeStripe?: ColorValue;
+  StrokeStripeOuter?: ColorValue;
+  TextStripe?: ColorValue;
+  TextStripeDisabled?: ColorValue;
 
   // stroke overlay colors (typically borders, outlines or underlines)
   StrokeOverRest: ColorValue;
@@ -108,10 +116,7 @@ export interface OfficePalette {
   StrokeCtlEmphasisKeyboard: ColorValue;
 
   /**
-   * Text Controls
-   *
-   * Controls which have a background, even in dark themes, such as text box,
-   * combo box, check box, and radio button.
+   * Subtle controls, including check boxes and radio buttons.
    */
   // background
   BkgCtlSubtle: ColorValue;
@@ -132,6 +137,25 @@ export interface OfficePalette {
   StrokeCtlSubtleDisabled: ColorValue;
   StrokeCtlSubtleKeyboard: ColorValue;
 
+  // Text boxes
+  BkgTextBox?: ColorValue;
+  BkgTextBoxHover?: ColorValue;
+  BkgTextBoxPressed?: ColorValue;
+  BkgTextBoxDisabled?: ColorValue;
+  BkgTextBoxSelectionHighlight?: ColorValue;
+  TextTextBox?: ColorValue;
+  TextTextBoxHyperlink?: ColorValue;
+  TextTextBoxHover?: ColorValue;
+  TextTextBoxPressed?: ColorValue;
+  TextTextBoxDisabled?: ColorValue;
+  TextTextBoxSelectionHighlight?: ColorValue;
+  TextTextBoxPlaceholder: ColorValue;
+  StrokeTextBox?: ColorValue;
+  StrokeTextBoxHover?: ColorValue;
+  StrokeTextBoxPressed?: ColorValue;
+  StrokeTextBoxDisabled?: ColorValue;
+  StrokeTextBoxKeyboard?: ColorValue;
+
   // standalone stroke colors
   StrokeOnlyHover: ColorValue;
   StrokeOnlyPressed: ColorValue;
@@ -143,6 +167,12 @@ export interface OfficePalette {
   TextHyperlink: ColorValue;
   TextHyperlinkHover: ColorValue;
   TextHyperlinkPressed: ColorValue;
+  TextHyperlinkParentHovered?: ColorValue;
+  TextHyperlinkParentHoveredHover?: ColorValue;
+  TextHyperlinkParentHoveredPressed?: ColorValue;
+  TextHyperlinkParentSelected?: ColorValue;
+  TextHyperlinkParentSelectedHover?: ColorValue;
+  TextHyperlinkParentSelectedPressed?: ColorValue;
 
   /**
    * Active Text
@@ -248,11 +278,27 @@ export interface OfficePalette {
    * Assorted other colors
    */
   TextEmphasis2: ColorValue;
+  GlyphAsButtonSubtle?: ColorValue;
+  GlyphAsButtonSubtleHover?: ColorValue;
+  GlyphAsButtonSubtlePressed?: ColorValue;
+  StrokeOverSubtleHover?: ColorValue;
+  BkgBadge?: ColorValue;
+  StrokeBadge?: ColorValue;
+  TextBadge?: ColorValue;
+}
+
+/** Original host contract, including legacy fields not used by the standard Win32 projections. */
+export interface OfficePalette extends OfficePaletteColors {
+  /** @deprecated Legacy Android color. */
   BkgCtlSubtleSelected: ColorValue;
+  /** @deprecated Legacy Android color. */
   TextCtlSubtleSelected: ColorValue;
+  /** @deprecated Legacy Android color. */
   BkgCtlEmphasisFocus: ColorValue;
+  /** @deprecated Legacy Android color. */
   BkgCtlSubtleFocus: ColorValue;
+  /** @deprecated Legacy Android color. */
   BkgCtlSubtleHoverDisabled: ColorValue;
+  /** @deprecated Legacy Android color. */
   BkgCtlSubtleSelectedDisabled: ColorValue;
-  TextTextBoxPlaceholder: ColorValue;
 }

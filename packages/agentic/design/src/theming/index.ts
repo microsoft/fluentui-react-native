@@ -58,7 +58,7 @@ export type {
 } from '../fluent/types/Typography.types';
 export { ThemeContext } from './context';
 export { useTheme } from '../fluent/useTheme';
-export type { OfficePalette } from '../fluent/types/palette.types';
+export type { OfficePalette, OfficePaletteColors } from '../fluent/types/officePalette.types';
 export { ThemeProvider } from './ThemeProvider';
 export type { ThemeProviderProps } from './ThemeProvider';
 export { ThemedRoot } from './ThemedRoot';
@@ -78,4 +78,5 @@ export { ThemeReference } from '../fluent/themeReference';
 export type { OnThemeChange, ThemeRecipe, ThemeReferenceOptions, ThemeTransform } from '../fluent/themeReference';
 export type { FlexThemeSource, LegacyThemeSource, ThemeSource, ThemeSourceBase, ThemeSourceFamily } from './themeSource';
 export type { ThemePlugin, ToFlexAdapter, ToFluentAdapter } from './themePlugins';
+export type { SurfaceDefaults, SurfaceOverrides, SurfacePair, ThemeSurface } from '../types/surface.types';
 export { getCurrentAppearance, isHighContrast, setIsHighContrast } from '../fluent/platformUtils';

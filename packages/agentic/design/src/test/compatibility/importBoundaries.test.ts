@@ -213,6 +213,8 @@ describe('runtime graph ownership', () => {
     expect(interopGraph).toContain('interop/fluent/fluentThemeFromFlexTokens.ts');
     expect(interopGraph).toContain('interop/fluent/fluentAliasesFromOfficePalette.ts');
     expect(interopGraph).toContain('interop/fluent/partialFluentThemeFromOfficePalette.ts');
+    expect(interopGraph).toContain('interop/office/officePalettes.ts');
+    expect(reachedUnder(interopGraph, 'test/')).toEqual([]);
     expect(interopGraph).toContain('themes/fluent/selectFluentTheme.ts');
     expect(interopGraph).toContain('fluent/defaults/fluentTokens.generated.ts');
     for (const entry of ['index.ts', 'theming/index.ts', 'styling/index.ts']) {

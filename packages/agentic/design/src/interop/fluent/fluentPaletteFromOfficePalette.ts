@@ -1,8 +1,8 @@
 import type { Palette } from '../../fluent/types/Color.types';
-import type { OfficePalette } from '../../fluent/types/palette.types';
+import type { OfficePaletteColors } from '../../fluent/types/officePalette.types';
 
 /** Map an Office region to the legacy Fluent palette, independently of the Fluent 2 aliases. */
-export function fluentPaletteFromOfficePalette(p: OfficePalette): Palette {
+export function fluentPaletteFromOfficePalette(p: OfficePaletteColors): Palette {
   return {
     background: p.Bkg,
     bodyStandoutBackground: p.Bkg,

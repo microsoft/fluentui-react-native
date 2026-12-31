@@ -56,6 +56,7 @@ exports[`public entry points ./deprecated keeps its runtime export names 1`] = `
 
 exports[`public entry points ./interop keeps its runtime export names 1`] = `
 [
+  "applyOfficePaletteOverrides: function",
   "flexToFluent: object",
   "flexTokensFromFluentTheme: function",
   "flexTokensFromTheme: function",
@@ -63,7 +64,13 @@ exports[`public entry points ./interop keeps its runtime export names 1`] = `
   "fluentPaletteFromOfficePalette: function",
   "fluentThemeFromFlexTokens: function",
   "fluentToFlex: object",
+  "officeFluentSVPaletteNames: object",
+  "officePaletteNameFromSurface: function",
+  "officePaletteNames: object",
+  "officeSurfaceDefaults: object",
+  "officeThemeNames: object",
   "partialFluentThemeFromOfficePalette: function",
+  "resolveOfficePaletteRequest: function",
 ]
 `;
 
@@ -184,11 +191,13 @@ exports[`public entry points ./testing keeps its runtime export names 1`] = `
   "MODE_SURFACE: object",
   "PAIRINGS: object",
   "WCAG: object",
+  "createFakeOfficeThemingModule: function",
   "defaultFlexTokens: object",
   "defaultResolvedThemeAppearance: object",
   "getContrastFailures: function",
   "getUnresolvableContrastPairs: function",
   "mockTheme: object",
+  "officePaletteFromThemeName: function",
   "validateContrastPairs: function",
 ]
 `;

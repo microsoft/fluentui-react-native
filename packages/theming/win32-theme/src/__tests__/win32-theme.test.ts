@@ -5,6 +5,7 @@ import {
   fluentPaletteFromOfficePalette,
   partialFluentThemeFromOfficePalette,
 } from '@fluentui-react-native/design/interop';
+import { createFakeOfficeThemingModule } from '@fluentui-react-native/design/testing';
 
 import { createBrandedThemeWithAlias, getCurrentBrandAliasTokens } from '../createBrandedThemeWithAlias';
 import { createFontAliasTokens } from '../createFontAliasTokens';
@@ -44,9 +45,17 @@ it('retains Office branding and typography when no region could be loaded', () =
 
 it('shares the public Office projections and keeps native colors in the palette and named ramps', () => {
   const nativeColor = PlatformColor('Window');
-  const palette = { ...fallbackGetPalette('TaskPane'), Bkg: nativeColor };
-  const constants = fallbackOfficeModule.getConstants();
-  constants.ramps.App[0] = nativeColor;
+  const fixture = createFakeOfficeThemingModule('Colorful', { fluentTypography: win32Typography() });
+  // The legacy module contract additionally requires Android fields and non-app ramps.
+  const palette = { ...fallbackGetPalette(), ...fixture.getPalette('TaskPane_FluentSV'), Bkg: nativeColor };
+  const legacy = fallbackOfficeModule.getConstants();
+  const current = fixture.getConstants();
+  const constants = {
+    ...legacy,
+    ...current,
+    rampNames: { ...legacy.rampNames, ...current.rampNames },
+    ramps: { ...legacy.ramps, App: [nativeColor, ...current.ramps.App.slice(1)] },
+  };
   const module = { ...fallbackOfficeModule, getConstants: jest.fn(() => constants) };
   const partial = createPartialOfficeTheme(module, 'Colorful', palette);
 
@@ -54,7 +63,8 @@ it('shares the public Office projections and keeps native colors in the palette 
   expect(partial).toEqual(partialFluentThemeFromOfficePalette(palette, constants, 'Colorful'));
   expect(partial.name).toBe('Colorful');
   expect(partial.host.palette).toBe(palette);
-  expect(partial.host.colors.FakeApp1).toBe(nativeColor);
+  expect(partial.host.colors.App1).toBe(nativeColor);
+  expect(partial.host.colors.AppPrimary).toBe('#464feb');
   expect(partial.colors.background).toBe(nativeColor);
   expect(paletteFromOfficeColors).toBe(fluentPaletteFromOfficePalette);
   expect(fluentAliasesFromOfficePalette(palette, false).neutralBackground1).toBe(nativeColor);

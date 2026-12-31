@@ -156,6 +156,46 @@ Custom `ThemePlugin` objects implement `ToFlexAdapter` or `ToFluentAdapter` from
 (for Flex to Fluent) optional legacy fallback. Reuse the same plugin object for the same conversion and replace
 it rather than mutating it when behavior changes.
 
+### Office surfaces
+
+An Office region provides a coordinated palette of background, foreground, control and interaction colors.
+Use `officePaletteNameFromSurface` from `@fluentui-react-native/design/interop` to select a concrete host
+request. `officeSurfaceDefaults` is an immutable `SurfaceDefaults<OfficeFluentSVPaletteName>`. The optional
+`defaultSurfaces` property on `ToFlexAdapter` lets surface-aware adapters expose their own bindings; registration
+alone does not read a palette or change a component's surface.
+
+| Surface                      | Base                         | With `card: true`              |
+| ---------------------------- | ---------------------------- | ------------------------------ |
+| `window`                     | `ApplicationWindow_FluentSV` | Same as base                   |
+| `content`                    | `BackstageCanvas_FluentSV`   | `BackstageCanvasCard_FluentSV` |
+| `pane`                       | `TaskPane_FluentSV`          | `TaskPaneCard_FluentSV`        |
+| `sidebar`                    | `BackstageNavbar_FluentSV`   | Same as base                   |
+| `menu`, `popover`, `tooltip` | `Menus_FluentSV`             | Same as base                   |
+
+`content` means the main work area, not document paper. `pane` is a docked work area on either side, not
+navigation. A card is a treatment of its parent, never another depth or an automatic change to Card components.
+The tooltip mapping is a fallback, not a native tooltip color guarantee.
+
+```ts
+import { applyOfficePaletteOverrides, resolveOfficePaletteRequest } from '@fluentui-react-native/design/interop';
+
+const selection = resolveOfficePaletteRequest(
+  { surface: 'content' },
+  { content: { base: { paletteName: 'BackstageCanvas_FluentSV', colors: { Bkg: pageFill, Text: pageText } } } },
+);
+const palette = applyOfficePaletteOverrides(readValidatedPalette(selection.paletteName), selection.colors, isHighContrast);
+```
+
+Pass a theme-local `OfficeSurfaceOverrides` map; each field overrides just that treatment. An omitted card
+inherits the effective base only when the default has no card. To bypass surface selection, pass
+`{ paletteName }` alone. `officePaletteNames` includes classic host requests as well as `officeFluentSVPaletteNames`.
+Overrides require paired `Bkg` and `Text` values, may include interaction states and never replace high-contrast
+colors. Use the result before converting to Fluent. Neither helper accesses a native module.
+
+`OfficePaletteColors` describes the standard swatches, with newer fields optional for older hosts.
+`OfficePalette` retains the original required Android fields for existing providers. The fixed palettes in
+[testing](testing.md#office-palette-fixtures) require every standard swatch and omit legacy Android fields.
+
 ## Consumption and laziness
 
 | Hook                 | Returns                                                          | Without a boundary           |
