@@ -1,7 +1,8 @@
 import type { TextStyle } from 'react-native';
 
 import { useThemeState } from '../../index';
-import { flexTokensFromTheme } from '../../interop';
+import { flexTokensFromFluentTheme, flexTokensFromTheme, fluentThemeFromFlexTokens } from '../../interop';
+import type { FluentThemeFromFlexTokensOptions } from '../../interop';
 import type {
   FontSize as RootFontSize,
   FontWeight as RootFontWeight,
@@ -160,6 +161,7 @@ export type LegacyThemeTypeInventory = [
   VariantValue,
   Variants,
   ThemeFromFlexTokensOptions,
+  FluentThemeFromFlexTokensOptions,
 ];
 
 export type LegacyStylingTypeInventory = [
@@ -220,7 +222,7 @@ describe('legacy compatibility types', () => {
     );
 
     const legacyTheme = fluentDarkTheme;
-    expect(themeFromFlexTokens(flexTokensFromTheme(legacyTheme), legacyAppearance).host.appearance).toBe('dark');
+    expect(fluentThemeFromFlexTokens(flexTokensFromFluentTheme(legacyTheme), legacyAppearance).host.appearance).toBe('dark');
 
     const reference = new ThemeReference(legacyTheme, legacyTransform);
     expect(reference.resolveTheme(legacyAppearance).colors.bodyText).toBe(legacyTheme.colors.bodyText);
@@ -234,6 +236,11 @@ describe('legacy compatibility types', () => {
     expect(ThemeProvider).toEqual(expect.any(Function));
     expect(useTheme).toEqual(expect.any(Function));
     expect(useThemeState).toEqual(expect.any(Function));
+  });
+
+  it('keeps the previous converter names as aliases of the interop helpers', () => {
+    expect(flexTokensFromTheme).toBe(flexTokensFromFluentTheme);
+    expect(themeFromFlexTokens).toBe(fluentThemeFromFlexTokens);
   });
 
   it('keeps legacy utility and token builder values', () => {

@@ -9,7 +9,7 @@ const { parse: parseYaml } = nodeRequire(path.join(yamlPackageRoot, 'dist/index.
 
 const packageRoot = path.resolve(__dirname, '../..');
 const defaultPaths = {
-  defaultTokens: path.join(packageRoot, 'src/flex/adapters/fluentFallbackTokens.ts'),
+  defaultTokens: path.join(packageRoot, 'src/interop/flex/fluentFallbackTokens.ts'),
   flexFromTheme: path.join(packageRoot, 'src/tokens/mappings/flex-from-theme.json'),
   flexTokenMap: path.join(packageRoot, 'src/tokens/mappings/flex-token-map.yaml'),
   flexTypes: path.join(packageRoot, 'src/flex/tokens.types.ts'),

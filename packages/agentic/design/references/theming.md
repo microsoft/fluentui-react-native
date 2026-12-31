@@ -124,13 +124,26 @@ const plugins = [fluentToFlex, flexToFluent];
 ```
 
 - `fluentToFlex` lets `useThemeState` read a Fluent `Theme`, including one supplied through a raw `ThemeContext`.
-  Direct callers of `flexTokensFromTheme` must also move their import from the root to `@fluentui-react-native/design/interop`.
+  Its direct helper is `flexTokensFromFluentTheme` (formerly `flexTokensFromTheme`).
 - `flexToFluent` lets `useTheme` read a Flex source and honors its `legacyFallback`. A bare `ThemedRoot` uses Flex,
-  so legacy components there need this plugin or an explicit Fluent source. The direct `themeFromFlexTokens`
-  helper stays in `@fluentui-react-native/design/theming/compat`.
+  so legacy components there need this plugin or an explicit Fluent source. Its direct helper is `fluentThemeFromFlexTokens`.
 - Plugins are local to a React tree and inherit across nested roots, explicit source changes, and raw context
   boundaries. An inner list overrides matching routes and preserves the others. `plugins={[]}` clears all inherited
   registrations. Duplicate routes in one list throw. There is no conversion chaining.
+
+Import direct helpers from `@fluentui-react-native/design/interop`. The old `flexTokensFromTheme` export on
+`interop` and `themeFromFlexTokens` on `theming/compat` are deprecated aliases. Neither is available from the root.
+
+For Office callers, the same `interop` entry point provides three pure conversions. They do not load a native
+module or subscribe to host changes:
+
+- `fluentPaletteFromOfficePalette(palette)` maps regional colors to the legacy Fluent `Palette`.
+- `fluentAliasesFromOfficePalette(palette, isHighContrast)` maps regional overrides to Fluent 2 aliases.
+  It returns no overrides in high contrast, preserving the system colors.
+- `partialFluentThemeFromOfficePalette(palette, constants, themeName?)` accepts the `OfficeThemeConstants`
+  snapshot (`fluentTypography`, `ramps`, `rampNames`) and retains the original palette and named ramps in `host`.
+  Pass `undefined` for a missing palette to keep typography and ramps without overriding colors. This step
+  does not apply the regional aliases. `win32-theme` applies those last only when `paletteName` was explicit.
 
 `ThemeSourceFamily` identifies origin (`flex`, `fluent`, or `office`), not the existing `kind` discriminator
 (`flex` or `legacy`). `ThemeReference` inherits `family` from its base reference and defaults to `fluent`.
@@ -267,7 +280,7 @@ raw `color-lib` interaction algorithm, while the legacy `ThemeReference`, `useTh
 neither Flex nor `color-lib`. Import plugins by name from `interop`; removing the unused direction within this shared
 entry point depends on bundler tree shaking. `entry-points.md` lists every subpath.
 
-`themeFromFlexTokens` in `theming/compat` builds a complete `Theme` in this order:
+`fluentThemeFromFlexTokens` in `interop` builds a complete `Theme` in this order:
 
 1. the generated Fluent theme for the platform and appearance, selected as `fluentTheme` selects it, which supplies
    every value Flex cannot represent;

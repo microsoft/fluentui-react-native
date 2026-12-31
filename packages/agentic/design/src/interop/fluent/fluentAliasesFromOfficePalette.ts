@@ -1,6 +1,8 @@
-import type { AliasColorTokens, OfficePalette } from '@fluentui-react-native/design/theming';
+import type { AliasColorTokens } from '../../fluent/types/Color.types';
+import type { OfficePalette } from '../../fluent/types/palette.types';
 
-export function createAliasesFromPalette(palette: OfficePalette, isHighContrast: boolean): Partial<AliasColorTokens> {
+/** Override Fluent 2 aliases for an explicit Office region, preserving system colors in high contrast. */
+export function fluentAliasesFromOfficePalette(palette: OfficePalette, isHighContrast: boolean): Partial<AliasColorTokens> {
   // Workaround for getting checkmark to have correct color in HC
   // while native code doesn't support PlatformColor
   if (isHighContrast) {

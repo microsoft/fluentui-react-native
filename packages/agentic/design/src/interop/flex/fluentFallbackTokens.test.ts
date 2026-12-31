@@ -1,4 +1,4 @@
-import { INTERACTIVE_COLOR_TOKENS } from '../colors/interactiveTokens';
+import { INTERACTIVE_COLOR_TOKENS } from '../../flex/colors/interactiveTokens';
 import { fluentFallbackFlexTokens, nonFluentFlexTokens } from './fluentFallbackTokens';
 
 const flexFromTheme = jest.requireActual<Record<string, string>>('../../tokens/mappings/flex-from-theme.json');

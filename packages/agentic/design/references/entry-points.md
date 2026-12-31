@@ -13,10 +13,10 @@ public symbols by name from each entry point; do not add barrel re-exports.
 | Subpath                   | Contents                                                                                                                                    |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `.` (root)                | Modern theming (`ThemeProvider`, `ThemedRoot`, `FlexThemeReference`, hooks), Flex token types                                               |
-| `./interop`               | Opt-in `fluentToFlex` and `flexToFluent` plugins, and `flexTokensFromTheme` (moved from the root)                                           |
+| `./interop`               | `fluentToFlex`, `flexToFluent`, `flexTokensFromFluentTheme`, `fluentThemeFromFlexTokens`, and Office palette conversions                    |
 | `./theming`               | The complete modern and legacy theming API, including `ThemeReference` and `useTheme`                                                       |
 | `./theming/legacy-source` | `ThemeReference` without the legacy consumption graph                                                                                       |
-| `./theming/compat`        | `themeFromFlexTokens`, which projects Flex tokens onto the Fluent theme for the appearance                                                  |
+| `./theming/compat`        | Compatibility exports `themeFromFlexTokens`, `ThemeFromFlexTokensOptions`, and `FlatFlexTokens`                                             |
 | `./themes`                | Ready-made themes: `fluentLightTheme`, `fluentDarkTheme`, `fluentHcTheme`, `fluentTheme`, `flexTheme`, `flexCoolTheme`, and `flexWarmTheme` |
 | `./tokens/global`         | Generated platform global token constants                                                                                                   |
 | `./color-lib`             | Raw color parsing, conversion, compositing, and interaction algorithms; see `color-lib.md`                                                  |
@@ -31,8 +31,9 @@ patterns check the modules a tree-shaken bundle retains. Every design scenario e
 `src/deprecated/` from the import graph. The modern root and legacy-source scenarios forbid `color-lib/compositing`
 and require the retained Flex interaction policy and `color-lib/interaction`. The legacy-source scenario pairs a
 legacy `ThemeReference` with `useThemeState` and `fluentToFlex` and forbids a retained `FlexThemeReference` or
-reverse projection. Only the legacy theme scenario forbids any retained
-`color-lib/` or `flex/` module. The Fluent theme scenarios forbid `useTheme` and the compatibility modules from the
+reverse projection. The legacy theme scenario forbids any retained `color-lib/` or `flex/` module.
+The Office palette scenario retains the three Office helpers without the Flex converters, generated Fluent
+defaults, ready-made themes, or color library. The Fluent theme scenarios forbid `useTheme` and the compatibility modules from the
 import graph and any retained `flex/`, `color-lib/`, or Flex theme module, and a bundle that imports only
 `fluentLightTheme` retains no other theme and no `ThemeReference`, while one that imports only `fluentHcTheme` retains
 only the high-contrast themes. The fixed Flex theme scenarios reject the other palette's generated data in retained
@@ -41,9 +42,13 @@ output; the dynamic `flexTheme` scenario requires both palettes. The Flex theme 
 the projection, the Fluent theme selection, and the generated Fluent tokens it projects onto. Every scenario also
 requires a module it is expected to load, so a moved file cannot make a forbidden pattern pass vacuously.
 
+`./interop` also exports `FluentThemeFromFlexTokensOptions`, `FlatFlexTokens`, `OfficeThemeConstants` and the
+deprecated `flexTokensFromTheme` alias. The [interop rules](theming.md#interop-plugins) describe the Office helpers.
+
 The root and `theming` import neither converter. Use named imports from `@fluentui-react-native/design/interop`
 and follow the [migration instructions](theming.md#interop-plugins). The two mixed-model scenarios import their
-adapter from the same subpath and check that tree shaking retains the requested conversion but not the opposite one.
+adapter from the same subpath and check that tree shaking retains the requested conversion but not the opposite one
+or the Office helpers.
 Bundlers without tree shaking may include both directions when importing `interop`.
 
 The package specifiers above are the supported import surface. Source and build paths such as `src/fluent/...` or

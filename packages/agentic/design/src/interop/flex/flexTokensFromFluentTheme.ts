@@ -5,10 +5,10 @@ import type { ShadowToken } from '../../fluent/types/Shadow.types';
 import type { Theme } from '../../fluent/types/Theme.types';
 import { defaultResolvedThemeAppearance } from '../../theming/appearance';
 import { mapObjectFromObject } from '../../utilities/objects';
-import { normalizeFlexColor, resolveExplicitFlexColor } from '../colors/flexColor';
-import type { ColorSchemeSelector } from '../colors/flexColor';
-import { createInteractiveColor } from '../colors/interactiveColor';
-import type { FlexColorInput, FlexShadow, FlexShadowLayer, FlexTokens, InteractiveColor, SemanticColors } from '../tokens.types';
+import { normalizeFlexColor, resolveExplicitFlexColor } from '../../flex/colors/flexColor';
+import type { ColorSchemeSelector } from '../../flex/colors/flexColor';
+import { createInteractiveColor } from '../../flex/colors/interactiveColor';
+import type { FlexColorInput, FlexShadow, FlexShadowLayer, FlexTokens, InteractiveColor, SemanticColors } from '../../flex/tokens.types';
 import { fluentFallbackFlexTokens, nonFluentFlexTokens } from './fluentFallbackTokens';
 import flexFromTheme from '../../tokens/mappings/flex-from-theme.json' with { type: 'json' };
 
@@ -52,7 +52,7 @@ function mapThemeTokens(theme: Theme): MappedFlexTokens {
  * Legacy { ambient, key } Theme shadows become [ambient, key] layers.
  * The scheme selects light/dark tuples in values without a Theme source.
  */
-export function flexTokensFromTheme(theme: Theme, appearance: ColorSchemeSelector = defaultResolvedThemeAppearance): FlexTokens {
+export function flexTokensFromFluentTheme(theme: Theme, appearance: ColorSchemeSelector = defaultResolvedThemeAppearance): FlexTokens {
   const { color: mappedColors = {}, ...mappedGroups } = immutableMerge(defaultMappedFlexTokens, mapThemeTokens(theme)) as MappedFlexTokens;
 
   const color: Record<string, InteractiveColor> = {};

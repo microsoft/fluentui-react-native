@@ -8,10 +8,10 @@ import { fluentHcLightTheme } from '../../themes/fluent/fluentHcLightTheme';
 import { fluentLightTheme } from '../../themes/fluent/fluentLightTheme';
 import reverseProjection from '../../tokens/mappings/theme-from-flex.json' with { type: 'json' };
 import type { ResolvedThemeAppearance } from '../../types/appearance.types';
-import type { PartialTheme, Theme } from '../types/Theme.types';
+import type { PartialTheme, Theme } from '../../fluent/types/Theme.types';
 
-import { themeFromFlexTokens } from './themeFromFlexTokens';
-import type { FlatFlexTokens } from './themeFromFlexTokens';
+import { fluentThemeFromFlexTokens } from './fluentThemeFromFlexTokens';
+import type { FlatFlexTokens } from './fluentThemeFromFlexTokens';
 
 const light = {
   colorScheme: 'light',
@@ -49,7 +49,7 @@ function createTokens(): FlexTokens {
   };
 }
 
-describe('themeFromFlexTokens', () => {
+describe('fluentThemeFromFlexTokens', () => {
   it.each([
     [light, fluentLightTheme],
     [dark, fluentDarkTheme],
@@ -61,7 +61,7 @@ describe('themeFromFlexTokens', () => {
     const projectedPaths = new Set(Object.keys(reverseProjection));
     const unmappedColors = Object.keys(base.colors).filter((name) => !projectedPaths.has(`colors.${name}`));
 
-    const theme = themeFromFlexTokens(createTokens(), appearance, {
+    const theme = fluentThemeFromFlexTokens(createTokens(), appearance, {
       fallback: { colors: { customLegacyColor: '#abcdef' } } as PartialTheme,
     });
 
@@ -101,7 +101,7 @@ describe('themeFromFlexTokens', () => {
       },
     } as PartialTheme;
 
-    const theme = themeFromFlexTokens(createTokens(), light, { fallback });
+    const theme = fluentThemeFromFlexTokens(createTokens(), light, { fallback });
 
     expect(theme.name).toBe('Host theme');
     expect(theme.colors.customLegacyColor).toBe('#abcdef');
@@ -121,7 +121,7 @@ describe('themeFromFlexTokens', () => {
   });
 
   it('uses declared canonical sources when several Flex roles share one legacy path', () => {
-    const theme = themeFromFlexTokens(createTokens(), light);
+    const theme = fluentThemeFromFlexTokens(createTokens(), light);
 
     expect(theme.colors.brandBackground2).toBe('#111111');
     expect(theme.colors.neutralBackground2).toBe('#444444');
@@ -142,8 +142,8 @@ describe('themeFromFlexTokens', () => {
       }),
     }) as PartialTheme;
 
-    const first = themeFromFlexTokens(tokens, light, { fallback });
-    const second = themeFromFlexTokens(tokens, light, { fallback });
+    const first = fluentThemeFromFlexTokens(tokens, light, { fallback });
+    const second = fluentThemeFromFlexTokens(tokens, light, { fallback });
 
     expect(first).not.toBe(second);
     expect(first.colors.customLegacyColor).toBe('#abcdef');
@@ -159,7 +159,7 @@ describe('themeFromFlexTokens', () => {
     };
     const flat: FlatFlexTokens = { ...defaultFlexTokens, color };
 
-    const theme = themeFromFlexTokens(flat, light);
+    const theme = fluentThemeFromFlexTokens(flat, light);
 
     expect(theme.colors.neutralBackground2).toBe('#444444');
     expect(theme.colors.neutralBackground2Hover).toBe('#444444');
@@ -177,7 +177,7 @@ describe('themeFromFlexTokens', () => {
       shadow: { ...defaultFlexTokens.shadow, lowest: [contour, middle, keyLayer], lower: [keyLayer], low: [] },
     };
 
-    const theme = themeFromFlexTokens(tokens, light);
+    const theme = fluentThemeFromFlexTokens(tokens, light);
 
     expect(theme.shadows.shadow2).toEqual({ ambient: contour, key: keyLayer });
     expect(theme.shadows.shadow4).toEqual({ ambient: keyLayer, key: keyLayer });
@@ -196,11 +196,11 @@ describe('themeFromFlexTokens', () => {
       spacing: previousSpacing,
     };
 
-    expect(themeFromFlexTokens(flat, light).shadows.shadow2).toEqual(legacy);
+    expect(fluentThemeFromFlexTokens(flat, light).shadows.shadow2).toEqual(legacy);
   });
 
   it('projects the same legacy theme from resolved and equivalent flat tokens', () => {
-    const resolved = themeFromFlexTokens(defaultFlexTokens, light);
+    const resolved = fluentThemeFromFlexTokens(defaultFlexTokens, light);
     const values = restColorValues(defaultFlexTokens.color);
     const flat: FlatFlexTokens = {
       ...defaultFlexTokens,
@@ -211,6 +211,6 @@ describe('themeFromFlexTokens', () => {
       },
     };
 
-    expect(themeFromFlexTokens(flat, light)).toEqual(resolved);
+    expect(fluentThemeFromFlexTokens(flat, light)).toEqual(resolved);
   });
 });

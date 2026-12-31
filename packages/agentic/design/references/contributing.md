@@ -13,13 +13,14 @@ owner_paths:
 | ---------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `src/types/`           | Type-only contracts shared by the Flex and Fluent models, such as appearance                                |
 | `src/theming/`         | Shared theme sources, providers, boundaries, appearance, runtime caches, and the `theming` facades          |
-| `src/interop/`         | Explicit interop plugin implementations and the `interop` entry point                                       |
+| `src/interop/`         | The `interop` entry point, with plugins and conversion helpers grouped by destination                       |
+| `src/interop/flex/`    | The engine-free Fluent-to-Flex adapter and its Fluent-native fallbacks                                      |
+| `src/interop/fluent/`  | The Flex-to-Fluent projection and Office palette, alias, and partial theme helpers                          |
 | `src/flex/`            | Flex token and theme state types, `FlexThemeReference`, `useThemeState`, layered shadows, and styles        |
 | `src/flex/defaults/`   | The generated x3 cool and warm defaults and their parity tests; see `tokens.md`                             |
-| `src/flex/adapters/`   | The engine-free Theme-to-Flex adapter and its Fluent-native fallbacks                                       |
 | `src/flex/colors/`     | Authored color normalization, the resolved color envelope, token classification, and the interaction policy |
 | `src/fluent/`          | Legacy Fluent theme types, `ThemeReference`, `useTheme`, platform utilities, and legacy styling             |
-| `src/fluent/compat/`   | The Flex-to-legacy projection onto the Fluent themes; never reachable from the root                         |
+| `src/fluent/compat/`   | Compatibility names for the Flex-to-Fluent projection only                                                  |
 | `src/themes/`          | Ready-made Fluent themes from the generated Fluent 2 tokens and Flex themes from the x3 defaults            |
 | `src/tokens/`          | Generated global tokens and shared token attributes                                                         |
 | `src/tokens/mappings/` | The canonical token map and its generated projections; see `tokens.md`                                      |
@@ -44,15 +45,15 @@ committed; change their inputs and regenerate rather than editing them.
 ## Invariants
 
 - Keep the root import graph modern: it must not reach `useTheme` or anything under `src/fluent/`. Neither the
-  root nor the `theming` facade may reach `src/interop/`, `src/flex/adapters/`, or `src/fluent/compat/`. The root reaches
+  root nor the `theming` facade may reach `src/interop/` or `src/fluent/compat/`. The root reaches
   `color-lib/interaction` (with its parsing and conversion dependencies) only through `src/flex/colors/`, never
   `color-lib/compositing`. The legacy `ThemeReference`, `useTheme`, and `ThemeProvider` graphs must not reach
-  `src/flex/` or `src/color-lib/`, and the Theme-to-Flex adapter in `src/flex/adapters/` must not reach the interaction
+  `src/flex/` or `src/color-lib/`, and the Theme-to-Flex adapter in `src/interop/flex/` must not reach the interaction
   policy, the x3 defaults, or `src/color-lib/`. `src/test/compatibility/importBoundaries.test.ts` checks these graphs;
   run the bundle-size scenarios too when changing imports between these areas.
 - Keep `src/themes/` a consumer of generated tokens. `src/themes/fluent/` may reach `ThemeReference`, the generated
   Fluent tokens, and the generated global tokens, but never `src/flex/`, `src/color-lib/`, `useTheme`,
-  `src/fluent/compat/`, or `src/deprecated/`, and it authors no color value that the generated alias colors lack.
+  `src/interop/`, or `src/deprecated/`, and it authors no color value that the generated alias colors lack.
   `src/themes/flex/` exposes the fixed x3 default descriptions unchanged and an adaptive description that selects one
   by resolved color tone. Each fixed theme must not reach the other palette's generated module. These themes never reach
   `src/fluent/` or `color-lib/compositing`. The tests under `src/themes/`, the import-boundary test, and the `design-fluent-*` and

@@ -1,8 +1,16 @@
+import { PlatformColor } from 'react-native';
+
+import {
+  fluentAliasesFromOfficePalette,
+  fluentPaletteFromOfficePalette,
+  partialFluentThemeFromOfficePalette,
+} from '@fluentui-react-native/design/interop';
+
 import { createBrandedThemeWithAlias, getCurrentBrandAliasTokens } from '../createBrandedThemeWithAlias';
 import { createFontAliasTokens } from '../createFontAliasTokens';
 import { createOfficeColorAliasTokens, createOfficeShadowAliasTokens } from '../createOfficeAliasTokens';
 import { createOfficeTheme } from '../createOfficeTheme';
-import { createPartialOfficeTheme } from '../createPartialOfficeTheme';
+import { createPartialOfficeTheme, paletteFromOfficeColors } from '../index';
 import { win32Typography } from '../getThemeTypography';
 import { setCurrentHostThemeSetting } from '../NativeModule/hostThemeSetting';
 import { fallbackGetPalette, fallbackOfficeModule, getThemingModule } from '../NativeModule/index';
@@ -25,10 +33,40 @@ it('getThemingModule test', () => {
   expect(themingModule[0].getConstants()).toMatchSnapshot();
 });
 
-it('createPartialOfficeTheme test', () => {
-  const themingModule = getThemingModule();
-  const partialOfficeTheme = createPartialOfficeTheme(themingModule[0]);
-  expect(partialOfficeTheme).toMatchSnapshot;
+it('retains Office branding and typography when no region could be loaded', () => {
+  const partial = createPartialOfficeTheme(fallbackOfficeModule);
+  expect(partial.colors).toEqual({});
+  expect(partial.host.palette).toEqual({});
+  expect(partial.host.colors).toMatchObject({ FakeApp1: '#F8F8F8', App8: '#030C13', Gray2: '#797775' });
+  expect(partial.typography).toEqual(fallbackOfficeModule.getConstants().fluentTypography);
+  expect(partial).not.toHaveProperty('name');
+});
+
+it('shares the public Office projections and keeps native colors in the palette and named ramps', () => {
+  const nativeColor = PlatformColor('Window');
+  const palette = { ...fallbackGetPalette('TaskPane'), Bkg: nativeColor };
+  const constants = fallbackOfficeModule.getConstants();
+  constants.ramps.App[0] = nativeColor;
+  const module = { ...fallbackOfficeModule, getConstants: jest.fn(() => constants) };
+  const partial = createPartialOfficeTheme(module, 'Colorful', palette);
+
+  expect(module.getConstants).toHaveBeenCalledTimes(1);
+  expect(partial).toEqual(partialFluentThemeFromOfficePalette(palette, constants, 'Colorful'));
+  expect(partial.name).toBe('Colorful');
+  expect(partial.host.palette).toBe(palette);
+  expect(partial.host.colors.FakeApp1).toBe(nativeColor);
+  expect(partial.colors.background).toBe(nativeColor);
+  expect(paletteFromOfficeColors).toBe(fluentPaletteFromOfficePalette);
+  expect(fluentAliasesFromOfficePalette(palette, false).neutralBackground1).toBe(nativeColor);
+  expect(fluentAliasesFromOfficePalette(palette, true)).toEqual({});
+});
+
+it('applies regional aliases only for an explicit palette, even for WhiteColors', () => {
+  const implicit = createOfficeTheme({ appearance: 'light' }).theme;
+  const explicit = createOfficeTheme({ appearance: 'light', paletteName: 'WhiteColors' }).theme;
+  expect(implicit.host.palette).toEqual(explicit.host.palette);
+  expect(implicit.colors.neutralForeground1).not.toBe(explicit.host.palette.Text);
+  expect(explicit.colors.neutralForeground1).toBe(explicit.host.palette.Text);
 });
 
 it('createFontAliasTokens test', () => {

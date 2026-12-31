@@ -1,10 +1,10 @@
+import { partialFluentThemeFromOfficePalette } from '@fluentui-react-native/design/interop';
 import type {
   OfficeThemingModule,
   CxxException,
   PlatformDefaultsChangedCallback,
   PlatformDefaultsChangedArgs,
 } from '@fluentui-react-native/win32-theme';
-import { createPartialOfficeTheme } from '@fluentui-react-native/win32-theme';
 import type { ITheme, OfficePalette } from '@uifabricshared/theming-ramp';
 import { resolvePartialTheme } from '@uifabricshared/theming-ramp';
 
@@ -41,7 +41,7 @@ function ensurePalette(module: OfficeThemingModule, paletteCache: PaletteCache, 
  */
 export function translateOfficeTheme(module: OfficeThemingModule, cache: PaletteCache, id?: string, themeName?: string) {
   const palette = ensurePalette(module, cache, id);
-  return createPartialOfficeTheme(module, themeName, palette);
+  return partialFluentThemeFromOfficePalette(palette, module.getConstants(), themeName);
 }
 
 /**
