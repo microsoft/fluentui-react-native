@@ -34,7 +34,7 @@ export const defaultAvatarTokens: TokenSettings<AvatarTokens, Theme> = (t: Theme
     },
     size: 24,
     badgeSize: 'small',
-    badgeY: -1 - strokeWidth20, // width20 subtracted to accomodate border width of presence badge
+    badgeY: -1 - strokeWidth20, // width20 subtracted to accommodate border width of presence badge
     badgeX: 1 - strokeWidth20, // sign negated to flip x-axis based on design assumption
     iconSize: 16,
     fontSize: fontSize100,
@@ -55,7 +55,7 @@ export const defaultAvatarTokens: TokenSettings<AvatarTokens, Theme> = (t: Theme
     size20: {
       size: 20,
       badgeSize: 'small',
-      badgeY: -3 - strokeWidth20, // width20 subtracted to accomodate border width of presence badge
+      badgeY: -3 - strokeWidth20, // width20 subtracted to accommodate border width of presence badge
       badgeX: 0 - strokeWidth20, // sign negated to flip x-axis based on design assumption
       iconSize: 16,
       fontSize: fontSize100,
@@ -67,7 +67,7 @@ export const defaultAvatarTokens: TokenSettings<AvatarTokens, Theme> = (t: Theme
     size24: {
       size: 24,
       badgeSize: 'small',
-      badgeY: -1 - strokeWidth20, // width20 subtracted to accomodate border width of presence badge
+      badgeY: -1 - strokeWidth20, // width20 subtracted to accommodate border width of presence badge
       badgeX: 1 - strokeWidth20, // sign negated to flip x-axis based on design assumption
       iconSize: 16,
       fontSize: fontSize100,
@@ -79,7 +79,7 @@ export const defaultAvatarTokens: TokenSettings<AvatarTokens, Theme> = (t: Theme
     size32: {
       size: 32,
       badgeSize: 'small',
-      badgeY: 0 - strokeWidth20, // width20 subtracted to accomodate border width of presence badge
+      badgeY: 0 - strokeWidth20, // width20 subtracted to accommodate border width of presence badge
       badgeX: 0 - strokeWidth20, // sign negated to flip x-axis based on design assumption
       iconSize: 20,
       fontSize: fontSize200,
@@ -91,7 +91,7 @@ export const defaultAvatarTokens: TokenSettings<AvatarTokens, Theme> = (t: Theme
     size40: {
       size: 40,
       badgeSize: 'medium',
-      badgeY: 0 - strokeWidth20, // width20 subtracted to accomodate border width of presence badge
+      badgeY: 0 - strokeWidth20, // width20 subtracted to accommodate border width of presence badge
       badgeX: 0 - strokeWidth20, // sign negated to flip x-axis based on design assumption
       iconSize: 24,
       fontSize: fontSize300,
@@ -103,7 +103,7 @@ export const defaultAvatarTokens: TokenSettings<AvatarTokens, Theme> = (t: Theme
     size56: {
       size: 56,
       badgeSize: 'medium',
-      badgeY: 2 - strokeWidth20, // width20 subtracted to accomodate border width of presence badge
+      badgeY: 2 - strokeWidth20, // width20 subtracted to accommodate border width of presence badge
       badgeX: 2 - strokeWidth20, // sign negated to flip x-axis based on design assumption
       iconSize: 32,
       fontSize: fontSize500,
@@ -115,7 +115,7 @@ export const defaultAvatarTokens: TokenSettings<AvatarTokens, Theme> = (t: Theme
     size72: {
       size: 72,
       badgeSize: 'large',
-      badgeY: 3 - strokeWidth20, // width20 subtracted to accomodate border width of presence badge
+      badgeY: 3 - strokeWidth20, // width20 subtracted to accommodate border width of presence badge
       badgeX: 3 - strokeWidth20, // sign negated to flip x-axis based on design assumption
       iconSize: 48,
       fontSize: fontSize700,
