@@ -9,14 +9,14 @@ and accessibility behavior, and colocated tests and stories.
 | `@fluentui-react-native/components`            | Higher-order components, public types, and component-qualified `_unstable` state, style, and render stages     |
 | `@fluentui-react-native/components/primitives` | Unstyled building blocks: `CheckboxIndicator`, `CompoundItemLayout`, `FocusVisual`, `Icon`, `LayoutStableText` |
 | `@fluentui-react-native/components/macos`      | AppKit-backed previews: Dialog, Rating, Select, Slider, and SpinButton                                         |
-| `@fluentui-react-native/components/test`       | `ThemePicker`, `useThemePicker`, `ThemePickerProps`, and `ThemeSelection` for test hosts                       |
+| `@fluentui-react-native/components/test`       | `ThemePicker`, `useThemePicker`, `CustomizeSurface`, and their selection and prop types for test hosts         |
 
 Higher-order components: Accordion, Avatar, AvatarGroup, Badge, Breadcrumb, Button, Card, Checkbox, CompoundButton,
 DestructiveButton, Divider, Drawer (inline), Dropdown, Field, InfoLabel, Input, InteractionTag, Label, Link (standalone),
 List (mounted passive/items), ListItem, ListboxItem, Menu, MenuButton, MenuItem, MessageBar, Nav, NavItem, Persona,
 Popover, PresenceBadge, ProgressBar, Radio, RadioGroup, RatingDisplay, Scrollbar (native owner), SearchBox, SimpleNav,
 Skeleton, Spinner, SplitButton, Surface, Swatch, SwatchPicker, Switch, Tab, TabList, Tag, TagPicker (select-only), TeachingPopover,
-Text, Textarea, ToggleButton, Toolbar, Tree, and TreeItem.
+Text, Textarea, ThemedRoot, ToggleButton, Toolbar, Tree, and TreeItem.
 
 The macOS-only previews require a consuming app that directly autolinks `@fluentui-react-native/native-core`.
 See `@fluentui-react-native/native-core/README.md` for integration. Their public component previews are not
@@ -30,12 +30,12 @@ These components consume Flex tokens. If your app supplies a legacy Fluent `Them
 from `@fluentui-react-native/design/interop` and pass `plugins={[fluentToFlex]}` to `ThemedRoot` or `ThemeProvider`.
 The default Flex theme needs no adapter.
 
-The package requires React 19.1.4. Render components inside a `ThemedRoot` from `@fluentui-react-native/design`, which
-provides the theme and the scene's input modality:
+The package requires React 19.1.4. Render components inside [ThemedRoot](src/components/themed-root/SPEC.md),
+which provides the theme and the scene's input modality. Import `ThemedRoot` and `ThemedRootProps` from this
+package instead of `@fluentui-react-native/design` or `@fluentui-react-native/design/theming`:
 
 ```tsx
-import { ThemedRoot } from '@fluentui-react-native/design';
-import { Button } from '@fluentui-react-native/components';
+import { Button, ThemedRoot } from '@fluentui-react-native/components';
 
 export const App = () => (
   <ThemedRoot style={{ flex: 1 }}>
@@ -69,10 +69,15 @@ description. The [Tooltip contract](src/components/tooltip/SPEC.md) distinguishe
 
 Open **Test / Theme / Overview** in the desktop Storybook app. Use the toolbar to compare the same component
 variations on the canvas and inside a Card. The page follows the current theme without adding a second picker.
+**Test / Theme / Surface** shows the active surface and Card fills. Select a region in the toolbar, then choose
+**Customize** to try each fill independently. Choose a token or enter a hex color such as `#204060` or `#20406080`.
+Clear a hex field to restore that fill's default. **Reset** restores both defaults; **Done** keeps the changes.
 
 For another test host, call `useThemePicker()` and pass its `selection` and `onSelectionChange` to `ThemePicker`.
 Use the returned `appearance` and map `selection.source` to your host's theme references and interop plugins.
-The picker does not import Storybook or construct a legacy Fluent theme.
+Desktop hosts can opt into the region picker and `CustomizeSurface` popup by passing `surface={{ selection, onSelectionChange }}`
+with a separate `SurfaceSelection` initialized to `{ region: 'content' }`. The picker does not import Storybook
+or construct a legacy Fluent theme.
 
 ## Documentation
 

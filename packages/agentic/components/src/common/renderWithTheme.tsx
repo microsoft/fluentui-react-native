@@ -2,7 +2,7 @@ import type { PropsWithChildren, ReactElement } from 'react';
 
 import { render as renderNative } from '@testing-library/react-native';
 import type { RenderOptions, RenderResult } from '@testing-library/react-native';
-import { ThemedRoot } from '@fluentui-react-native/design';
+import { ThemedRoot } from '../components/themed-root/themed-root';
 
 export function render(element: ReactElement, options: RenderOptions = {}): Promise<RenderResult> {
   const { wrapper: Wrapper, ...rest } = options;

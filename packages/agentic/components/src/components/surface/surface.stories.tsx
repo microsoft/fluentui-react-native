@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react-native';
-import { ThemedRoot, useCurrentSurface } from '@fluentui-react-native/design';
+import { useCurrentSurface } from '@fluentui-react-native/design';
 import type { ThemeSurface } from '@fluentui-react-native/design';
 import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
 import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
@@ -10,6 +10,7 @@ import { VisualOverview } from '../../common/VisualOverview.story-helpers';
 import { Button } from '../button/button';
 import { Card } from '../card/card';
 import { Text } from '../text/text';
+import { ThemedRoot } from '../themed-root/themed-root';
 import overview from './spec/overview.json';
 import { Surface } from './surface';
 import type { SurfaceProps } from './surface.types';

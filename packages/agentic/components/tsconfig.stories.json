@@ -70,6 +70,7 @@
     "src/components/teaching-popover/teaching-popover.stories.tsx",
     "src/components/text/text.stories.tsx",
     "src/components/textarea/textarea.stories.tsx",
+    "src/components/themed-root/themed-root.stories.tsx",
     "src/components/toggle-button/toggle-button.stories.tsx",
     "src/components/tooltip/tooltip.stories.tsx",
     "src/primitives/checkbox-indicator/checkbox-indicator.stories.tsx",

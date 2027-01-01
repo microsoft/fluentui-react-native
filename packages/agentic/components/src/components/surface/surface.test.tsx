@@ -3,13 +3,14 @@ import * as React from 'react';
 import { PlatformColor, StyleSheet, Text } from 'react-native';
 import type { View } from 'react-native';
 import { act, fireEvent } from '@testing-library/react-native';
-import { FlexThemeReference, ThemedRoot, ThemeProvider, useCardSurface, useThemeState } from '@fluentui-react-native/design';
+import { FlexThemeReference, ThemeProvider, useCardSurface, useThemeState } from '@fluentui-react-native/design';
 import type { ThemeSurface } from '@fluentui-react-native/design';
 import { getComponentTokens } from '@fluentui-react-native/design/styling';
 import { defaultFlexTokens } from '@fluentui-react-native/design/testing';
 import { render } from '../../common/renderWithTheme';
 import { buttonTokenDefinition } from '../button/button.styles';
 import { Card } from '../card/card';
+import { ThemedRoot } from '../themed-root/themed-root';
 import { Surface } from './surface';
 
 describe('Surface', () => {

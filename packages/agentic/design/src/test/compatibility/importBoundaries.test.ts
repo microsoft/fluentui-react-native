@@ -246,7 +246,7 @@ describe('runtime graph ownership', () => {
       expect([entry, reachedUnder(graph, 'flex/')]).toEqual([entry, []]);
       expect([entry, reachedUnder(graph, 'color-lib/')]).toEqual([entry, []]);
     }
-    expect(runtimeGraph('theming/ThemedRoot.tsx')).toContain('flex/colors/interactionPolicy.ts');
+    expect(runtimeGraph('theming/surface.tsx')).toContain('flex/colors/interactionPolicy.ts');
   });
 
   it('keeps the forward Theme adapter and its Fluent fallback free of the interaction engine', () => {

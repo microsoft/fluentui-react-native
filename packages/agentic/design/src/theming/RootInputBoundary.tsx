@@ -3,7 +3,6 @@ import { View } from 'react-native';
 
 import type { IViewProps } from '@fluentui-react-native/adapters';
 
-import { useRootInputController } from './rootInputController';
 import { useRootInputProps } from './useRootInputProps';
 
 /**
@@ -11,8 +10,7 @@ import { useRootInputProps } from './useRootInputProps';
  * without introducing another theme or modality context.
  */
 export const RootInputBoundary = React.forwardRef<View, IViewProps>((props, ref) => {
-  const controller = useRootInputController();
-  const inputProps = useRootInputProps(props, controller, true);
+  const { inputProps } = useRootInputProps(props, 'popup');
   return <View collapsable={false} {...props} {...inputProps} ref={ref} />;
 });
 

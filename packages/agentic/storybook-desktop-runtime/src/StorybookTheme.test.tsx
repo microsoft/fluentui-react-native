@@ -2,13 +2,14 @@ import * as React from 'react';
 import { Appearance, StyleSheet, Text } from 'react-native';
 
 import { act, fireEvent, render } from '@testing-library/react-native';
-import { FlexThemeReference, useRootSettings, useThemeAppearance, useThemeState } from '@fluentui-react-native/design';
+import { Card } from '@fluentui-react-native/components';
+import { FlexThemeReference, useCurrentSurface, useRootSettings, useThemeAppearance, useThemeState } from '@fluentui-react-native/design';
 import type { RootSettings, ThemeAppearanceState, ThemeState } from '@fluentui-react-native/design';
 import { ThemeContext } from '@fluentui-react-native/design/theming';
 import type { Theme as LegacyTheme } from '@fluentui-react-native/design/theming';
 import { defaultFlexTokens } from '@fluentui-react-native/design/testing';
 import type { View as StorybookView } from '@storybook/react-native';
-import { theme as lightTheme } from '@storybook/react-native-theming';
+import { theme as lightTheme, useTheme as useStoryViewTheme } from '@storybook/react-native-theming';
 
 import { createDesktopStorybookApp } from './createDesktopStorybookApp';
 import { DesktopDriverBridge } from './DesktopDriverBridge';
@@ -18,6 +19,10 @@ import { StorybookUIComponent } from './StorybookUI';
 
 jest.mock('./DesktopDriverBridge', () => ({ DesktopDriverBridge: jest.fn(() => null) }));
 jest.mock('./StorybookUI', () => ({ StorybookUIComponent: jest.fn(() => null) }));
+jest.mock('react-native/Libraries/ReactNative/RendererProxy', () => ({
+  ...jest.requireActual('react-native/Libraries/ReactNative/RendererProxy'),
+  findNodeHandle: jest.fn(() => 42),
+}));
 
 type Scene = Awaited<ReturnType<typeof render>>;
 
@@ -40,7 +45,16 @@ function createTestApp(storyBackgroundColor?: string) {
       mounted();
       return unmounted;
     }, []);
-    return <Text testID="selected-story">Selected story</Text>;
+    const surface = useCurrentSurface();
+    const storyView = useStoryViewTheme();
+    return (
+      <>
+        <Text testID="selected-story" style={{ backgroundColor: storyBackgroundColor ?? storyView.background.content }}>
+          {typeof surface?.value === 'string' ? surface.value : surface?.value.flex}
+        </Text>
+        <Card testID="story-card" />
+      </>
+    );
   }
 
   jest.mocked(DesktopDriverBridge).mockImplementation(() => {
@@ -159,6 +173,7 @@ describe('Storybook app theme root', () => {
       ['scheme', 'Light'],
       ['contrast', 'Standard'],
       ['tone', 'Cool'],
+      ['surface', 'Content'],
     ]) {
       const trigger = scene.getByTestId(`test-theme-${axis}`);
       expect(trigger.props.accessibilityValue).toEqual({ text: label });
@@ -210,7 +225,7 @@ describe('Storybook app theme root', () => {
     expect(scene.queryByTestId('test-theme-source-menu')).toBeNull();
 
     await fireEvent(scene.getByTestId('test-theme-scheme'), 'accessibilityTap');
-    await fireEvent(scene.getByTestId('test-theme-scheme-dark'), 'accessibilityTap');
+    await fireEvent(scene.getByTestId('test-theme-scheme-dark'), 'accessibilityAction', { nativeEvent: { actionName: 'Select' } });
     expect(scene.queryByTestId('test-theme-scheme-menu')).toBeNull();
     expect(scene.getByTestId('test-theme-scheme').props.accessibilityValue).toEqual({ text: 'Dark' });
   });
@@ -281,27 +296,95 @@ describe('Storybook app theme root', () => {
     ['flex', 'dark'],
     ['fluent', 'light'],
     ['fluent', 'dark'],
-  ])('keeps the Flex canvas distinct from the %s %s Secondary Button fill', async (source, scheme) => {
-    const { App, themes, chromeThemes } = createTestApp();
+  ])('paints the default content and Card inside the %s %s story theme', async (source, scheme) => {
+    const { App, themes } = createTestApp();
     const scene = await render(<App />);
 
     await selectTheme(scene, 'source', source);
     await selectTheme(scene, 'scheme', scheme);
 
     const story = themes[themes.length - 1];
-    const chrome = chromeThemes[chromeThemes.length - 1];
-    const theme = latestStorybookTheme();
-    expect(theme.background.content).toBe(chrome.tokens.color.surfaceNeutralFar.rest);
-    expect(theme.background.content).toBe(theme.background.preview);
-    expect(theme.background.content).not.toBe(story.tokens.color.backgroundNeutralSubtle.rest);
+    expect(scene.getByTestId('selected-story')).toHaveTextContent('content');
+    expect(scene.getByTestId('selected-story')).toHaveStyle({ backgroundColor: 'transparent' });
+    expect(scene.getByTestId('test-story-surface')).toHaveStyle({ backgroundColor: story.tokens.color.surfaceNeutralNear.rest });
+    expect(scene.getByTestId('story-card')).toHaveStyle({ backgroundColor: story.tokens.color.surfaceNeutralTranslucent.rest });
+  });
+
+  it('previews independent fills, keeps them on dismissal and restores region defaults without remounting', async () => {
+    const { App, themes, mounted, unmounted } = createTestApp();
+    const scene = await render(<App />);
+    const press = (id: string) => fireEvent.press(scene.getByTestId(`test-theme-customize${id}`), { nativeEvent: {} });
+    const preview = scene.getByTestId('test-story-surface');
+    const card = scene.getByTestId('story-card');
+    const colors = defaultFlexTokens.color;
+    const chrome = latestStorybookTheme();
+    await selectTheme(scene, 'surface', 'sidebar');
+    expect(scene.getByTestId('selected-story')).toHaveTextContent('sidebar');
+    expect(preview).toHaveStyle({ backgroundColor: colors.surfaceNeutralNearer.rest });
+    expect(scene.queryByTestId('test-theme-surface-menu')).toBeNull();
+    await press('');
+    expect(scene.getByTestId('test-theme-customize-popup')).toBeOnTheScreen();
+    await press('-background-surfaceNeutralFarther');
+    expect(preview).toHaveStyle({ backgroundColor: colors.surfaceNeutralFarther.rest });
+    expect(card).toHaveStyle({ backgroundColor: colors.surfaceNeutralTranslucent.rest });
+    await press('-card-surfaceNeutralFar');
+    expect(card).toHaveStyle({ backgroundColor: colors.surfaceNeutralFar.rest });
+    expect(latestStorybookTheme()).toBe(chrome);
+    await press('-done');
+    expect(scene.queryByTestId('test-theme-customize-popup')).toBeNull();
+    await selectTheme(scene, 'source', 'fluent');
+    const fluent = themes[themes.length - 1].tokens.color;
+    expect(preview).toHaveStyle({ backgroundColor: fluent.surfaceNeutralFarther.rest });
+    expect(card).toHaveStyle({ backgroundColor: fluent.surfaceNeutralFar.rest });
+    await press('');
+    await press('-reset');
+    expect(preview).toHaveStyle({ backgroundColor: fluent.surfaceNeutralNearer.rest });
+    expect(card).toHaveStyle({ backgroundColor: fluent.surfaceNeutralTranslucent.rest });
+    await press('-card-surfaceNeutralNear');
+    await press('-done');
+    await selectTheme(scene, 'surface', 'window');
+    expect(preview).toHaveStyle({ backgroundColor: fluent.surfaceNeutralFar.rest });
+    expect(card).toHaveStyle({ backgroundColor: fluent.surfaceNeutralTranslucent.rest });
+    expect(mounted).toHaveBeenCalledTimes(1);
+    expect(unmounted).not.toHaveBeenCalled();
+  });
+
+  it('previews valid hex fills independently and keeps invalid edits out of the story', async () => {
+    const { App } = createTestApp();
+    const scene = await render(<App />);
+    const customize = (id: string) => scene.getByTestId(`test-theme-customize${id}`);
+    const preview = scene.getByTestId('test-story-surface');
+    const card = scene.getByTestId('story-card');
+    await fireEvent.press(customize(''));
+    await fireEvent.changeText(customize('-background-hex'), '123456');
+    await fireEvent.changeText(customize('-card-hex'), '#abcdef80');
+    expect(preview).toHaveStyle({ backgroundColor: '#123456' });
+    expect(card).toHaveStyle({ backgroundColor: '#abcdef80' });
+    await fireEvent.changeText(customize('-background-hex'), '#zzz');
+    expect(preview).toHaveStyle({ backgroundColor: '#123456' });
+    expect(customize('-done')).toBeDisabled();
+    await fireEvent.changeText(customize('-background-hex'), '#abc');
+    expect(customize('-done')).toBeEnabled();
+    await fireEvent.press(customize('-done'));
+    await fireEvent.press(customize(''));
+    expect(customize('-background-hex').props.value).toBe('#abc');
+    expect(customize('-card-hex').props.value).toBe('#abcdef80');
+    await fireEvent.press(customize('-card-surfaceNeutralFar'), { nativeEvent: {} });
+    expect(customize('-card-hex').props.value).toBe('');
+    expect(card).toHaveStyle({ backgroundColor: defaultFlexTokens.color.surfaceNeutralFar.rest });
+    await fireEvent.changeText(customize('-background-hex'), '');
+    expect(preview).toHaveStyle({ backgroundColor: defaultFlexTokens.color.surfaceNeutralNear.rest });
   });
 
   it.each(['#ffeedd', 'transparent'])('preserves the explicit %s story background across theme changes', async (storyBackgroundColor) => {
     const { App } = createTestApp(storyBackgroundColor);
     const scene = await render(<App />);
 
+    await selectTheme(scene, 'surface', 'pane');
     for (const [axis, value] of selectionSteps) {
       await selectTheme(scene, axis, value);
+      expect(scene.getByTestId('test-story-surface')).toHaveStyle({ backgroundColor: 'transparent' });
+      expect(scene.getByTestId('selected-story')).toHaveStyle({ backgroundColor: storyBackgroundColor });
       const calls = jest.mocked(StorybookUIComponent).mock.calls;
       expect(calls[calls.length - 1][0].storyBackgroundColor).toBe(storyBackgroundColor);
     }
@@ -329,12 +412,12 @@ describe('Storybook app theme root', () => {
       expect(chrome.appearance).toEqual(story.appearance);
       expect(chrome.tokens).toEqual(flex.resolveFlexTokens(chrome.appearance));
       expect(story === chrome).toBe(source === 'flex');
-      expect(StyleSheet.flatten(scene.getByTestId('test-theme-toolbar').props.style).backgroundColor).toBe(
-        color.backgroundNeutralSubtle.rest,
+      expect(StyleSheet.flatten(scene.getByTestId('test-theme-toolbar').props.style).backgroundColor).toBe(color.surfaceNeutralNearer.rest);
+      expect(StyleSheet.flatten(scene.getByText('Theme', { includeHiddenElements: true }).props.style).color).toBe(
+        color.foregroundNeutralPrimary.rest,
       );
-      expect(StyleSheet.flatten(scene.getByText('Theme').props.style).color).toBe(color.foregroundNeutralPrimary.rest);
       expect(theme.background.app).toBe(color.surfaceNeutralFar.rest);
-      expect(theme.background.content).toBe(color.surfaceNeutralFar.rest);
+      expect(theme.background.content).toBe(color.surfaceNeutralNearer.rest);
       expect(theme.background.preview).toBe(color.surfaceNeutralFar.rest);
       expect(theme.color.defaultText).toBe(color.foregroundNeutralPrimary.rest);
       expect(theme.input.color).toBe(color.foregroundNeutralPrimary.rest);

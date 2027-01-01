@@ -26,13 +26,13 @@ We have default themes for each platform. See [this page](./DefaultThemes.md) fo
 
 ### Scene roots with Flex themes
 
-`ThemedRoot` from `@fluentui-react-native/design` (also available from
-`@fluentui-react-native/design/theming`) is a `View` with the theme and appearance
-options of `ThemeProvider`. It forwards View props, children, and the native View
-ref without adding layout or background styles.
+`ThemedRoot` from `@fluentui-react-native/components` is a `View` with the theme and appearance
+options of `ThemeProvider`. It forwards View props, children, and the native View ref without
+adding layout styles. The outer Flex root paints the theme's default region. Set `surface={false}`
+to leave it unpainted, or use `Surface` from the same package to paint a nested region.
 
 ```tsx
-import { ThemedRoot } from '@fluentui-react-native/design';
+import { ThemedRoot } from '@fluentui-react-native/components';
 
 export const App = () => (
   <ThemedRoot style={{ flex: 1 }}>
@@ -78,7 +78,7 @@ Use `useRootInputModality(subscribe)` for an opt-in reactive read. Focus visuals
 subscribe only while focused on the custom-ring path, so input changes do not
 rerender the scene or every component. Theme and appearance remain reactive.
 The hooks throw outside a
-`ThemedRoot`; independent scenes maintain independent modality state.
+`ThemedRoot` or `RootInputProvider`; independent scenes maintain independent modality state.
 
 Only the outermost root installs tracking handlers. Keyboard and pointer capture
 handlers observe descendant input before bubbling handlers, and responder
@@ -98,7 +98,7 @@ default `ThemedRoot`), and `fluentToFlex` when Flex components read a Fluent the
 Same-model apps need no plugins. A missing adapter throws on the first cross-model read.
 
 ```tsx
-import { ThemedRoot } from '@fluentui-react-native/design';
+import { ThemedRoot } from '@fluentui-react-native/components';
 import { flexToFluent, fluentToFlex } from '@fluentui-react-native/design/interop';
 
 const plugins = [fluentToFlex, flexToFluent];

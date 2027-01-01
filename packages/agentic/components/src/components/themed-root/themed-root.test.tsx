@@ -1,26 +1,29 @@
 import * as React from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
+import type { View } from 'react-native';
 
-import { act, create } from 'react-test-renderer';
-import type { ReactTestRenderer } from 'react-test-renderer';
-
-import { mockTheme } from '../test/fixtures/mockTheme';
-import { flexToFluent, fluentToFlex } from '../interop';
-import { ThemeReference } from '../fluent/themeReference';
-import { useTheme } from '../fluent/useTheme';
-import type { Theme } from '../fluent/types/Theme.types';
-import { defaultFlexTokens } from '../flex/defaults/defaultTokens';
-import { useThemeState } from '../flex/useThemeState';
-import type { ThemeState } from '../flex/themeState.types';
-import type { ResolvedThemeAppearance, ThemeAppearanceSource, ThemeAppearanceSourceSnapshot } from '../types/appearance.types';
-import { ThemeContext } from './context';
-import { FlexThemeReference } from '../flex/flexThemeReference';
-import { flexCoolTheme } from '../themes/flex/flexCoolTheme';
-import { useRootSettings } from './rootContext';
-import type { RootSettings } from './rootContext';
-import { ThemedRoot } from './ThemedRoot';
-import { ThemeProvider } from './ThemeProvider';
-import { useCardSurface, useCurrentSurface } from './surface';
+import { act, render, screen } from '@testing-library/react-native';
+import {
+  FlexThemeReference,
+  ThemeProvider,
+  useCardSurface,
+  useCurrentSurface,
+  useRootSettings,
+  useThemeState,
+} from '@fluentui-react-native/design';
+import type {
+  ResolvedThemeAppearance,
+  RootSettings,
+  ThemeAppearanceSource,
+  ThemeAppearanceSourceSnapshot,
+  ThemeState,
+} from '@fluentui-react-native/design';
+import { flexToFluent, fluentToFlex } from '@fluentui-react-native/design/interop';
+import { defaultFlexTokens, mockTheme } from '@fluentui-react-native/design/testing';
+import { flexCoolTheme } from '@fluentui-react-native/design/themes';
+import { ThemeContext, ThemeReference, useTheme } from '@fluentui-react-native/design/theming';
+import type { Theme } from '@fluentui-react-native/design/theming';
+import { ThemedRoot } from './themed-root';
 
 function Probe({ roots, themes }: { roots?: RootSettings[]; themes?: ThemeState[] }) {
   const root = useRootSettings();
@@ -63,32 +66,22 @@ const pointerEvent = { nativeEvent: { pointerType: 'mouse' } };
 const touchEvent = { nativeEvent: { touches: [{}] } };
 
 describe('ThemedRoot', () => {
-  let component: ReactTestRenderer | undefined;
-
-  function render(element: React.ReactElement) {
-    act(() => {
-      component = create(element);
-    });
-  }
-
   function view(testID = 'root') {
-    return component!.root.findAllByType(View).find((node) => node.props.testID === testID)!;
+    return screen.getByTestId(testID);
   }
 
   afterEach(() => {
-    act(() => component?.unmount());
-    component = undefined;
     jest.restoreAllMocks();
     jest.clearAllMocks();
   });
 
-  it('provides default Flex tokens and forwards View props, children, and the ref', () => {
+  it('provides default Flex tokens and forwards View props, children, and the ref', async () => {
     const roots: RootSettings[] = [];
     const themes: ThemeState[] = [];
     const ref = React.createRef<View>();
     const style = { flex: 1 };
     const onLayout = jest.fn();
-    render(
+    await render(
       <ThemedRoot ref={ref} testID="root" style={style} accessibilityLabel="Scene" onLayout={onLayout}>
         <Probe roots={roots} themes={themes} />
       </ThemedRoot>,
@@ -101,47 +94,54 @@ describe('ThemedRoot', () => {
     expect(view().props.onLayout).toBe(onLayout);
     expect(view().props.theme).toBeUndefined();
     expect(view().props.appearance).toBeUndefined();
-    expect(ref.current).toBe(view().instance);
     expect(ref.current).not.toBeNull();
   });
 
-  it('paints inside the provider, preserves caller styles and updates a mounted root without remounting', () => {
+  it('paints inside the provider, preserves caller styles and updates a mounted root without remounting', async () => {
     const theme = new FlexThemeReference({
       surfaces: { defaultSurface: 'pane', regions: { pane: { background: { color: ['white', 'black'] as const } } } },
     });
     const ref = React.createRef<View>();
-    render(
+    const nestedRef = React.createRef<View>();
+    await render(
       <ThemedRoot ref={ref} testID="root" theme={theme} appearance={{ colorScheme: 'dark' }}>
-        <ThemedRoot testID="nested" />
+        <ThemedRoot ref={nestedRef} testID="nested" />
         <ThemedRoot testID="explicit" surface={{ color: 'green' }} style={{ backgroundColor: 'red' }} />
       </ThemedRoot>,
     );
     const target = ref.current;
+    const nestedTarget = nestedRef.current;
+    expect(nestedTarget).not.toBeNull();
     expect(StyleSheet.flatten(view().props.style).backgroundColor).toBe('black');
     expect(view('nested').props.style).toBeUndefined();
     expect(StyleSheet.flatten(view('explicit').props.style).backgroundColor).toBe('red');
     expect(view('explicit').props).not.toHaveProperty('surface');
-    act(() => theme.updateSurfaces({ defaultSurface: { color: 'blue' } }));
+    await act(() => theme.updateSurfaces({ defaultSurface: { color: 'blue' } }));
     expect(StyleSheet.flatten(view().props.style).backgroundColor).toBe('blue');
     const style = { flex: 1 };
-    act(() => component!.update(<ThemedRoot ref={ref} testID="root" theme={theme} style={style} surface={false} />));
+    await screen.rerender(
+      <ThemedRoot ref={ref} testID="root" theme={theme} appearance={{ colorScheme: 'light' }} style={style} surface={false}>
+        <ThemedRoot ref={nestedRef} testID="nested" />
+      </ThemedRoot>,
+    );
     expect(view().props.style).toBe(style);
     expect(ref.current).toBe(target);
+    expect(nestedRef.current).toBe(nestedTarget);
   });
 
-  it('does not request Flex tokens from a legacy root unless the requested background needs them', () => {
+  it('does not request Flex tokens from a legacy root unless the requested background needs them', async () => {
     const theme = new ThemeReference(mockTheme);
-    render(
+    await render(
       <ThemedRoot testID="root" theme={theme}>
         <ThemedRoot testID="literal" surface={{ color: 'green' }} />
       </ThemedRoot>,
     );
     expect(view().props.style).toBeUndefined();
     expect(StyleSheet.flatten(view('literal').props.style).backgroundColor).toBe('green');
-    expect(() => act(() => component!.update(<ThemedRoot theme={theme} surface="content" />))).toThrow(/fluentToFlex/);
+    await expect(screen.rerender(<ThemedRoot theme={theme} surface="content" />)).rejects.toThrow(/fluentToFlex/);
   });
 
-  it('reselects inherited Card colors by appearance and resets scopes at explicit or raw theme boundaries', () => {
+  it('reselects inherited Card colors by appearance and resets scopes at explicit or raw theme boundaries', async () => {
     const theme = new FlexThemeReference({
       surfaces: { defaultCard: { color: 'red' }, regions: { window: { card: { color: ['white', 'black'] as const } } } },
     });
@@ -152,7 +152,7 @@ describe('ThemedRoot', () => {
       seen.push([region?.value, card.rest]);
       return null;
     }
-    render(
+    await render(
       <ThemedRoot theme={theme} appearance={{ colorScheme: 'light' }} plugins={[fluentToFlex]}>
         <CardProbe />
         <ThemedRoot appearance={{ colorScheme: 'dark' }}>
@@ -174,22 +174,22 @@ describe('ThemedRoot', () => {
     expect(seen[3]).toEqual([undefined, expect.anything()]);
   });
 
-  it('tracks keyboard, pointer, and touch input without rerendering consumers', () => {
+  it('tracks keyboard, pointer, and touch input without rerendering consumers', async () => {
     const roots: RootSettings[] = [];
     const themes: ThemeState[] = [];
-    render(
+    await render(
       <ThemedRoot testID="root">
         <Probe roots={roots} themes={themes} />
       </ThemedRoot>,
     );
     const root = roots[0];
-    act(() => view().props.onKeyDownCapture(keyEvent));
+    await act(() => view().props.onKeyDownCapture(keyEvent));
     expect(root.inputModality).toBe('keyboard');
-    act(() => view().props.onPointerDownCapture(pointerEvent));
+    await act(() => view().props.onPointerDownCapture(pointerEvent));
     expect(root.inputModality).toBe('pointer');
-    act(() => view().props.onKeyDown(keyEvent));
+    await act(() => view().props.onKeyDown(keyEvent));
     expect(root.inputModality).toBe('keyboard');
-    act(() => expect(view().props.onStartShouldSetResponderCapture(touchEvent)).toBe(false));
+    await act(() => expect(view().props.onStartShouldSetResponderCapture(touchEvent)).toBe(false));
     expect(root.inputModality).toBe('pointer');
     expect(roots).toEqual([root]);
     expect(themes).toHaveLength(1);
@@ -197,9 +197,9 @@ describe('ThemedRoot', () => {
     expect(keyEvent.stopPropagation).not.toHaveBeenCalled();
   });
 
-  it('uses the cool palette when no theme is specified, even with a warm tone request', () => {
+  it('uses the cool palette when no theme is specified, even with a warm tone request', async () => {
     const themes: ThemeState[] = [];
-    render(
+    await render(
       <ThemedRoot appearance={{ colorScheme: 'dark', colorTone: 'warm' }}>
         <Probe themes={themes} />
       </ThemedRoot>,
@@ -210,7 +210,7 @@ describe('ThemedRoot', () => {
     expect(state.tokens).toEqual(new FlexThemeReference({ base: flexCoolTheme }).resolveFlexTokens(state.appearance));
   });
 
-  it('updates modality before invoking caller handlers and preserves responder ownership', () => {
+  it('updates modality before invoking caller handlers and preserves responder ownership', async () => {
     const roots: RootSettings[] = [];
     const onKeyDown = jest.fn(() => expect(roots[0].inputModality).toBe('keyboard'));
     const onKeyDownCapture = jest.fn(() => expect(roots[0].inputModality).toBe('keyboard'));
@@ -219,7 +219,7 @@ describe('ThemedRoot', () => {
       expect(roots[0].inputModality).toBe('pointer');
       return true;
     });
-    render(
+    await render(
       <ThemedRoot
         testID="root"
         onKeyDown={onKeyDown}
@@ -230,7 +230,7 @@ describe('ThemedRoot', () => {
         <Probe roots={roots} />
       </ThemedRoot>,
     );
-    act(() => {
+    await act(() => {
       view().props.onKeyDownCapture(keyEvent);
       view().props.onKeyDown(keyEvent);
       view().props.onPointerDownCapture(pointerEvent);
@@ -247,22 +247,20 @@ describe('ThemedRoot', () => {
     expect(onStartShouldSetResponderCapture).toHaveBeenCalledWith(touchEvent);
   });
 
-  it('preserves the live context and handler identities across appearance changes', () => {
+  it('preserves the live context and handler identities across appearance changes', async () => {
     const roots: RootSettings[] = [];
-    render(
+    await render(
       <ThemedRoot testID="root">
         <Probe roots={roots} />
       </ThemedRoot>,
     );
     const handlers = view().props;
-    act(() => handlers.onKeyDownCapture(keyEvent));
-    act(() => {
-      component!.update(
-        <ThemedRoot testID="root" appearance={{ colorScheme: 'dark' }}>
-          <Probe roots={roots} />
-        </ThemedRoot>,
-      );
-    });
+    await act(() => handlers.onKeyDownCapture(keyEvent));
+    await screen.rerender(
+      <ThemedRoot testID="root" appearance={{ colorScheme: 'dark' }}>
+        <Probe roots={roots} />
+      </ThemedRoot>,
+    );
     expect(roots.length).toBeGreaterThan(1);
     expect(roots.every((root) => root === roots[0])).toBe(true);
     expect(roots[0].inputModality).toBe('keyboard');
@@ -270,14 +268,14 @@ describe('ThemedRoot', () => {
     expect(view().props.onPointerDownCapture).toBe(handlers.onPointerDownCapture);
   });
 
-  it('shares modality through nested roots even when a nested root replaces the theme', () => {
+  it('shares modality through nested roots even when a nested root replaces the theme', async () => {
     const roots: RootSettings[] = [];
     const nestedRoots: RootSettings[] = [];
     const onKeyDown = jest.fn();
     const onKeyDownCapture = jest.fn();
     const onPointerDownCapture = jest.fn();
     const onStartShouldSetResponderCapture = jest.fn(() => false);
-    render(
+    await render(
       <ThemedRoot testID="root">
         <Probe roots={roots} />
         <ThemedRoot testID="plain">
@@ -302,15 +300,15 @@ describe('ThemedRoot', () => {
     expect(view('nested').props.onKeyDownCapture).toBe(onKeyDownCapture);
     expect(view('nested').props.onPointerDownCapture).toBe(onPointerDownCapture);
     expect(view('nested').props.onStartShouldSetResponderCapture).toBe(onStartShouldSetResponderCapture);
-    act(() => view().props.onKeyDownCapture(keyEvent));
+    await act(() => view().props.onKeyDownCapture(keyEvent));
     expect(nestedRoots[0].inputModality).toBe('keyboard');
     expect(nestedRoots).toHaveLength(1);
   });
 
-  it('isolates independent scene roots', () => {
+  it('isolates independent scene roots', async () => {
     const first: RootSettings[] = [];
     const second: RootSettings[] = [];
-    render(
+    await render(
       <>
         <ThemedRoot testID="root">
           <Probe roots={first} />
@@ -320,16 +318,16 @@ describe('ThemedRoot', () => {
         </ThemedRoot>
       </>,
     );
-    act(() => view().props.onKeyDownCapture(keyEvent));
+    await act(() => view().props.onKeyDownCapture(keyEvent));
     expect(first[0]).not.toBe(second[0]);
     expect(first[0].inputModality).toBe('keyboard');
     expect(second[0].inputModality).toBe('pointer');
   });
 
-  it.each(['macos', 'windows', 'win32', 'web', 'ios', 'android'])('uses supported event surfaces on %s', (platform) => {
+  it.each(['macos', 'windows', 'win32', 'web', 'ios', 'android'])('uses supported event surfaces on %s', async (platform) => {
     // win32 is a runtime platform supported by adapters, but is absent from core RN's OS union.
     jest.replaceProperty(Platform, 'OS', platform as typeof Platform.OS);
-    render(<ThemedRoot testID="root" />);
+    await render(<ThemedRoot testID="root" />);
     expect(view().props.onPointerDownCapture).toEqual(expect.any(Function));
     expect(view().props.onStartShouldSetResponderCapture).toEqual(expect.any(Function));
     if (platform === 'ios' || platform === 'android') {
@@ -341,13 +339,13 @@ describe('ThemedRoot', () => {
     }
   });
 
-  it('inherits a ThemeProvider source and overrides only requested appearance fields', () => {
+  it('inherits a ThemeProvider source and overrides only requested appearance fields', async () => {
     const parentThemes: ThemeState[] = [];
     const nestedThemes: ThemeState[] = [];
     const theme = new FlexThemeReference({
       base: ({ colorScheme }) => ({ color: { backgroundBrandHeavy: colorScheme === 'dark' ? '#111111' : '#eeeeee' } }),
     });
-    render(
+    await render(
       <ThemeProvider theme={theme} appearance={{ colorScheme: 'dark', contrast: 'highContrast' }}>
         <ThemedRoot testID="root">
           <Probe themes={parentThemes} />
@@ -365,14 +363,14 @@ describe('ThemedRoot', () => {
       colorTone: 'cool',
     });
     expect(parentThemes[0].appearance.interfaceLevel).toBe('base');
-    act(() => theme.update({ spacing: { componentBase100: 21 } }));
+    await act(() => theme.update({ spacing: { componentBase100: 21 } }));
     expect(nestedThemes[nestedThemes.length - 1].tokens.spacing.componentBase100).toBe(21);
   });
 
-  it('inherits live appearance sources and merges fallback fields from provider boundaries', () => {
+  it('inherits live appearance sources and merges fallback fields from provider boundaries', async () => {
     const appearance = createAppearanceSource();
     const themes: ThemeState[] = [];
-    render(
+    await render(
       <ThemeProvider
         theme={new FlexThemeReference()}
         appearanceSource={appearance.source}
@@ -386,22 +384,22 @@ describe('ThemedRoot', () => {
       </ThemeProvider>,
     );
     expect(themes[0].appearance).toEqual({ colorScheme: 'dark', contrast: 'highContrast', interfaceLevel: 'elevated', colorTone: 'cool' });
-    act(() => appearance.update({ colorScheme: 'light', contrast: 'standard' }));
+    await act(() => appearance.update({ colorScheme: 'light', contrast: 'standard' }));
     expect(themes[themes.length - 1].appearance).toEqual({
       colorScheme: 'light',
       contrast: 'standard',
       interfaceLevel: 'elevated',
       colorTone: 'cool',
     });
-    act(() => component!.unmount());
+    await screen.unmount();
     expect(appearance.listeners.size).toBe(0);
   });
 
-  it('inherits an explicit color tone through nested roots', () => {
+  it('inherits an explicit color tone through nested roots', async () => {
     const outer: ThemeState[] = [];
     const inherited: ThemeState[] = [];
     const overridden: ThemeState[] = [];
-    render(
+    await render(
       <ThemeProvider theme={new FlexThemeReference()} appearance={{ colorTone: 'warm' }}>
         <ThemedRoot>
           <Probe themes={outer} />
@@ -419,7 +417,7 @@ describe('ThemedRoot', () => {
     expect(overridden[0].appearance).toMatchObject({ colorScheme: 'dark', colorTone: 'cool' });
   });
 
-  it('resolves tone from the provider, then the source, then the fallback, then cool', () => {
+  it('resolves tone from the provider, then the source, then the fallback, then cool', async () => {
     const fromProvider: ThemeState[] = [];
     const fromSource: ThemeState[] = [];
     const fromFallback: ThemeState[] = [];
@@ -427,7 +425,7 @@ describe('ThemedRoot', () => {
     const fromDefault: ThemeState[] = [];
     const sourceWarm = new FlexThemeReference({ appearance: { colorTone: 'warm' }, fallbackAppearance: { colorTone: 'cool' } });
     const fallbackWarm = new FlexThemeReference({ fallbackAppearance: { colorTone: 'warm' } });
-    render(
+    await render(
       <>
         <ThemeProvider theme={sourceWarm} appearance={{ colorTone: 'cool' }}>
           <ThemedRoot>
@@ -463,10 +461,10 @@ describe('ThemedRoot', () => {
     expect(fromDefault[0].appearance.colorTone).toBe('cool');
   });
 
-  it('can opt an inherited fixed appearance back into the inherited system source', () => {
+  it('can opt an inherited fixed appearance back into the inherited system source', async () => {
     const appearance = createAppearanceSource({ colorScheme: 'light' });
     const themes: ThemeState[] = [];
-    render(
+    await render(
       <ThemedRoot appearance={{ colorScheme: 'dark' }} appearanceSource={appearance.source}>
         <ThemedRoot appearance={{ colorScheme: 'system' }}>
           <Probe themes={themes} />
@@ -474,18 +472,18 @@ describe('ThemedRoot', () => {
       </ThemedRoot>,
     );
     expect(themes[0].appearance.colorScheme).toBe('light');
-    act(() => appearance.update({ colorScheme: 'dark' }));
+    await act(() => appearance.update({ colorScheme: 'dark' }));
     expect(themes[themes.length - 1].appearance.colorScheme).toBe('dark');
   });
 
-  it('propagates source fallback changes when the source is invalidated', () => {
+  it('propagates source fallback changes when the source is invalidated', async () => {
     const fallback: Partial<ResolvedThemeAppearance> = { colorScheme: 'dark' };
     const theme = new FlexThemeReference({
       appearanceSource: createAppearanceSource().source,
       fallbackAppearance: fallback,
     });
     const themes: ThemeState[] = [];
-    render(
+    await render(
       <ThemedRoot theme={theme}>
         <ThemedRoot>
           <Probe themes={themes} />
@@ -493,18 +491,18 @@ describe('ThemedRoot', () => {
       </ThemedRoot>,
     );
     expect(themes[0].appearance.colorScheme).toBe('dark');
-    act(() => {
+    await act(() => {
       fallback.colorScheme = 'light';
       theme.invalidate();
     });
     expect(themes[themes.length - 1].appearance.colorScheme).toBe('light');
   });
 
-  it('lets a nested root replace the appearance source without replacing the theme', () => {
+  it('lets a nested root replace the appearance source without replacing the theme', async () => {
     const outer = createAppearanceSource({ colorScheme: 'dark' });
     const inner = createAppearanceSource({ colorScheme: 'light' });
     const themes: ThemeState[] = [];
-    render(
+    await render(
       <ThemedRoot theme={new FlexThemeReference({ base: { spacing: { componentBase100: 23 } } })} appearanceSource={outer.source}>
         <ThemedRoot appearanceSource={inner.source}>
           <Probe themes={themes} />
@@ -513,13 +511,13 @@ describe('ThemedRoot', () => {
     );
     expect(themes[0].appearance.colorScheme).toBe('light');
     expect(themes[0].tokens.spacing.componentBase100).toBe(23);
-    act(() => inner.update({ colorScheme: 'dark' }));
+    await act(() => inner.update({ colorScheme: 'dark' }));
     expect(themes[themes.length - 1].appearance.colorScheme).toBe('dark');
   });
 
-  it('uses an explicit theme configuration rather than inheriting appearance overrides', () => {
+  it('uses an explicit theme configuration rather than inheriting appearance overrides', async () => {
     const themes: ThemeState[] = [];
-    render(
+    await render(
       <ThemedRoot appearance={{ colorScheme: 'dark', contrast: 'highContrast' }}>
         <ThemedRoot
           theme={
@@ -538,14 +536,14 @@ describe('ThemedRoot', () => {
     expect(themes[0].tokens.spacing.componentBase100).toBe(25);
   });
 
-  it('inherits the nearest raw legacy theme rather than a more distant source', () => {
+  it('inherits the nearest raw legacy theme rather than a more distant source', async () => {
     const themes: ThemeState[] = [];
     const legacyTheme = {
       ...mockTheme,
       colors: { ...mockTheme.colors, neutralBackground2: '#123456' },
       host: { ...mockTheme.host, appearance: 'dark' as const },
     };
-    render(
+    await render(
       <ThemedRoot appearance={{ colorTone: 'warm' }} plugins={[fluentToFlex]}>
         <ThemeContext.Provider value={legacyTheme}>
           <ThemedRoot>
@@ -559,14 +557,14 @@ describe('ThemedRoot', () => {
     expect(themes[0].appearance.colorTone).toBe('cool');
   });
 
-  it('inherits plugins across explicit sources, overriding only the matching route and isolating caches', () => {
+  it('inherits plugins across explicit sources, overriding only the matching route and isolating caches', async () => {
     const fluent = new ThemeReference(mockTheme);
     const flex = new FlexThemeReference();
     const states: ThemeState[] = [];
     const themes: Theme[] = [];
     const custom = { ...fluentToFlex, convert: jest.fn(() => defaultFlexTokens) };
     const reverse = { ...flexToFluent, convert: jest.fn(() => mockTheme) };
-    render(
+    await render(
       <ThemedRoot theme={fluent} plugins={[fluentToFlex, flexToFluent]} testID="root">
         <Probe themes={states} />
         <ThemeProvider theme={fluent} plugins={[custom]}>
@@ -594,11 +592,11 @@ describe('ThemedRoot', () => {
     expect(themes[1]).toBe(mockTheme);
   });
 
-  it('uses an explicitly registered Fluent projection for Office unless an exact route is supplied', () => {
+  it('uses an explicitly registered Fluent projection for Office unless an exact route is supplied', async () => {
     const theme = new ThemeReference(new ThemeReference({ family: 'office', base: mockTheme }));
     const states: ThemeState[] = [];
     const custom = { from: 'office', to: 'flex', convert: jest.fn(() => defaultFlexTokens) } as const;
-    render(
+    await render(
       <ThemedRoot theme={theme} plugins={[fluentToFlex]}>
         <Probe themes={states} />
         <ThemedRoot plugins={[custom]}>
@@ -611,7 +609,7 @@ describe('ThemedRoot', () => {
     expect(states[1].tokens).toBe(defaultFlexTokens);
   });
 
-  it('requires a registered adapter only for cross-model reads, even after caching a conversion', () => {
+  it('requires a registered adapter only for cross-model reads, even after caching a conversion', async () => {
     const theme = new ThemeReference(mockTheme);
     const scene = (clear: boolean) => (
       <ThemedRoot theme={theme} plugins={[fluentToFlex]}>
@@ -620,29 +618,25 @@ describe('ThemedRoot', () => {
         </ThemedRoot>
       </ThemedRoot>
     );
-    render(scene(false));
-    expect(() => act(() => component!.update(scene(true)))).toThrow(/fluentToFlex.*design\/interop/);
+    await render(scene(false));
+    await expect(screen.rerender(scene(true))).rejects.toThrow(/fluentToFlex.*design\/interop/);
   });
 
-  it('does not silently return a default Fluent theme under a Flex root', () => {
-    expect(() =>
+  it('does not silently return a default Fluent theme under a Flex root', async () => {
+    await expect(
       render(
         <ThemedRoot>
           <FluentProbe themes={[]} />
         </ThemedRoot>,
       ),
-    ).toThrow(/flexToFluent.*design\/interop/);
+    ).rejects.toThrow(/flexToFluent.*design\/interop/);
   });
 
-  it('rejects ambiguous registrations on the same boundary', () => {
-    expect(() => render(<ThemedRoot plugins={[fluentToFlex, { ...fluentToFlex }]} />)).toThrow('Duplicate theme plugin');
+  it('rejects ambiguous registrations on the same boundary', async () => {
+    await expect(render(<ThemedRoot plugins={[fluentToFlex, { ...fluentToFlex }]} />)).rejects.toThrow('Duplicate theme plugin');
   });
 
-  it('reports a missing scene root instead of returning an untracked modality', () => {
-    expect(() => {
-      act(() => {
-        create(<Probe />);
-      });
-    }).toThrow('useRootSettings must be used within a ThemedRoot.');
+  it('reports a missing scene root instead of returning an untracked modality', async () => {
+    await expect(render(<Probe />)).rejects.toThrow('useRootSettings must be used within a ThemedRoot or RootInputProvider.');
   });
 });

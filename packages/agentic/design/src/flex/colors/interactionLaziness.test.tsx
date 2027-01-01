@@ -2,7 +2,7 @@ import { act, create } from 'react-test-renderer';
 import type { ReactTestRenderer } from 'react-test-renderer';
 
 import * as interaction from '../../color-lib/interaction';
-import { ThemedRoot } from '../../theming/ThemedRoot';
+import { ThemeProvider } from '../../theming/ThemeProvider';
 import { useCardSurface } from '../../theming/surface';
 import type { NormalizedThemeAppearance } from '../../types/appearance.types';
 import { defaultFlexTokenDescription } from '../defaults/defaultTokens';
@@ -94,9 +94,9 @@ describe('interaction derivation laziness', () => {
     let component: ReactTestRenderer;
     act(() => {
       component = create(
-        <ThemedRoot theme={reference} appearance={{ colorScheme: 'light', contrast: 'standard' }}>
+        <ThemeProvider theme={reference} appearance={{ colorScheme: 'light', contrast: 'standard' }}>
           <Probe />
-        </ThemedRoot>,
+        </ThemeProvider>,
       );
     });
 
@@ -115,10 +115,10 @@ describe('interaction derivation laziness', () => {
     let component: ReactTestRenderer;
     act(() => {
       component = create(
-        <ThemedRoot theme={reference} appearance={lightCool}>
+        <ThemeProvider theme={reference} appearance={lightCool}>
           <Probe />
           <Probe />
-        </ThemedRoot>,
+        </ThemeProvider>,
       );
     });
     expect(seen[0].rest).toBe('#dedede');

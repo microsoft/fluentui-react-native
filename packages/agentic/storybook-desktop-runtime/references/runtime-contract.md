@@ -54,12 +54,13 @@ the macOS viewport does not wrap Windows stories or nest their scrollers.
 
 ## Theme and chrome
 
-One Flex `ThemedRoot` covers the app, toolbar, and chrome, so the Storybook
-chrome and story canvas always use the Flex theme. The root registers `fluentToFlex`
+One Flex `ThemedRoot` from `@fluentui-react-native/components` covers the app, toolbar, and chrome.
+The root paints the window and registers `fluentToFlex`
 and `flexToFluent` from `@fluentui-react-native/design/interop` so stories can
 use either model under either toolbar selection. Story content receives the
-selected theme through a nested `ThemeProvider` that adds no view and shares the
-root's input modality. Theme changes update the preview and chrome without
+selected theme through a nested `ThemeProvider` that shares the root's input modality.
+Its `Surface` resolves both the preview and Card fills **inside** that provider.
+Theme changes update the preview and chrome without
 replacing the Storybook instance. macOS and Windows keep upstream LiteUI; Win32
 uses the package's desktop chrome with persistent resizable sidebar, story
 preview, bottom addon panel, and optional Callout-backed pop-outs. Do not add
@@ -73,7 +74,7 @@ story argument, driver capability or editable manifest field.
 
 `ThemePicker` and `useThemePicker` from `@fluentui-react-native/components/test` supply the toolbar and its
 selection state. The runtime maps the source to a theme reference, registers the adapters, and maps Flex tokens
-to Storybook chrome colors. The toolbar selects four axes from inline dropdown menus:
+to Storybook chrome colors. The toolbar selects five axes with `Dropdown` and `ListboxItem`:
 
 | Axis     | Test-ID segment | Values                                                                                                  |
 | -------- | --------------- | ------------------------------------------------------------------------------------------------------- |
@@ -81,6 +82,7 @@ to Storybook chrome colors. The toolbar selects four axes from inline dropdown m
 | Scheme   | `scheme`        | `light`, `dark`, or `system`, which follows the platform appearance                                     |
 | Contrast | `contrast`      | `standard` or `highContrast`                                                                            |
 | Tone     | `tone`          | `cool` or `warm`; Flex only, so it is disabled and reports `cool` for the Fluent theme, chrome included |
+| Surface  | `surface`       | Preview region: `content` (initial), `sidebar`, `pane`, `window`, `menu`, `popover`, or `tooltip`       |
 
 The chrome and story themes receive the selection as one structured appearance
 request, so a selection never constructs a new theme reference. The default,
@@ -90,7 +92,19 @@ ID `<prefix>-theme-<segment>` that reports its value and expanded state; its
 open menu is `<prefix>-theme-<segment>-menu`; and each option is
 `<prefix>-theme-<segment>-<value>`. One menu is open at a time, and selecting
 an option closes it. Native story tests can select a theme configuration
-through these IDs before asserting.
+through these IDs before asserting. On macOS, locate options in the dropdown's owned popup window.
+
+**Customize** (`<prefix>-theme-customize`) opens `CustomizeSurface` in a native Popover. Surface and Card
+each offer the region default, a neutral Flex token, or a hex color. The `-background-hex` and `-card-hex`
+editors accept 3, 4, 6 or 8 hex digits with an optional `#` and alpha last. Valid edits apply live;
+invalid drafts leave the last valid fill in place. Clearing a field restores its default. Closing keeps valid edits;
+**Reset** or choosing a different region clears both overrides. Explicit story backgrounds still win over
+the preview fill, without replacing the Card policy.
+
+The toolbar and inline addon panel use pane surfaces, the story list uses sidebar, inline menus use menu,
+and native popups use popover. LiteUI shares `background.content` between its sidebar and StoryView.
+The chrome palette maps it to sidebar, while the nested StoryView palette leaves it transparent so the
+preview paints only once, including when its fill is translucent. The window is the preview underlay.
 
 Opaque platform colors may be unusable by Storybook JavaScript color
 utilities. Preserve native tokens; use the documented contrasting theme color

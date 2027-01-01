@@ -222,6 +222,7 @@
       "teaching-popover",
       "text",
       "textarea",
+      "themed-root",
       "toast",
       "toggle-button",
       "toolbar",
@@ -296,6 +297,7 @@
       "teaching-popover",
       "text",
       "textarea",
+      "themed-root",
       "toggle-button",
       "toolbar",
       "tree",
@@ -1554,6 +1556,15 @@
         "modified": ["usage.md"]
       },
       "candidateStatus": "review-required"
+    },
+    {
+      "component": "themed-root",
+      "lifecycle": "implemented",
+      "conformance": "reviewed",
+      "releaseDifferences": [],
+      "marketplaceDrift": null,
+      "originDrift": null,
+      "candidateStatus": "not-applicable"
     },
     {
       "component": "toast",

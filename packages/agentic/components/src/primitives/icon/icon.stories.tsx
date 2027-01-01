@@ -1,6 +1,7 @@
 /** @jsxImportSource @fluentui-react-native/framework-base */
 import type { ReactNode } from 'react';
-import { Image as NativeImage, StyleSheet, Text, View } from 'react-native';
+import { Image as NativeImage, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/text/text';
 import type { ViewStyle } from 'react-native';
 
 import type { Meta, StoryObj } from '@storybook/react-native';

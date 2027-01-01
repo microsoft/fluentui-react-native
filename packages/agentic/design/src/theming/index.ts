@@ -61,8 +61,11 @@ export { useTheme } from '../fluent/useTheme';
 export type { OfficePalette, OfficePaletteColors } from '../fluent/types/officePalette.types';
 export { ThemeProvider } from './ThemeProvider';
 export type { ThemeProviderProps } from './ThemeProvider';
-export { ThemedRoot } from './ThemedRoot';
-export type { ThemedRootProps } from './ThemedRoot';
+export { useRootTheme } from './useRootTheme';
+export type { RootThemeOptions } from './useRootTheme';
+export { RootInputProvider } from './RootInputProvider';
+export { useRootInputProps } from './useRootInputProps';
+export type { RootInputViewProps } from './useRootInputProps';
 export { SurfaceScope, useCardSurface, useCurrentSurface, useSurface } from './surface';
 export type {
   CardSurface,

@@ -1,0 +1,6 @@
+[
+  { "id": "light", "caption": "Light window", "requirements": ["THR-002", "THR-004"], "width": 196 },
+  { "id": "dark", "caption": "Dark window", "requirements": ["THR-002", "THR-004"], "width": 196 },
+  { "id": "nested", "caption": "Inherited region", "requirements": ["THR-001", "THR-004"], "width": 196 },
+  { "id": "transparent", "caption": "Painting disabled", "requirements": ["THR-004"], "width": 196 }
+]

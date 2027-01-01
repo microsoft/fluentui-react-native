@@ -6,11 +6,14 @@ style factories, and an opt-in runtime color library. Legacy theme and token pac
 
 ## Quick start
 
-Wrap a scene in `ThemedRoot` (or `ThemeProvider`) and read Flex tokens with `useThemeState`:
+Use `ThemeProvider` to supply a theme without adding a View. For a scene View with input tracking and
+surface painting, use `ThemedRoot` from `@fluentui-react-native/components` (React 19.1.4).
+**Breaking change:** `ThemedRoot` and `ThemedRootProps` are no longer exported by `design` or `design/theming`.
 
 ```tsx
 import { Text } from 'react-native';
-import { FlexThemeReference, ThemedRoot, useThemeState } from '@fluentui-react-native/design';
+import { ThemedRoot } from '@fluentui-react-native/components';
+import { FlexThemeReference, useThemeState } from '@fluentui-react-native/design';
 
 const theme = new FlexThemeReference({ appearance: { colorScheme: 'system' } });
 
@@ -37,7 +40,7 @@ models is no longer automatic.** Register `fluentToFlex` for Flex components und
 for legacy components under a Flex theme (including a default `ThemedRoot`). Register both if the app switches models:
 
 ```tsx
-import { ThemedRoot } from '@fluentui-react-native/design';
+import { ThemedRoot } from '@fluentui-react-native/components';
 import { flexToFluent, fluentToFlex } from '@fluentui-react-native/design/interop';
 
 const plugins = [fluentToFlex, flexToFluent];
@@ -59,7 +62,7 @@ Fluent's own light, dark, and high-contrast themes ship in the `themes` entry po
 system appearance, including high contrast:
 
 ```tsx
-import { ThemedRoot } from '@fluentui-react-native/design';
+import { ThemedRoot } from '@fluentui-react-native/components';
 import { fluentToFlex } from '@fluentui-react-native/design/interop';
 import { fluentTheme } from '@fluentui-react-native/design/themes';
 

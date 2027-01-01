@@ -3,7 +3,7 @@
   "component": "surface",
   "lifecycle": "implemented",
   "conformance": "reviewed",
-  "reviewedAt": "2026-12-30",
+  "reviewedAt": "2026-12-31",
   "sources": [
     {
       "id": "local-foundation",
@@ -26,7 +26,7 @@
           "id": "furn-themed-root",
           "type": "repository",
           "authority": "compatibility-reference",
-          "location": "packages/agentic/design/src/theming/ThemedRoot.tsx"
+          "location": "packages/agentic/components/src/components/themed-root/SPEC.md"
         },
         {
           "id": "react-native-view-081",

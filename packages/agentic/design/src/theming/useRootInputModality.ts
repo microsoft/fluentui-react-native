@@ -2,7 +2,7 @@ import * as React from 'react';
 
 import { useRootSettings } from './rootContext';
 import type { InputModality } from './rootContext';
-import { useRootInputController } from './rootInputController';
+import { useRootInputContext } from './rootInputController';
 
 const noSubscription = () => () => undefined;
 
@@ -11,7 +11,7 @@ const noSubscription = () => () => undefined;
  * Unfocused consumers can opt out of notifications while still reading the snapshot.
  */
 export function useRootInputModality(subscribe = true): InputModality {
-  const controller = useRootInputController();
+  const { controller } = useRootInputContext();
   const settings = useRootSettings();
   const getSnapshot = React.useCallback(() => settings.inputModality, [settings]);
   return React.useSyncExternalStore(subscribe ? controller.subscribe : noSubscription, getSnapshot, getSnapshot);

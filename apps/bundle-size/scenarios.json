@@ -12,17 +12,25 @@
       "namespace": true
     },
     {
-      "name": "design-themed-root",
+      "name": "components-themed-root",
+      "module": "@fluentui-react-native/components",
+      "exports": ["ThemedRoot"],
+      "requiredOutputPatterns": ["/components/src/components/themed-root/themed-root.", "/design/src/theming/useRootTheme."],
+      "forbiddenOutputPatterns": ["/design/src/interop/", "/design/src/fluent/", "/design/src/test/", "/color-lib/compositing."]
+    },
+    {
+      "name": "design-root-providers",
       "module": "@fluentui-react-native/design",
-      "exports": ["ThemedRoot", "useRootSettings", "useThemeState"],
+      "exports": ["ThemeProvider", "RootInputProvider", "useRootInputProps", "useRootTheme", "useRootSettings", "useThemeState"],
       "forbiddenInputPatterns": [
+        "/components/src/",
         "/design/src/interop/",
         "/design/src/fluent/",
         "/design/src/deprecated/",
         "/design/src/test/",
         "/color-lib/compositing."
       ],
-      "requiredInputPatterns": ["/design/src/flex/useThemeState.", "/design/src/theming/ThemedRoot."],
+      "requiredInputPatterns": ["/design/src/flex/useThemeState.", "/design/src/theming/useRootTheme."],
       "requiredOutputPatterns": ["/color-lib/interaction.", "/design/src/flex/colors/interactionPolicy."]
     },
     {

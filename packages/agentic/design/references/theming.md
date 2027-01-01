@@ -91,12 +91,20 @@ A `ThemeProvider` does not inherit a parent's source or appearance requests. It 
 resolves from the provider prop, then the source option, then the selected appearance source, then the fallback
 (`light`, `standard`, and `base` unless a source or provider supplies another fallback).
 
-`ThemedRoot` is a `View` wrapped in a `ThemeProvider`. With no `theme`, it inherits the nearest boundary's source,
+`ThemedRoot` from `@fluentui-react-native/components` is a `View` wrapped in a `ThemeProvider`.
+With no `theme`, it inherits the nearest boundary's source,
 requested appearance, appearance source, and fallback, overriding only the fields it sets; with no boundary it uses a
 `FlexThemeReference` based on `flexCoolTheme`. An explicit `theme` starts a new configuration. The outermost root also provides
 `RootContext` and input-modality tracking; `RootInputBoundary` attaches popup or window content to the same scene.
 User-facing examples are in the repository's
 [theming basics](https://github.com/microsoft/fluentui-react-native/blob/main/docs/pages/Theming/Basics.md).
+
+For a custom scene host, call `useRootTheme(options)` **above** the new boundary and spread the result
+onto `ThemeProvider`. Place `RootInputProvider` inside it. Neither provider adds a View. In a child
+component, call `useRootInputProps(viewProps)` and spread its `inputProps` **after** `viewProps` on the
+host. `isSceneRoot` identifies the outermost input provider. Nested providers reuse the same controller
+and return no tracking handlers. A popup in a separate native window can use `RootInputBoundary`
+or pass `'popup'` as the second hook argument to track input on its own host.
 
 `useThemeState`, `useThemeAppearance`, and `useTheme` select the same effective boundary. A nearer raw
 `ThemeContext.Provider` whose `Theme` differs from the one published by the nearest `ThemeProvider` becomes an implicit
@@ -152,7 +160,7 @@ needs on `ThemedRoot` or `ThemeProvider` in each React tree. The first unsupport
 error naming the missing plugin; mounting a provider, reading appearance, or reading the authored model does not.
 
 ```tsx
-import { ThemedRoot } from '@fluentui-react-native/design';
+import { ThemedRoot } from '@fluentui-react-native/components';
 import { flexToFluent, fluentToFlex } from '@fluentui-react-native/design/interop';
 import { fluentTheme } from '@fluentui-react-native/design/themes';
 
@@ -318,7 +326,7 @@ out of a bundle, or use one as the base of your own `ThemeReference` to extend i
 through `useThemeState` with `fluentToFlex` registered.
 
 ```tsx
-import { ThemedRoot } from '@fluentui-react-native/design';
+import { ThemedRoot } from '@fluentui-react-native/components';
 import { fluentToFlex } from '@fluentui-react-native/design/interop';
 import { fluentTheme } from '@fluentui-react-native/design/themes';
 

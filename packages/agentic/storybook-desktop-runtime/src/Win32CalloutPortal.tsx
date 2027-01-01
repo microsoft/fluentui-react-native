@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 import { Callout } from '@fluentui-react-native/native-core/legacy';
 import type { CalloutProps, DirectionalHint } from '@fluentui-react-native/native-core/legacy';
-import { RootInputBoundary } from '@fluentui-react-native/design';
+import { RootInputBoundary, SurfaceScope, useSurface } from '@fluentui-react-native/design';
 import { useTheme } from '@storybook/react-native-theming';
 
 type Win32CalloutPortalProps = React.PropsWithChildren<{
@@ -31,6 +31,7 @@ export function Win32CalloutPortal({
   width,
 }: Win32CalloutPortalProps) {
   const theme = useTheme();
+  const popover = useSurface('popover');
 
   if (!visible) {
     return null;
@@ -40,7 +41,7 @@ export function Win32CalloutPortal({
     <Callout
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="dialog"
-      backgroundColor={theme.background.content}
+      backgroundColor={popover.backgroundColor}
       borderColor={theme.appBorderColor}
       borderRadius={8}
       borderWidth={1}
@@ -58,10 +59,10 @@ export function Win32CalloutPortal({
     >
       <RootInputBoundary
         collapsable={false}
-        style={[styles.content, { backgroundColor: theme.background.content, height, width }]}
+        style={[styles.content, { backgroundColor: popover.backgroundColor, height, width }]}
         testID={`${testID}-content`}
       >
-        {children}
+        <SurfaceScope value={popover}>{children}</SurfaceScope>
       </RootInputBoundary>
     </Callout>
   );

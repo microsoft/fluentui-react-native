@@ -19,7 +19,6 @@ import type { Theme } from '../../fluent/types/Theme.types';
 import { useTheme } from '../../fluent/useTheme';
 import { useThemeState } from '../../flex/useThemeState';
 import { fluentToFlex } from '../../interop';
-import { ThemedRoot } from '../../theming/ThemedRoot';
 import { ThemeProvider } from '../../theming/ThemeProvider';
 import type { ResolvedThemeAppearance, ThemeAppearanceSource, ThemeAppearanceSourceSnapshot } from '../../types/appearance.types';
 import { fluentDarkTheme, fluentHcTheme, fluentLightTheme, fluentTheme } from '../index';
@@ -158,7 +157,7 @@ describe('fluentTheme', () => {
     act(() => component.unmount());
   });
 
-  it('feeds Flex consumers under a ThemedRoot from its alias colors', () => {
+  it('feeds Flex consumers under a ThemeProvider from its alias colors', () => {
     const appearance = createAppearanceSource({ colorScheme: 'dark' });
     const seen: unknown[] = [];
     const Probe = () => {
@@ -169,9 +168,9 @@ describe('fluentTheme', () => {
 
     act(() => {
       component = create(
-        <ThemedRoot theme={fluentTheme} plugins={[fluentToFlex]} appearanceSource={appearance.source}>
+        <ThemeProvider theme={fluentTheme} plugins={[fluentToFlex]} appearanceSource={appearance.source}>
           <Probe />
-        </ThemedRoot>,
+        </ThemeProvider>,
       );
     });
     expect(seen.at(-1)).toBe(darkAliasColors.neutralForeground1);

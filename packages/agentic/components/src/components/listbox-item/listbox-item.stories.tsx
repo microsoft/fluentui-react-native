@@ -1,7 +1,8 @@
 /** @jsxImportSource @fluentui-react-native/framework-base */
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../text/text';
 import type { AccessibilityActionEvent, ViewProps } from 'react-native';
 
 import type { Meta, StoryObj } from '@storybook/react-native';
@@ -36,7 +37,7 @@ const Avatar = directComponent<ViewProps>((props: ViewProps) => (
       { width: 24, height: 24, borderRadius: 12, backgroundColor: '#dce9ff', alignItems: 'center', justifyContent: 'center' },
     ]}
   >
-    <Text>A</Text>
+    <Text style={{ color: '#0f548c' }}>A</Text>
   </View>
 ));
 

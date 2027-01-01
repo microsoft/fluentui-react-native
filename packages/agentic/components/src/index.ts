@@ -471,6 +471,12 @@ export { renderTextarea_unstable } from './components/textarea/renderTextarea';
 export { useTextarea_unstable } from './components/textarea/useTextarea';
 export { useTextareaStyles_unstable } from './components/textarea/useTextareaStyles';
 
+export { ThemedRoot } from './components/themed-root/themed-root';
+export type { ThemedRootProps, ThemedRootSlots, ThemedRootState, ThemedRootViewProps } from './components/themed-root/themed-root.types';
+export { renderThemedRoot_unstable } from './components/themed-root/renderThemedRoot';
+export { useThemedRoot_unstable } from './components/themed-root/useThemedRoot';
+export { useThemedRootStyles_unstable } from './components/themed-root/useThemedRootStyles';
+
 export { Toolbar } from './components/toolbar/toolbar';
 export type { ToolbarProps, ToolbarSize, ToolbarState } from './components/toolbar/toolbar.types';
 export { renderToolbar_unstable } from './components/toolbar/renderToolbar';
