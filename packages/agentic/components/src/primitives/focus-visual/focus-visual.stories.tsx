@@ -1,7 +1,9 @@
 /** @jsxImportSource @fluentui-react-native/framework-base */
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../../components/text/text';
 
 import type { Meta, StoryObj } from '@storybook/react-native';
+import { useThemeState } from '@fluentui-react-native/design';
 
 import { FocusVisual, createFocusVisualProps_unstable } from './focus-visual';
 import { VisualOverview } from '../../common/VisualOverview.story-helpers';
@@ -24,22 +26,25 @@ export default meta;
 
 type Story = StoryObj<typeof FocusVisual>;
 
-const FocusTarget = ({ dual, testID, visible = true }: { dual?: boolean; testID?: string; visible?: boolean }) => (
-  <View style={styles.target}>
-    <Text>Focus target</Text>
-    <FocusVisual
-      {...createFocusVisualProps_unstable({
-        borderRadius: 6,
-        innerColor: dual ? '#ffffff' : undefined,
-        innerWidth: dual ? 1 : undefined,
-        outerColor: '#000000',
-        outerWidth: 2,
-        visible,
-      })}
-      testID={testID}
-    />
-  </View>
-);
+const FocusTarget = ({ dual, testID, visible = true }: { dual?: boolean; testID?: string; visible?: boolean }) => {
+  const { color } = useThemeState().tokens;
+  return (
+    <View style={[styles.target, { backgroundColor: color.surfaceNeutralNear.rest }]}>
+      <Text>Focus target</Text>
+      <FocusVisual
+        {...createFocusVisualProps_unstable({
+          borderRadius: 6,
+          innerColor: dual ? color.surfaceNeutralNearer.rest : undefined,
+          innerWidth: dual ? 1 : undefined,
+          outerColor: color.foregroundNeutralPrimary.rest,
+          outerWidth: 2,
+          visible,
+        })}
+        testID={testID}
+      />
+    </View>
+  );
+};
 
 export const Default: Story = {
   render: () => <FocusTarget testID="agentic-storybook-focus-visual" />,
@@ -79,7 +84,6 @@ const styles = StyleSheet.create({
   },
   target: {
     alignItems: 'center',
-    backgroundColor: '#fafafa',
     borderRadius: 6,
     justifyContent: 'center',
     minHeight: 40,

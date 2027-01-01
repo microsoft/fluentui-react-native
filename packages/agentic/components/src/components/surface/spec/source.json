@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "component": "surface",
+  "lifecycle": "implemented",
+  "conformance": "reviewed",
+  "reviewedAt": "2026-12-31",
+  "sources": [
+    {
+      "id": "local-foundation",
+      "kind": "local-foundation",
+      "authority": "normative",
+      "references": [
+        {
+          "id": "flex-surface-tokens",
+          "type": "repository",
+          "authority": "token-reference",
+          "location": "packages/agentic/design/src/tokens/mappings/flex-token-map.yaml"
+        },
+        {
+          "id": "furn-card",
+          "type": "repository",
+          "authority": "compatibility-reference",
+          "location": "packages/agentic/components/src/components/card/SPEC.md"
+        },
+        {
+          "id": "furn-themed-root",
+          "type": "repository",
+          "authority": "compatibility-reference",
+          "location": "packages/agentic/components/src/components/themed-root/SPEC.md"
+        },
+        {
+          "id": "react-native-view-081",
+          "type": "external",
+          "authority": "platform-contract",
+          "location": "https://reactnative.dev/docs/0.81/view"
+        }
+      ]
+    }
+  ],
+  "divergences": [{ "id": "surface-local-foundation", "status": "accepted" }],
+  "requirements": [
+    {
+      "id": "SRF-001",
+      "evidence": ["surface.types.ts", "surface.types.test.tsx", "useSurface.ts", "surface.test.tsx", "surface.stories.tsx"],
+      "plannedEvidence": ["spec/visuals"]
+    },
+    {
+      "id": "SRF-002",
+      "evidence": ["useSurfaceStyles.ts", "surface.test.tsx", "surface.stories.tsx"],
+      "plannedEvidence": ["spec/visuals"]
+    },
+    { "id": "SRF-003", "evidence": ["renderSurface.tsx", "surface.test.tsx", "surface.stories.tsx"], "plannedEvidence": ["spec/visuals"] },
+    { "id": "SRF-004", "evidence": ["surface.test.tsx"] },
+    { "id": "SRF-005", "evidence": ["surface.test.tsx"] }
+  ]
+}

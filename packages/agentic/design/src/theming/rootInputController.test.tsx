@@ -4,7 +4,7 @@ import type { ReactTestRenderer } from 'react-test-renderer';
 
 import { RootInputBoundary } from './RootInputBoundary';
 import { createRootInputController } from './rootInputController';
-import { ThemedRoot } from './ThemedRoot';
+import { RootInputProvider } from './RootInputProvider';
 import { useRootSettings } from './rootContext';
 import { useRootInputModality } from './useRootInputModality';
 import type { RootSettings } from './rootContext';
@@ -42,12 +42,14 @@ describe('root input controller', () => {
     function Scene() {
       rootRenders();
       return (
-        <ThemedRoot>
+        <RootInputProvider>
           <Probe subscribed={false} />
-          <RootInputBoundary testID="popup">
-            <Probe subscribed />
-          </RootInputBoundary>
-        </ThemedRoot>
+          <RootInputProvider>
+            <RootInputBoundary testID="popup">
+              <Probe subscribed />
+            </RootInputBoundary>
+          </RootInputProvider>
+        </RootInputProvider>
       );
     }
     let tree: ReactTestRenderer;

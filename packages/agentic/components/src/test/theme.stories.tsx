@@ -1,7 +1,10 @@
 import { useId, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react-native';
-import { useThemeState } from '@fluentui-react-native/design';
+import { useCurrentSurface, useThemeState } from '@fluentui-react-native/design';
+import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
+import type { WdioStory } from '@fluentui-react-native/storybook-desktop/testing';
+import { StoryStatus } from '../common/StoryStatus.story-helpers';
 import {
   Accordion,
   Avatar,
@@ -531,3 +534,47 @@ const styles = StyleSheet.create({
 });
 
 export const Overview: StoryObj = { render: () => <ThemeOverview /> };
+
+function SurfacePreview() {
+  const surface = useCurrentSurface();
+  const background = typeof surface?.value === 'string' ? surface.value : (surface?.value.flex ?? surface?.value.color);
+  const card = surface?.card.flex ?? surface?.card.color;
+  return (
+    <View style={styles.gallery}>
+      <StoryStatus testID="theme-surface-value">{`Surface: ${typeof background === 'string' ? background : 'Custom color'}`}</StoryStatus>
+      <Card
+        content={{
+          children: <StoryStatus testID="theme-card-value">{`Card: ${typeof card === 'string' ? card : 'Custom color'}`}</StoryStatus>,
+        }}
+      />
+    </View>
+  );
+}
+
+export const Surface: WdioStory<StoryObj> = {
+  render: () => <SurfacePreview />,
+  wdio: [
+    desktopIt('previews surface and Card fills from the Customize popup', { requires: ['physical-click'] }, async (context) => {
+      const { inPopupWindow } = await import('../components/popover/popover.wdio.ts');
+      const { browser, expect } = context;
+      const click = async (id: string) => (await browser.$(`~agentic-storybook-theme-${id}`)).click();
+      const surface = await browser.$('~theme-surface-value');
+      const card = await browser.$('~theme-card-value');
+      await click('surface');
+      await inPopupWindow(context, () => click('surface-sidebar'));
+      await expect(surface).toHaveText('Surface: sidebar');
+      await click('customize');
+      await inPopupWindow(context, async () => {
+        await click('customize-background-surfaceNeutralFarther');
+        await click('customize-card-surfaceNeutralNear');
+        await click('customize-done');
+      });
+      await expect(surface).toHaveText('Surface: surfaceNeutralFarther');
+      await expect(card).toHaveText('Card: surfaceNeutralNear');
+      await click('surface');
+      await inPopupWindow(context, () => click('surface-content'));
+      await expect(surface).toHaveText('Surface: content');
+      await expect(card).toHaveText('Card: surfaceNeutralTranslucent');
+    }),
+  ],
+};

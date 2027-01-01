@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Surface } from '@fluentui-react-native/components';
 import { ThemeProvider } from '@storybook/react-native-theming';
 import { StorageProvider } from '@storybook/react-native-ui-common';
 import type { SBUI, Selection } from '@storybook/react-native-ui-common';
@@ -69,14 +70,14 @@ export const StorybookUIComponent: SBUI = ({ children, setStory, storage, story,
   return (
     <ThemeProvider theme={theme}>
       <StorageProvider storage={storage}>
-        <View style={[styles.root, { backgroundColor: theme.background.app }]} testID={chromeTestID}>
+        <Surface value="window" style={styles.root} testID={chromeTestID}>
           {sidebarVisible ? (
             <>
-              <View
+              <Surface
+                value="sidebar"
                 style={[
                   styles.sidebar,
                   {
-                    backgroundColor: theme.background.content,
                     borderColor: theme.appBorderColor,
                     width: sidebarWidth,
                   },
@@ -106,16 +107,17 @@ export const StorybookUIComponent: SBUI = ({ children, setStory, storage, story,
                     storyId={story?.id}
                   />
                 </View>
-              </View>
+              </Surface>
               <Win32ResizeHandle direction="horizontal" onResize={resizeSidebar} testID={sidebarResizeTestID} />
             </>
           ) : null}
           <View style={styles.main}>
             {!sidebarVisible ? (
-              <View
+              <Surface
+                value="pane"
                 accessibilityLabel="Storybook desktop toolbar"
                 accessible
-                style={[styles.toolbar, { backgroundColor: theme.background.content, borderBottomColor: theme.appBorderColor }]}
+                style={[styles.toolbar, { borderBottomColor: theme.appBorderColor }]}
                 testID={toolbarTestID}
               >
                 <Pressable
@@ -174,7 +176,7 @@ export const StorybookUIComponent: SBUI = ({ children, setStory, storage, story,
                 <Text numberOfLines={1} style={[styles.currentStory, { color: theme.textMutedColor }]}>
                   {story ? `${story.title}/${story.name}` : 'No story selected'}
                 </Text>
-              </View>
+              </Surface>
             ) : null}
             <View
               key={previewKey}
@@ -186,18 +188,9 @@ export const StorybookUIComponent: SBUI = ({ children, setStory, storage, story,
             {addonsVisible ? (
               <>
                 <Win32ResizeHandle direction="vertical" onResize={resizeAddons} testID={addonsResizeTestID} />
-                <View
-                  style={[
-                    styles.addons,
-                    {
-                      backgroundColor: theme.background.content,
-                      height: addonsHeight,
-                    },
-                  ]}
-                  testID={inlineAddonsTestID}
-                >
+                <Surface value="pane" style={[styles.addons, { height: addonsHeight }]} testID={inlineAddonsTestID}>
                   <Win32AddonsPanel onClose={() => setAddonsVisible(false)} parameters={story?.parameters} storyId={story?.id} />
-                </View>
+                </Surface>
               </>
             ) : null}
           </View>
@@ -247,7 +240,7 @@ export const StorybookUIComponent: SBUI = ({ children, setStory, storage, story,
           >
             <Win32AddonsPanel onClose={closeAddonsDrawer} parameters={story?.parameters} storyId={story?.id} />
           </Win32CalloutPortal>
-        </View>
+        </Surface>
       </StorageProvider>
     </ThemeProvider>
   );

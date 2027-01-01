@@ -19,6 +19,9 @@ The macOS and Win32 story decorators use a scrollable viewport that centers
 small stories without clipping oversized stories behind the chrome.
 Windows retains its existing non-scrolling, centered story container.
 
+The toolbar's **Surface** picker changes the story preview region. **Customize** opens a native popup to
+preview surface and Card fills independently using theme tokens or hex colors without changing the surrounding chrome.
+
 Read the [integration reference](references/integration.md) before wiring the
 runtime into an app, and the [runtime contract](references/runtime-contract.md)
 before changing bridge, Metro, theme, or chrome behavior. The

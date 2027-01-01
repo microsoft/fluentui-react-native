@@ -57,17 +57,35 @@
     },
     {
       "platform": "macos",
-      "scenario": "design-themed-root",
-      "rawBytes": 55262,
-      "gzipBytes": 14869,
-      "moduleCount": 51,
-      "metafileInputCount": 73,
+      "scenario": "components-themed-root",
+      "rawBytes": 42500,
+      "gzipBytes": 14145,
+      "moduleCount": 65,
+      "metafileInputCount": 555,
       "workspaceModules": {
-        "@fluentui-react-native/design": 32,
+        "@fluentui-react-native/components": 5,
+        "@fluentui-react-native/design": 35,
+        "@fluentui-react-native/framework-base": 24
+      },
+      "workspaceBytes": {
+        "@fluentui-react-native/components": 903,
+        "@fluentui-react-native/design": 35153,
+        "@fluentui-react-native/framework-base": 6408
+      }
+    },
+    {
+      "platform": "macos",
+      "scenario": "design-root-providers",
+      "rawBytes": 36501,
+      "gzipBytes": 12105,
+      "moduleCount": 54,
+      "metafileInputCount": 77,
+      "workspaceModules": {
+        "@fluentui-react-native/design": 35,
         "@fluentui-react-native/framework-base": 18
       },
       "workspaceBytes": {
-        "@fluentui-react-native/design": 53256,
+        "@fluentui-react-native/design": 34486,
         "@fluentui-react-native/framework-base": 1964
       }
     },
@@ -267,17 +285,35 @@
     },
     {
       "platform": "windows",
-      "scenario": "design-themed-root",
-      "rawBytes": 55186,
-      "gzipBytes": 14822,
-      "moduleCount": 52,
-      "metafileInputCount": 74,
+      "scenario": "components-themed-root",
+      "rawBytes": 42424,
+      "gzipBytes": 14113,
+      "moduleCount": 65,
+      "metafileInputCount": 550,
       "workspaceModules": {
-        "@fluentui-react-native/design": 33,
+        "@fluentui-react-native/components": 5,
+        "@fluentui-react-native/design": 35,
+        "@fluentui-react-native/framework-base": 24
+      },
+      "workspaceBytes": {
+        "@fluentui-react-native/components": 903,
+        "@fluentui-react-native/design": 35077,
+        "@fluentui-react-native/framework-base": 6408
+      }
+    },
+    {
+      "platform": "windows",
+      "scenario": "design-root-providers",
+      "rawBytes": 36427,
+      "gzipBytes": 12073,
+      "moduleCount": 54,
+      "metafileInputCount": 78,
+      "workspaceModules": {
+        "@fluentui-react-native/design": 35,
         "@fluentui-react-native/framework-base": 18
       },
       "workspaceBytes": {
-        "@fluentui-react-native/design": 53180,
+        "@fluentui-react-native/design": 34412,
         "@fluentui-react-native/framework-base": 1964
       }
     },

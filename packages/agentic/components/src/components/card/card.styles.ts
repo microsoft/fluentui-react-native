@@ -72,8 +72,10 @@ export function getCardChrome(state: CardState): { root: ViewStyle; nestedConten
             ? 'hovered'
             : 'rest',
   };
+  const root = resolveTokenStates(tokens.root, variant).style;
+  const member = variant.visualState === 'hovered' ? 'hover' : variant.visualState === 'pressed' ? 'pressed' : 'rest';
   return {
-    root: resolveTokenStates(tokens.root, variant).style,
+    root: root.backgroundColor === undefined ? { ...root, backgroundColor: state.cardSurface[member] } : root,
     nestedContent: resolveTokenStates(tokens.nestedContent, variant).style,
   };
 }

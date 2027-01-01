@@ -44,10 +44,12 @@ export {
   resolveThemeAppearance,
   RootContext,
   RootInputBoundary,
-  ThemedRoot,
+  RootInputProvider,
   ThemeProvider,
   useRootSettings,
   useRootInputModality,
+  useRootInputProps,
+  useRootTheme,
 } from './theming/modern';
 export type {
   ColorTone,
@@ -62,7 +64,9 @@ export type {
   NormalizedThemeAppearance,
   PartialFlexTokens,
   ResolvedThemeAppearance,
+  RootInputViewProps,
   RootSettings,
+  RootThemeOptions,
   ThemeAppearanceOptions,
   ThemeAppearanceRequest,
   ThemeAppearanceSource,
@@ -73,7 +77,6 @@ export type {
   ThemeContrast,
   ThemeInterfaceLevel,
   ThemePlugin,
-  ThemedRootProps,
   ThemeProviderProps,
   ThemeSource,
   ThemeSourceBase,
@@ -82,7 +85,23 @@ export type {
   ToFluentAdapter,
 } from './theming/modern';
 export type { ThemeStyleSheet } from './flex/useThemeState';
-export type { SurfaceDefaults, SurfaceOverrides, SurfacePair, ThemeSurface } from './types/surface.types';
 export type { ThemeState } from './flex/themeState.types';
 export type { ComponentTokenContext, ComponentTokenLayer, ComponentTokenRegistry } from './styling/componentTokens.types';
 export { themedStyleSheetFactory, useThemeAppearance, useThemeState } from './flex/useThemeState';
+export { SurfaceScope, useCardSurface, useCurrentSurface, useSurface } from './theming/surface';
+export type {
+  CardSurface,
+  ColorSurface,
+  DiscreteSurface,
+  FlexSurface,
+  ResolvedSurface,
+  ResolvedThemeSurfaces,
+  SurfaceDefaults,
+  SurfaceDefinition,
+  SurfaceFlexTokenKeys,
+  SurfaceOverrides,
+  SurfacePair,
+  SurfaceValue,
+  ThemeSurface,
+  ThemeSurfaces,
+} from './types/surface.types';

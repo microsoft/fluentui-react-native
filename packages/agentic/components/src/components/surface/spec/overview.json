@@ -1,0 +1,14 @@
+[
+  { "id": "default", "caption": "Theme default", "requirements": ["SRF-002"], "width": 176 },
+  { "id": "window", "caption": "Window", "requirements": ["SRF-002"], "width": 176 },
+  { "id": "content", "caption": "Content", "requirements": ["SRF-002"], "width": 176 },
+  { "id": "pane", "caption": "Pane", "requirements": ["SRF-002"], "width": 176 },
+  { "id": "sidebar", "caption": "Sidebar", "requirements": ["SRF-002"], "width": 176 },
+  { "id": "menu", "caption": "Menu", "requirements": ["SRF-002"], "width": 176 },
+  { "id": "popover", "caption": "Popover", "requirements": ["SRF-002"], "width": 176 },
+  { "id": "tooltip", "caption": "Tooltip region", "requirements": ["SRF-002"], "width": 176 },
+  { "id": "flex", "caption": "Direct Flex fill", "requirements": ["SRF-002"], "width": 176 },
+  { "id": "color", "caption": "Rounded color pair", "requirements": ["SRF-001", "SRF-002"], "width": 176 },
+  { "id": "dark", "caption": "Dark nested root", "requirements": ["SRF-002", "SRF-005"], "width": 176 },
+  { "id": "card", "caption": "Opaque Card", "requirements": ["SRF-003"], "width": 176 }
+]

@@ -19,7 +19,7 @@ export const RootContext = React.createContext<RootSettings | undefined>(undefin
 export function useRootSettings(): RootSettings {
   const root = React.useContext(RootContext);
   if (!root) {
-    throw new Error('useRootSettings must be used within a ThemedRoot.');
+    throw new Error('useRootSettings must be used within a ThemedRoot or RootInputProvider.');
   }
   return root;
 }

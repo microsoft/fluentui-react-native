@@ -1,13 +1,20 @@
 import * as React from 'react';
+import type { ColorValue } from 'react-native';
 
-import { useThemeState } from '@fluentui-react-native/design';
+import { useSurface, useThemeState } from '@fluentui-react-native/design';
 import type { SemanticColorTokenValues, ThemeState } from '@fluentui-react-native/design';
 import { darkTheme, theme as lightTheme } from '@storybook/react-native-theming';
 import type { Theme } from '@storybook/react-native-theming';
 
 export function useStorybookTheme(): Theme {
   const state = useThemeState();
-  const { theme, nativeColors } = React.useMemo(() => storybookThemeFromThemeState(state), [state]);
+  const windowColor = useSurface('window').backgroundColor;
+  const sidebar = useSurface('sidebar').backgroundColor;
+  const pane = useSurface('pane').backgroundColor;
+  const { theme, nativeColors } = React.useMemo(
+    () => storybookThemeFromThemeState(state, windowColor, sidebar, pane),
+    [state, windowColor, sidebar, pane],
+  );
   React.useEffect(() => {
     if (nativeColors.length > 0) {
       console.warn(
@@ -18,13 +25,17 @@ export function useStorybookTheme(): Theme {
   return theme;
 }
 
-function storybookThemeFromThemeState({ appearance, highContrast, tokens }: ThemeState) {
+function storybookThemeFromThemeState(
+  { appearance, highContrast, tokens }: ThemeState,
+  windowColor: ColorValue,
+  sidebar: ColorValue,
+  pane: ColorValue,
+) {
   const base = highContrast || appearance.colorScheme === 'dark' ? darkTheme : lightTheme;
   const foreground = base.base === 'dark' ? 'fixedWhite' : 'fixedBlack';
   const background = base.base === 'dark' ? 'fixedBlack' : 'fixedWhite';
-  const nativeColors = new Set<keyof SemanticColorTokenValues>();
-  const color = (name: keyof SemanticColorTokenValues, role: 'foreground' | 'background' = 'foreground'): string => {
-    const value = tokens.color[name].rest;
+  const nativeColors = new Set<string>();
+  const literal = (name: string, value: ColorValue, role: 'foreground' | 'background'): string => {
     // Storybook also passes these colors to JS color utilities, not just native styles.
     if (typeof value === 'string') {
       return value;
@@ -37,6 +48,10 @@ function storybookThemeFromThemeState({ appearance, highContrast, tokens }: Them
     }
     return fallback;
   };
+  const color = (name: keyof SemanticColorTokenValues, role: 'foreground' | 'background' = 'foreground') =>
+    literal(name, tokens.color[name].rest, role);
+  const app = literal('window', windowColor, 'background');
+  const bar = literal('pane', pane, 'background');
 
   const theme: Theme = {
     ...base,
@@ -75,11 +90,10 @@ function storybookThemeFromThemeState({ appearance, highContrast, tokens }: Them
     },
     background: {
       ...base.background,
-      app: color('surfaceNeutralFar', 'background'),
-      bar: color('backgroundNeutralSubtle', 'background'),
-      // LiteUI and StoryView paint the canvas with content rather than preview.
-      content: color('surfaceNeutralFar', 'background'),
-      preview: color('surfaceNeutralFar', 'background'),
+      app,
+      bar,
+      content: literal('sidebar', sidebar, 'background'),
+      preview: app,
       hoverable: color('backgroundNeutralSoft', 'background'),
       positive: color('backgroundSuccessSubtle', 'background'),
       negative: color('backgroundDangerSubtle', 'background'),
@@ -107,7 +121,7 @@ function storybookThemeFromThemeState({ appearance, highContrast, tokens }: Them
     barTextColor: color('foregroundNeutralPrimary'),
     barHoverColor: color('foregroundBrandPrimary'),
     barSelectedColor: color('foregroundBrandPrimary'),
-    barBg: color('backgroundNeutralSubtle', 'background'),
+    barBg: bar,
   };
   return { theme, nativeColors: [...nativeColors] };
 }

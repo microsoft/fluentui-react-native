@@ -3,7 +3,7 @@
   "component": "card",
   "lifecycle": "implemented",
   "conformance": "reviewed",
-  "reviewedAt": "2026-11-20",
+  "reviewedAt": "2026-12-30",
   "sources": [
     {
       "id": "flex-component",

@@ -61,8 +61,28 @@ export { useTheme } from '../fluent/useTheme';
 export type { OfficePalette, OfficePaletteColors } from '../fluent/types/officePalette.types';
 export { ThemeProvider } from './ThemeProvider';
 export type { ThemeProviderProps } from './ThemeProvider';
-export { ThemedRoot } from './ThemedRoot';
-export type { ThemedRootProps } from './ThemedRoot';
+export { useRootTheme } from './useRootTheme';
+export type { RootThemeOptions } from './useRootTheme';
+export { RootInputProvider } from './RootInputProvider';
+export { useRootInputProps } from './useRootInputProps';
+export type { RootInputViewProps } from './useRootInputProps';
+export { SurfaceScope, useCardSurface, useCurrentSurface, useSurface } from './surface';
+export type {
+  CardSurface,
+  ColorSurface,
+  DiscreteSurface,
+  FlexSurface,
+  ResolvedSurface,
+  ResolvedThemeSurfaces,
+  SurfaceDefaults,
+  SurfaceDefinition,
+  SurfaceFlexTokenKeys,
+  SurfaceOverrides,
+  SurfacePair,
+  SurfaceValue,
+  ThemeSurface,
+  ThemeSurfaces,
+} from '../types/surface.types';
 export { RootContext, useRootSettings } from './rootContext';
 export { RootInputBoundary } from './RootInputBoundary';
 export { useRootInputModality } from './useRootInputModality';
@@ -78,5 +98,4 @@ export { ThemeReference } from '../fluent/themeReference';
 export type { OnThemeChange, ThemeRecipe, ThemeReferenceOptions, ThemeTransform } from '../fluent/themeReference';
 export type { FlexThemeSource, LegacyThemeSource, ThemeSource, ThemeSourceBase, ThemeSourceFamily } from './themeSource';
 export type { ThemePlugin, ToFlexAdapter, ToFluentAdapter } from './themePlugins';
-export type { SurfaceDefaults, SurfaceOverrides, SurfacePair, ThemeSurface } from '../types/surface.types';
 export { getCurrentAppearance, isHighContrast, setIsHighContrast } from '../fluent/platformUtils';

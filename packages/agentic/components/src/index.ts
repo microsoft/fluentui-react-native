@@ -398,6 +398,12 @@ export { renderSplitButton_unstable } from './components/split-button/renderSpli
 export { useSplitButton_unstable } from './components/split-button/useSplitButton';
 export { useSplitButtonStyles_unstable } from './components/split-button/useSplitButtonStyles';
 
+export { Surface } from './components/surface/surface';
+export type { SurfaceProps, SurfaceSlots, SurfaceState } from './components/surface/surface.types';
+export { renderSurface_unstable } from './components/surface/renderSurface';
+export { useSurface_unstable } from './components/surface/useSurface';
+export { useSurfaceStyles_unstable } from './components/surface/useSurfaceStyles';
+
 export { Swatch } from './components/swatch/swatch';
 export type { SwatchProps, SwatchSample, SwatchShape, SwatchSize, SwatchState } from './components/swatch/swatch.types';
 export { renderSwatch_unstable } from './components/swatch/renderSwatch';
@@ -464,6 +470,12 @@ export type { TextareaEditorProps, TextareaProps, TextareaSize, TextareaState } 
 export { renderTextarea_unstable } from './components/textarea/renderTextarea';
 export { useTextarea_unstable } from './components/textarea/useTextarea';
 export { useTextareaStyles_unstable } from './components/textarea/useTextareaStyles';
+
+export { ThemedRoot } from './components/themed-root/themed-root';
+export type { ThemedRootProps, ThemedRootSlots, ThemedRootState, ThemedRootViewProps } from './components/themed-root/themed-root.types';
+export { renderThemedRoot_unstable } from './components/themed-root/renderThemedRoot';
+export { useThemedRoot_unstable } from './components/themed-root/useThemedRoot';
+export { useThemedRootStyles_unstable } from './components/themed-root/useThemedRootStyles';
 
 export { Toolbar } from './components/toolbar/toolbar';
 export type { ToolbarProps, ToolbarSize, ToolbarState } from './components/toolbar/toolbar.types';

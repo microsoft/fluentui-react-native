@@ -2,7 +2,8 @@
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { fireEvent } from '@testing-library/react-native';
-import { FlexThemeReference, ThemedRoot, useThemeState } from '@fluentui-react-native/design';
+import { FlexThemeReference, useThemeState } from '@fluentui-react-native/design';
+import { ThemedRoot } from '../components/themed-root/themed-root';
 import type { ThemeState } from '@fluentui-react-native/design';
 
 import { applyFocusRingStyles } from './applyFocusRingStyles';

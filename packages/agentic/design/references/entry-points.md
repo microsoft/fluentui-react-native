@@ -12,7 +12,7 @@ public symbols by name from each entry point; do not add barrel re-exports.
 
 | Subpath                   | Contents                                                                                                                                    |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.` (root)                | Modern theming (`ThemeProvider`, `ThemedRoot`, `FlexThemeReference`, hooks), Flex token types                                               |
+| `.` (root)                | Modern theming (`ThemeProvider`, `RootInputProvider`, `FlexThemeReference`, hooks), Flex token types                                        |
 | `./interop`               | `fluentToFlex`, `flexToFluent`, `flexTokensFromFluentTheme`, `fluentThemeFromFlexTokens`, and Office palette conversions                    |
 | `./theming`               | The complete modern and legacy theming API, including `ThemeReference` and `useTheme`                                                       |
 | `./theming/legacy-source` | `ThemeReference` without the legacy consumption graph                                                                                       |
@@ -52,6 +52,11 @@ and follow the [migration instructions](theming.md#interop-plugins). The two mix
 adapter from the same subpath and check that tree shaking retains the requested conversion but not the opposite one
 or the Office helpers.
 Bundlers without tree shaking may include both directions when importing `interop`.
+
+The root and `./theming` both expose the [surface policy types and hooks](theming.md#surface-regions),
+including `SurfaceScope`, `useSurface`, `useCurrentSurface`, and `useCardSurface`, as well as `useRootTheme`,
+`RootThemeOptions`, `RootInputProvider`, `useRootInputProps` and `RootInputViewProps`. Import the visual
+`ThemedRoot` and `Surface` components and their component props from `@fluentui-react-native/components`.
 
 The package specifiers above are the supported import surface. Source and build paths such as `src/fluent/...` or
 `lib/...` are private implementation details that may move without a breaking change.

@@ -211,6 +211,7 @@
       "spin-button",
       "spinner",
       "split-button",
+      "surface",
       "swatch",
       "swatch-picker",
       "switch",
@@ -221,6 +222,7 @@
       "teaching-popover",
       "text",
       "textarea",
+      "themed-root",
       "toast",
       "toggle-button",
       "toolbar",
@@ -284,6 +286,7 @@
       "spin-button",
       "spinner",
       "split-button",
+      "surface",
       "swatch",
       "swatch-picker",
       "switch",
@@ -294,6 +297,7 @@
       "teaching-popover",
       "text",
       "textarea",
+      "themed-root",
       "toggle-button",
       "toolbar",
       "tree",
@@ -1383,6 +1387,15 @@
       "candidateStatus": "review-required"
     },
     {
+      "component": "surface",
+      "lifecycle": "implemented",
+      "conformance": "reviewed",
+      "releaseDifferences": [],
+      "marketplaceDrift": null,
+      "originDrift": null,
+      "candidateStatus": "not-applicable"
+    },
+    {
       "component": "swatch",
       "lifecycle": "implemented",
       "conformance": "reviewed",
@@ -1543,6 +1556,15 @@
         "modified": ["usage.md"]
       },
       "candidateStatus": "review-required"
+    },
+    {
+      "component": "themed-root",
+      "lifecycle": "implemented",
+      "conformance": "reviewed",
+      "releaseDifferences": [],
+      "marketplaceDrift": null,
+      "originDrift": null,
+      "candidateStatus": "not-applicable"
     },
     {
       "component": "toast",

@@ -2,7 +2,7 @@ import { Pressable, View, useWindowDimensions } from 'react-native';
 import type { PressableProps } from 'react-native';
 
 import { type PropsWithRefOf, useFocusablePressable, useOptionalSlot, useSlot } from '@fluentui-react-native/framework-base';
-import { useThemeState } from '@fluentui-react-native/design';
+import { useCardSurface, useThemeState } from '@fluentui-react-native/design';
 import { useFocusVisuals } from '../../common/useFocusVisuals';
 
 import type { CardProps, CardState } from './card.types';
@@ -56,6 +56,7 @@ export function useCard_unstable(props: CardProps): CardState {
   const { width } = useWindowDimensions();
   const resolvedDirection = direction === 'horizontal' && width < horizontalCollapseWidth ? 'vertical' : direction;
   const themeState = useThemeState();
+  const cardSurface = useCardSurface(themeState);
 
   const [overlayProps, pressableState, focusBinding] = useFocusablePressable({
     ...rest,
@@ -142,6 +143,7 @@ export function useCard_unstable(props: CardProps): CardState {
     isInteractive,
     isSelectable,
     userStyle,
+    cardSurface,
     ...themeState,
     ...focusBinding,
   };

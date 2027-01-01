@@ -122,6 +122,9 @@ Adapt the structure to React Native. Do not copy DOM props, CSS class hooks, or 
 
 Colocate `<component>.stories.tsx`; the Storybook source glob discovers it automatically.
 
+Use the components package's `Text` in stories and shared story helpers, including primitive examples and captions.
+React Native's bare `Text` does not follow the selected story theme and can disappear against dark surfaces.
+
 Declare module-scoped styles and other values referenced by metadata before the `Meta` object. Storybook evaluates
 metadata while importing the module, so referencing a later `const` drops the complete story module with an
 initialization error.

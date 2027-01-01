@@ -36,12 +36,12 @@ export function createRootInputController(): RootInputController {
   };
 }
 
-export const RootInputContext = React.createContext<RootInputController | undefined>(undefined);
+export const RootInputContext = React.createContext<{ controller: RootInputController; isSceneRoot: boolean } | undefined>(undefined);
 
-export function useRootInputController(): RootInputController {
-  const controller = React.useContext(RootInputContext);
-  if (!controller) {
-    throw new Error('Root input tracking must be used within a ThemedRoot.');
+export function useRootInputContext() {
+  const context = React.useContext(RootInputContext);
+  if (!context) {
+    throw new Error('Root input tracking must be used within a ThemedRoot or RootInputProvider.');
   }
-  return controller;
+  return context;
 }

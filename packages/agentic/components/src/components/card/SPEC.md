@@ -30,7 +30,7 @@ or treat it as the overlay's accessible name or description.
 
 - **CRD-001:** Resolve the documented variants and default values, derive interactivity from `onPress` or the presence of `selected`, and collapse horizontal direction below the implementation width threshold.
 - **CRD-002:** Render the overlay and public slots in the layout-specific order without injecting a content schema.
-- **CRD-003:** Apply root, nested-content, interaction, and user-style layers from the verified FURN bindings, with focus feedback following the [shared focus visual policy](../../../references/higher-order-components.md#focus-visual-policy).
+- **CRD-003:** Take the base root fill from the nearest [Surface](../surface/SPEC.md) or the theme's default Card definition. Use its rest, hover or pressed color only if the selected/disabled bindings and theme patches supply no fill. Keep the nested-content bindings and caller style last, with focus feedback following the [shared focus visual policy](../../../references/higher-order-components.md#focus-visual-policy).
 - **CRD-004:** Keep static cards non-focusable by default and expose interactive cards as disabled-aware pressable buttons; the overlay, not the structural root, owns the native focus-ring request and optional custom focus slot.
 - **CRD-005:** Preserve externally owned selection and keep nested slot controls independently usable.
 

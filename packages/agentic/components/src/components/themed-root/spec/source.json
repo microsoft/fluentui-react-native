@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "component": "themed-root",
+  "lifecycle": "implemented",
+  "conformance": "reviewed",
+  "reviewedAt": "2026-12-31",
+  "sources": [
+    {
+      "id": "local-foundation",
+      "kind": "local-foundation",
+      "authority": "normative",
+      "references": [
+        {
+          "id": "furn-surface",
+          "type": "repository",
+          "authority": "compatibility-reference",
+          "location": "packages/agentic/components/src/components/surface/SPEC.md"
+        },
+        {
+          "id": "furn-theming",
+          "type": "repository",
+          "authority": "compatibility-reference",
+          "location": "packages/agentic/design/references/theming.md"
+        },
+        {
+          "id": "react-native-view-081",
+          "type": "external",
+          "authority": "platform-contract",
+          "location": "https://reactnative.dev/docs/0.81/view"
+        }
+      ]
+    }
+  ],
+  "divergences": [{ "id": "themed-root-local-foundation", "status": "accepted" }],
+  "requirements": [
+    {
+      "id": "THR-001",
+      "evidence": ["themed-root.types.ts", "themed-root.types.test.tsx", "themed-root.test.tsx", "themed-root.stories.tsx"],
+      "plannedEvidence": ["spec/visuals"]
+    },
+    {
+      "id": "THR-002",
+      "evidence": ["themed-root.tsx", "themed-root.test.tsx", "themed-root.stories.tsx"],
+      "plannedEvidence": ["spec/visuals"]
+    },
+    {
+      "id": "THR-003",
+      "evidence": ["useThemedRoot.ts", "themed-root.test.tsx", "themed-root.stories.tsx"],
+      "plannedEvidence": ["spec/native-input"]
+    },
+    {
+      "id": "THR-004",
+      "evidence": ["useThemedRootStyles.ts", "renderThemedRoot.tsx", "themed-root.test.tsx", "themed-root.stories.tsx"],
+      "plannedEvidence": ["spec/visuals"]
+    }
+  ]
+}

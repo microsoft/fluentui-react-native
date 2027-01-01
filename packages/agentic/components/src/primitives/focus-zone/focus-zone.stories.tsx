@@ -1,6 +1,7 @@
 /** @jsxImportSource @fluentui-react-native/framework-base */
 import * as React from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/text/text';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import { useFocusablePressable, useFocusTarget } from '@fluentui-react-native/framework-base';

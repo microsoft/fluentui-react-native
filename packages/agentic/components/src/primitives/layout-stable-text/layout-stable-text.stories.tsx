@@ -1,8 +1,9 @@
 /** @jsxImportSource @fluentui-react-native/framework-base */
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import type { LayoutRectangle } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../../components/text/text';
+import type { LayoutChangeEvent, LayoutRectangle } from 'react-native';
 
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { desktopIt } from '@fluentui-react-native/storybook-desktop/testing';
@@ -44,11 +45,11 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   label: {
-    color: '#616161',
     fontSize: 11,
   },
   large: {
     fontSize: 20,
+    lineHeight: 26,
   },
   regular: {
     fontSize: 14,
@@ -66,6 +67,7 @@ const styles = StyleSheet.create({
   },
   small: {
     fontSize: 12,
+    lineHeight: 16,
   },
   stableText: {
     alignSelf: 'flex-start',
@@ -111,7 +113,7 @@ function AlignmentMeasurement() {
       <View accessible role="group" style={styles.stableText} testID="layout-stable-text-large-reserve">
         <LayoutStableText
           reserve={
-            <Text style={styles.large} onLayout={(event) => setReserve(event.nativeEvent.layout)}>
+            <Text style={styles.large} onLayout={(event: LayoutChangeEvent) => setReserve(event.nativeEvent.layout)}>
               Stable label
             </Text>
           }
@@ -120,7 +122,7 @@ function AlignmentMeasurement() {
               accessible
               style={styles.small}
               testID="layout-stable-text-small-visible"
-              onLayout={(event) => setVisible(event.nativeEvent.layout)}
+              onLayout={(event: LayoutChangeEvent) => setVisible(event.nativeEvent.layout)}
             >
               Stable label
             </Text>

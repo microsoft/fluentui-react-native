@@ -1,6 +1,7 @@
 /** @jsxImportSource @fluentui-react-native/framework-base */
 import type { ReactNode } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/text/text';
 
 import type { Meta, StoryObj } from '@storybook/react-native';
 
@@ -48,7 +49,6 @@ const styles = StyleSheet.create({
     textTransform: 'capitalize',
   },
   layout: {
-    backgroundColor: '#f5f5f5',
     borderColor: '#d1d1d1',
     borderRadius: 6,
     borderWidth: 1,
@@ -81,7 +81,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   secondaryText: {
-    color: '#616161',
     fontSize: 12,
   },
   story: {
@@ -91,7 +90,6 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   trailingText: {
-    color: '#616161',
     fontSize: 12,
   },
 });

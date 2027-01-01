@@ -2,6 +2,8 @@ import { immutableMerge } from '@fluentui-react-native/framework-base';
 
 import { getDefaultFlexTokenDescription } from './defaults/defaultTokens';
 import { mergeFlexTokenDescription } from './flexTokenDescription';
+import { defaultThemeSurfaces, mergeThemeSurfaces } from './themeSurfaces';
+import type { ResolvedThemeSurfaces, ThemeSurfaces } from '../types/surface.types';
 import type { FlexThemeDescription } from './themeState.types';
 import type { FlexTokenDescription, FlexTokens, PartialFlexTokens } from './tokens.types';
 import { resolveFlexTokenDescription } from './colors/interactionPolicy';
@@ -55,6 +57,8 @@ export interface FlexThemeReferenceOptions {
   fallbackAppearance?: Partial<ResolvedThemeAppearance>;
   appearanceSource?: ThemeAppearanceSource;
   legacyFallback?: LegacyThemeFallback;
+  /** Region backgrounds and contextual Card fills layered over the base. */
+  surfaces?: ThemeSurfaces;
   /** Component visual overrides, applied after component defaults. */
   componentTokens?: ComponentTokenLayer | readonly ComponentTokenLayer[];
 }
@@ -70,6 +74,8 @@ export class FlexThemeReference implements FlexThemeSource {
   private readonly base?: FlexThemeInput | FlexThemeDescription | FlexThemeReference;
   private readonly legacyFallback?: LegacyThemeFallback;
   private recipes: FlexThemeRecipe[];
+  private surfaces?: ThemeSurfaces;
+  private resolvedSurfaces?: ResolvedThemeSurfaces;
   private componentTokens: readonly ComponentTokenLayer[];
   private readonly listeners = new Set<OnThemeChange>();
   private readonly descriptionsByAppearance = new Map<string, FlexTokenDescription>();
@@ -88,6 +94,7 @@ export class FlexThemeReference implements FlexThemeSource {
     this.appearanceSource = options.appearanceSource ?? parent?.appearanceSource;
     this.legacyFallback = options.legacyFallback;
     this.recipes = recipes;
+    this.surfaces = options.surfaces;
     this.componentTokens = asLayers(options.componentTokens);
     this.parentRevision = parent?.revision;
   }
@@ -145,6 +152,7 @@ export class FlexThemeReference implements FlexThemeSource {
     this.revisionValue += 1;
     this.descriptionsByAppearance.clear();
     this.tokensByAppearance.clear();
+    this.resolvedSurfaces = undefined;
     for (const listener of this.listeners) {
       listener();
     }
@@ -153,6 +161,24 @@ export class FlexThemeReference implements FlexThemeSource {
   public update(...recipes: FlexThemeRecipe[]): void {
     this.recipes = recipes;
     this.invalidate();
+  }
+
+  /** Replace only this reference's surface overrides. */
+  public updateSurfaces(surfaces?: ThemeSurfaces): void {
+    this.surfaces = surfaces;
+    this.invalidate();
+  }
+
+  public resolveSurfaces(): ResolvedThemeSurfaces {
+    this.syncParentRevision();
+    if (!this.resolvedSurfaces) {
+      const base =
+        this.base instanceof FlexThemeReference
+          ? this.base.resolveSurfaces()
+          : mergeThemeSurfaces(defaultThemeSurfaces, isFlexThemeDescription(this.base) ? this.base.surfaces : undefined);
+      this.resolvedSurfaces = mergeThemeSurfaces(base, this.surfaces);
+    }
+    return this.resolvedSurfaces;
   }
 
   /** Replace this reference's component-token layers and invalidate descendants. */
